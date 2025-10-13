@@ -1,0 +1,368 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using WebsiteBanGiay.Repositories.Detail;
+using WebsiteBanGiay.Services;
+using WebsiteBanGiay.Repositories;
+using WebsiteBanGiay.Models;
+using Microsoft.CodeAnalysis.Scripting;
+using NuGet.Protocol.Plugins;
+using Microsoft.AspNetCore.Identity.Data;
+using WebsiteBanGiay.Model;
+using WebsiteBanGiay.Models.Account;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using System.Linq;
+using WebsiteBanGiay.Entities;
+using Microsoft.EntityFrameworkCore;
+using System.Text.RegularExpressions;
+using System.Globalization;
+
+
+namespace WebsiteBanGiay.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class AuthController : ControllerBase
+    {
+        private readonly QuanLyBanGiayContext _context;
+        private readonly IAuthRepository _authRepo;
+        private readonly JwtTokenService _jwtTokenService;
+        private readonly long _maxSize = 5 * 1024 * 1024; // 5MB
+        private static readonly string[] _allowExt = { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+
+
+        public AuthController(QuanLyBanGiayContext context, IAuthRepository authRepo, JwtTokenService jwtTokenService)
+        {
+            _context = context;
+            _authRepo = authRepo;
+            _jwtTokenService = jwtTokenService;
+        }
+
+        [HttpPost("login")]
+        public async Task<ActionResult<LoginResponseModel>> Login([FromBody] LoginRequestModel req)
+        {
+            if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.MatKhau))
+                return BadRequest(new LoginResponseModel { Success = false, Message = "Thiếu email hoặc mật khẩu" });
+
+            var result = await _authRepo.GetByUserNameAsync(req.Email);
+            if (result is null)
+                return Unauthorized(new LoginResponseModel { Success = false, Message = "Email hoặc mật khẩu không đúng" });
+
+            var (account, Password) = result.Value;
+            if (!BCrypt.Net.BCrypt.Verify(req.MatKhau, Password))
+                return Unauthorized(new LoginResponseModel { Success = false, Message = "Email hoặc mật khẩu không đúng" });
+            //if (req.MatKhau != Password)
+            //    return Unauthorized(new LoginResponseModel { Success = false, Message = "Email hoặc mật khẩu không đúng" });
+
+            var token = _jwtTokenService.CreateToken(account);
+            return Ok(new LoginResponseModel { Success = true, Token = token, Account = account });
+        }
+
+        [HttpPost("register")]
+        public async Task<IActionResult> Register([FromBody] RegisterRequestModel req)
+        {
+            if (await _authRepo.GetByUserNameAsync(req.Email) != null)
+                return Conflict(new { Success = false, Message = "Email đã tồn tại" });
+
+            var account = new AccountModel
+            {
+                Email = req.Email,
+                SoDienThoai = req.SoDienThoai,
+                TenTaiKhoan = req.TenTaiKhoan,
+                GioiTinh = req.GioiTinh,
+                NgaySinh = req.NgaySinh,
+                Anh = req.Anh,
+                LoaiTaiKhoan = "Normal" // mặc định
+            };
+
+            var created = await _authRepo.RegisterAsync(account, req.MatKhau);
+
+            return Ok(new { Success = true, Message = "Đăng ký thành công", Account = new {
+                created.Id,
+                created.Email,
+                created.TenTaiKhoan,
+                created.SoDienThoai
+            } });
+        }
+
+
+        // Lấy thông tin người dùng
+        [HttpGet("profile")]
+        [Authorize]
+        public async Task<ActionResult<ProfileResponseModel>> GetProfile(CancellationToken ct)
+        {
+            var customerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (customerId == null)
+                return Unauthorized(new { Success = false, Message = "Không xác dịnh người dùng" });
+            var acc = await _context.AccountLists.FirstOrDefaultAsync(a => a.Id == int.Parse(customerId), ct);
+            if (acc == null)
+                return NotFound(new { Success = false, Message = "Người dùng không tồn tại" });
+            return Ok(new ProfileResponseModel
+            {
+                Id = acc.Id,
+                Email = acc.Email,
+                TenTaiKhoan = acc.TenTaiKhoan,
+                SoDienThoai = acc.SoDienThoai,
+                Anh = acc.Anh,
+                GioiTinh = acc.GioiTinh,
+                NgaySinh = acc.NgaySinh,
+                Address = acc.Address,
+                UpdatedAt = acc.UpdatedAt
+            });
+        }
+
+
+        // Chỉnh sửa thông tin người dùng
+        [HttpPatch("profile")]
+        [Authorize]
+
+        public async Task<ActionResult<ProfileResponseModel>> UpdateProfile([FromBody] UpdateProfileRequestModel req, CancellationToken ct)
+        {
+            var customerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (customerId == null)
+                return Unauthorized(new { Success = false, Message = "Không xác dịnh người dùng" });
+            
+            var acc = await _context.AccountLists.FirstOrDefaultAsync(a => a.Id == int.Parse(customerId), ct);
+            if (acc == null)
+                return NotFound(new { Success = false, Message = "Người dùng không tồn tại" });
+
+            // Cập nhật thông tin
+            if (!string.IsNullOrWhiteSpace(req.TenTaiKhoan))
+                acc.TenTaiKhoan = req.TenTaiKhoan.Trim();
+
+            // Cập nhật số điện thoại
+            if (!string.IsNullOrWhiteSpace(req.SoDienThoai))
+            {
+                var phone = NormalizePhoneVN(req.SoDienThoai);
+                if (phone == null)
+                    return BadRequest(new { field = "SoDienThoai", message = "Số điện thoại không hợp lệ." });
+
+                var existed = await _context.AccountLists
+                    .AnyAsync(x => x.Id != int.Parse(customerId) && x.SoDienThoai == phone, ct);
+                if (existed)
+                    return Conflict(new { field = "SoDienThoai", message = "Số điện thoại đã tồn tại. Vui lòng sử dụng số diện thoại khác!" });
+
+                acc.SoDienThoai = phone;
+            }
+
+            // Cập nhật ngày sinh và giới tính
+            if (!string.IsNullOrWhiteSpace(req.GioiTinh))
+                acc.GioiTinh = req.GioiTinh;
+
+            if (!string.IsNullOrWhiteSpace(req.NgaySinh))
+            {
+                if (!DateTime.TryParseExact(req.NgaySinh, "dd/MM/yyyy",
+                        CultureInfo.GetCultureInfo("vi-VN"),
+                        DateTimeStyles.None, out var dob))
+                    return BadRequest(new { field = "NgaySinh", message = "Ngày sinh phải dạng dd/MM/yyyy." });
+
+                acc.NgaySinh = DateOnly.FromDateTime(dob);
+            }
+
+            // Cập nhật địa chỉ
+            if (req.Address != null) // cho phép clear = "" nếu muốn
+            {
+                var address = req.Address.Trim();
+                if (address.Length > 255)
+                    return BadRequest(new { field = "Address", message = "Địa chỉ tối đa 255 ký tự." });
+                acc.Address = address;
+            }
+
+            acc.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync(ct);
+
+            return Ok(new ProfileResponseModel
+            {
+                Id = acc.Id,
+                Email = acc.Email,
+                TenTaiKhoan = acc.TenTaiKhoan,
+                SoDienThoai = acc.SoDienThoai,
+                GioiTinh = acc.GioiTinh,
+                NgaySinh = acc.NgaySinh,
+                Address = acc.Address,
+                UpdatedAt = acc.UpdatedAt
+            });
+        }
+
+        private static string? NormalizePhoneVN(string raw)
+        {
+            var s = Regex.Replace(raw, @"\s+|-", "");
+            if (Regex.IsMatch(s, @"^\+84\d{9}$")) return s;
+            if (Regex.IsMatch(s, @"^0\d{9}$")) return s;
+            return null;
+        }
+
+
+        // Chỉnh sửa ảnh người dùng
+        //[HttpPost("profile/avatar")]
+        //[Authorize]
+        //public async Task<IActionResult> UploadAvatar([FromForm] IFormFile file, CancellationToken ct)
+        //{
+        //    if (file == null || file.Length == 0)
+        //        return BadRequest(new { message = "Chưa chọn file." });
+
+        //    if (file.Length > _maxSize)
+        //        return BadRequest(new { message = "Ảnh vượt quá 5MB." });
+
+        //    var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        //    if (!_allowExt.Contains(ext))
+        //        return BadRequest(new { message = "Định dạng ảnh không hợp lệ. Hỗ trợ: .jpg, .jpeg, .png, .gif, .webp" });
+
+        //    if (!file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+        //        return BadRequest(new { message = "File không phải là ảnh." });
+
+        //    // Lấy user hiện tại
+        //    var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        //    if (!int.TryParse(idClaim, out var userId))
+        //        return Unauthorized(new { message = "Không xác định người dùng." });
+
+        //    // Tạo thư mục & tên file
+        //    var today = DateTime.UtcNow;
+        //    var folder = Path.Combine("wwwroot", "uploads", "avatars", userId.ToString(), today.ToString("yyyy"), today.ToString("MM"));
+        //    Directory.CreateDirectory(folder);
+        //    var fileName = $"{Guid.NewGuid():N}{ext}";
+        //    var physicalPath = Path.Combine(folder, fileName);
+
+        //    // Lưu file mới
+        //    using (var fs = new FileStream(physicalPath, FileMode.Create))
+        //        await file.CopyToAsync(fs, ct);
+
+        //    var relativePath = $"/uploads/avatars/{userId}/{today:yyyy}/{today:MM}/{fileName}";
+        //    var absoluteUrl = $"{Request.Scheme}://{Request.Host}{relativePath}";
+
+        //    // Lưu DB + lấy đường dẫn cũ
+        //    var acc = await _context.AccountLists.FirstOrDefaultAsync(x => x.Id == userId, ct);
+        //    if (acc == null) return NotFound(new { message = "Tài khoản không tồn tại." });
+
+        //    var oldRelativePath = acc.Anh;              // có thể là null hoặc URL ngoài
+        //    acc.Anh = relativePath;                     // lưu path tương đối (khuyến nghị)
+        //    acc.UpdatedAt = DateTime.UtcNow;
+        //    await _context.SaveChangesAsync(ct);
+
+        //    // XÓA AVATAR CŨ (an toàn, best-effort)
+        //    TryDeleteOldAvatarSafely(oldRelativePath);
+
+        //    return Ok(new
+        //    {
+        //        avatarUrl = absoluteUrl, // FE hiển thị
+        //        path = relativePath      // nếu cần lưu thêm ở FE
+        //    });
+        //}
+
+        ///// <summary>
+        ///// Chỉ xóa file trong wwwroot/uploads/avatars; bỏ qua URL ngoài hoặc đường dẫn bất thường.
+        ///// </summary>
+        //private void TryDeleteOldAvatarSafely(string? oldRelativePath)
+        //{
+        //    try
+        //    {
+        //        if (string.IsNullOrWhiteSpace(oldRelativePath)) return;
+
+        //        // Bỏ qua nếu là URL tuyệt đối (http/https) hoặc không bắt đầu bằng /uploads/avatars
+        //        if (oldRelativePath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+        //            oldRelativePath.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+        //            !oldRelativePath.Replace('\\', '/').StartsWith("/uploads/avatars/", StringComparison.OrdinalIgnoreCase))
+        //            return;
+
+        //        // Map sang physical path an toàn
+        //        var webRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "wwwroot"));
+        //        if (!Directory.Exists(webRoot))
+        //            return;
+
+        //        var candidate = oldRelativePath.TrimStart('/', '\\'); // uploads/avatars/...
+        //        var physical = Path.GetFullPath(Path.Combine(webRoot, candidate));
+
+        //        // Chống path traversal: physical phải nằm bên trong wwwroot/uploads/avatars
+        //        var avatarsRoot = Path.GetFullPath(Path.Combine(webRoot, "uploads", "avatars"));
+        //        if (!physical.StartsWith(avatarsRoot, StringComparison.OrdinalIgnoreCase))
+        //            return;
+
+        //        if (System.IO.File.Exists(physical))
+        //            System.IO.File.Delete(physical);
+        //    }
+        //    catch
+        //    {
+        //        // best-effort: không ném lỗi; có thể log lại nếu cần
+        //    }
+        //}
+
+
+        // Chỉnh sửa mật khẩu
+        [HttpPost("change-password")]
+        [Authorize]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequestModel req, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(req.CurrentPassword) ||
+            string.IsNullOrWhiteSpace(req.NewPassword) ||
+            string.IsNullOrWhiteSpace(req.ConfirmPassword))
+                return BadRequest(new { message = "Vui lòng nhập đầy đủ thông tin." });
+
+            if (req.NewPassword != req.ConfirmPassword)
+                return BadRequest(new { field = "ConfirmPassword", message = "Xác nhận mật khẩu không khớp." });
+
+            var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(idClaim, out var userId))
+                return Unauthorized(new { message = "Không xác định người dùng." });
+
+            var acc = await _context.AccountLists.FirstOrDefaultAsync(x => x.Id == userId, ct);
+            if (acc == null) return NotFound(new { message = "Tài khoản không tồn tại." });
+
+            // 3) Xác thực mật khẩu hiện tại (MatKhau đang lưu BCrypt hash)
+            //    Nếu hệ thống cũ vẫn lưu plain-text, cần migrate sang hash trước khi dùng Verify.
+            bool currentOk;
+            try
+            {
+                currentOk = BCrypt.Net.BCrypt.Verify(req.CurrentPassword, acc.MatKhau);
+            }
+            catch
+            {
+                // Trường hợp MatKhau không phải là hash hợp lệ
+                return StatusCode(500, new { message = "Dữ liệu mật khẩu không hợp lệ. Cần migrate sang lưu dạng hash." });
+            }
+
+            if (!currentOk)
+                return BadRequest(new { field = "CurrentPassword", message = "Mật khẩu hiện tại không đúng." });
+
+            // 4) Chặn trùng mật khẩu cũ
+            if (BCrypt.Net.BCrypt.Verify(req.NewPassword, acc.MatKhau))
+                return BadRequest(new { field = "NewPassword", message = "Mật khẩu mới không được trùng mật khẩu hiện tại." });
+
+            // 5) Validate độ mạnh mật khẩu mới
+            var weakReason = ValidatePasswordStrength(req.NewPassword, acc.Email, acc.SoDienThoai, acc.TenTaiKhoan);
+            if (weakReason != null)
+                return BadRequest(new { field = "NewPassword", message = weakReason });
+
+            // 6) Hash mật khẩu mới + lưu DB
+            //    WorkFactor 10–12 là hợp lý. Có thể tăng nếu server khoẻ.
+            acc.MatKhau = BCrypt.Net.BCrypt.HashPassword(req.NewPassword, workFactor: 11);
+            acc.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync(ct);
+            return Ok(new { message = "Đổi mật khẩu thành công." });
+        }
+
+            /// <summary>
+            /// Trả về null nếu mạnh; ngược lại trả lý do yếu.
+            /// </summary>
+        private static string? ValidatePasswordStrength(string pwd, string? email, string? phone, string? username)
+        {
+            if (pwd.Length < 8) return "Mật khẩu phải có ít nhất 8 ký tự.";
+            if (!pwd.Any(char.IsUpper)) return "Mật khẩu phải có ít nhất 1 chữ hoa.";
+            if (!pwd.Any(char.IsLower)) return "Mật khẩu phải có ít nhất 1 chữ thường.";
+            if (!pwd.Any(char.IsDigit)) return "Mật khẩu phải có ít nhất 1 chữ số.";
+            if (!pwd.Any(ch => "!@#$%^&*()_+-=[]{}|;:'\",.<>?/\\`~".Contains(ch)))
+                return "Mật khẩu phải có ít nhất 1 ký tự đặc biệt.";
+            // Tránh trùng các thông tin dễ đoán
+            string p = pwd.ToLowerInvariant();
+            if (!string.IsNullOrWhiteSpace(email) && p.Contains(email.ToLowerInvariant().Split('@')[0]))
+                return "Mật khẩu không nên chứa phần tên email.";
+            if (!string.IsNullOrWhiteSpace(username) && p.Contains(username.ToLowerInvariant()))
+                return "Mật khẩu không nên chứa tên tài khoản.";
+            if (!string.IsNullOrWhiteSpace(phone) && phone.All(char.IsDigit) && p.Contains(phone))
+                return "Mật khẩu không nên chứa số điện thoại.";
+            return null;
+        }
+    }
+}
