@@ -1,6 +1,6 @@
-﻿namespace WebsiteBanGiay.Models.Insert
+﻿namespace WebsiteBanGiay.Models.Create
 {
-    public class InsertProductRequestModel
+    public class CreateProductRequestModel
     {
         public string ProductId { get; set; }
         public string ProductName { get; set; } = null!;

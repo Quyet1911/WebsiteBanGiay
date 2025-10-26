@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using WebsiteBanGiay.Entities;
+using WebsiteBanGiay.Models.Create;
 using WebsiteBanGiay.Models.Voucher;
 
 namespace WebsiteBanGiay.Controllers
@@ -336,5 +337,165 @@ namespace WebsiteBanGiay.Controllers
 
             return Ok(items);
         }
+
+
+        // Hủy voucher đã lưu
+        [HttpDelete("removeVoucher")]
+        public async Task<ActionResult> RemoveVoucher([FromBody] RemoveVoucherRequestModel req, CancellationToken ct = default)
+        {
+            var customerId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(customerId))
+                return Unauthorized("Không tìm thấy thông tin người dùng.");
+
+            var voucherUser = await _context.Set<VoucherUser>()
+                .FirstOrDefaultAsync(vu =>
+                    vu.CustomerId == int.Parse(customerId) &&
+                    vu.VoucherId == req.VoucherId, ct);
+
+            if (voucherUser == null)
+                return NotFound(new { message = "Không tìm thấy voucher đã lưu" });
+
+            _context.Set<VoucherUser>().Remove(voucherUser);
+
+            // Hoàn lại số lượng cho voucher
+            var voucher = await _context.VoucherLists.FindAsync(req.VoucherId);
+            if (voucher != null)
+                voucher.SoLuong += 1;
+
+            await _context.SaveChangesAsync(ct);
+            return Ok(new { message = "Xóa voucher thành công" });
+        }
+
+
+
+        // Admin thêm mới voucher
+        public async Task<ActionResult<VoucherList>> CreateVoucher([FromBody] CreateVoucherRequestModel dto)
+        {
+            // Validate input
+            if (string.IsNullOrWhiteSpace(dto.VoucherId))
+                return BadRequest(new { message = "Mã voucher không được để trống" });
+
+            if (await _context.VoucherLists.AnyAsync(v => v.VoucherId == dto.VoucherId))
+                return Conflict(new { message = "Mã voucher đã tồn tại" });
+
+            if (!dto.TypeVoucher.Equals("percent", StringComparison.OrdinalIgnoreCase) &&
+                !dto.TypeVoucher.Equals("amount", StringComparison.OrdinalIgnoreCase))
+                return BadRequest(new { message = "Loại voucher phải là 'percent' hoặc 'amount'" });
+
+            if (dto.TypeVoucher.Equals("percent", StringComparison.OrdinalIgnoreCase))
+            {
+                if (dto.ValueVoucher <= 0 || dto.ValueVoucher > 100)
+                    return BadRequest(new { message = "Giá trị phần trăm phải từ 0-100" });
+            }
+            else
+            {
+                if (dto.ValueVoucher <= 0)
+                    return BadRequest(new { message = "Giá trị giảm giá phải lớn hơn 0" });
+            }
+
+            if (dto.SoLuong <= 0)
+                return BadRequest(new { message = "Số lượng phải lớn hơn 0" });
+
+            if (dto.EndDate <= dto.StartDate)
+                return BadRequest(new { message = "Ngày kết thúc phải sau ngày bắt đầu" });
+
+            var voucher = new VoucherList
+            {
+                VoucherId = dto.VoucherId,
+                TypeVoucher = dto.TypeVoucher.ToLower(),
+                ValueVoucher = dto.ValueVoucher,
+                DescriptionVoucher = dto.DescriptionVoucher,
+                SoLuong = dto.SoLuong,
+                StartDate = dto.StartDate,
+                EndDate = dto.EndDate,
+                IsActive = dto.IsActive
+            };
+
+            _context.VoucherLists.Add(voucher);
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+            {
+                return StatusCode(500, new { message = "Lỗi khi lưu voucher", error = ex.Message });
+            }
+
+            return CreatedAtAction(nameof(GetVoucher), new { id = voucher.VoucherId }, voucher);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<VoucherList>> GetVoucher(string id)
+        {
+            var voucher = await _context.VoucherLists.FindAsync(id);
+            if (voucher == null)
+                return NotFound();
+            return voucher;
+        }
+
+
+        // Admin bật tắt voucher
+        [HttpPatch("{id}/toggle")]
+        public async Task<ActionResult> ToggleVoucherStatus(string id)
+        {
+            var voucher = await _context.VoucherLists.FindAsync(id);
+            if (voucher == null)
+                return NotFound(new { message = "Không tìm thấy voucher" });
+
+            voucher.IsActive = !voucher.IsActive;
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = $"Voucher đã {(voucher.IsActive ? "kích hoạt" : "vô hiệu hóa")}",
+                isActive = voucher.IsActive
+            });
+        }
+
+
+
+        // Admin xóa voucher
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> DeleteVoucher(string id)
+        {
+            var voucher = await _context.VoucherLists.FindAsync(id);
+            if (voucher == null)
+                return NotFound(new { message = "Không tìm thấy voucher" });
+
+            // Kiểm tra đã được dùng chưa
+            var isUsed = await _context.Set<OrderVoucher>()
+                .AnyAsync(ov => ov.VoucherId == id);
+
+            if (isUsed)
+                return BadRequest(new { message = "Không thể xóa voucher đã được sử dụng" });
+
+            _context.VoucherLists.Remove(voucher);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+
+        // Admin sửa thông tin voucher
+        [HttpPut("{id}")]
+        public async Task<ActionResult> UpdateVoucher(string id, [FromBody] UpdateVoucherRequestModel dto)
+        {
+            var voucher = await _context.VoucherLists.FindAsync(id);
+            if (voucher == null)
+                return NotFound(new { message = "Không tìm thấy voucher" });
+
+            voucher.TypeVoucher = dto.TypeVoucher.ToLower();
+            voucher.ValueVoucher = dto.ValueVoucher;
+            voucher.DescriptionVoucher = dto.DescriptionVoucher;
+            voucher.SoLuong = dto.SoLuong;
+            voucher.StartDate = dto.StartDate;
+            voucher.EndDate = dto.EndDate;
+            voucher.IsActive = dto.IsActive;
+
+            await _context.SaveChangesAsync();
+            return NoContent();
+        }
+
     }
 }

@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebsiteBanGiay.Entities;
-using WebsiteBanGiay.Models.Insert;
+using WebsiteBanGiay.Models;
+using WebsiteBanGiay.Models.Create;
+
 
 namespace WebsiteBanGiay.Controllers
 {
@@ -24,6 +26,7 @@ namespace WebsiteBanGiay.Controllers
         // Lấy danh sách tất cả sản phẩm
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ProductList>>> GetProductLists()
+
         {
             return await _context.ProductLists.ToListAsync();
         }
@@ -130,8 +133,8 @@ namespace WebsiteBanGiay.Controllers
         }
 
 
-        [HttpPost("insertProduct")]
-        public async Task<ActionResult<ProductList>> PostProductList([FromBody] InsertProductRequestModel dto)
+        [HttpPost("createProduct")]
+        public async Task<ActionResult<ProductList>> PostProductList([FromBody] CreateProductRequestModel dto)
         {
             if (ProductListExists(dto.ProductId))
                 return Conflict(new { message = "Mã sản phẩm đã tồn tại" });
