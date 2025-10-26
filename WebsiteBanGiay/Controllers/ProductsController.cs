@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebsiteBanGiay.Entities;
+using WebsiteBanGiay.Models.Insert;
 
 namespace WebsiteBanGiay.Controllers
 {
@@ -20,14 +21,14 @@ namespace WebsiteBanGiay.Controllers
             _context = context;
         }
 
-        // GET: api/ProductLists
+        // Lấy danh sách tất cả sản phẩm
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ProductList>>> GetProductLists()
         {
             return await _context.ProductLists.ToListAsync();
         }
 
-        // GET: api/ProductLists/5
+        // lấy thông tin chi tiết của sản phẩm theo id
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductList>> GetProductList(string id)
         {
@@ -41,8 +42,7 @@ namespace WebsiteBanGiay.Controllers
             return productList;
         }
 
-        // PUT: api/ProductLists/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        // Cập nhật thông tin sản phẩm theo id
         [HttpPut("{id}")]
         public async Task<IActionResult> PutProductList(string id, ProductList productList)
         {
@@ -72,32 +72,11 @@ namespace WebsiteBanGiay.Controllers
             return NoContent();
         }
 
-        // POST: api/ProductLists
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        [HttpPost]
-        public async Task<ActionResult<ProductList>> PostProductList(ProductList productList)
+        private bool ProductListExists(string id)
         {
-            _context.ProductLists.Add(productList);
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateException)
-            {
-                if (ProductListExists(productList.ProductId))
-                {
-                    return Conflict();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-
-            return CreatedAtAction("GetProductList", new { id = productList.ProductId }, productList);
+            return _context.ProductLists.Any(e => e.ProductId == id);
         }
-
-        // DELETE: api/ProductLists/5
+        // Xóa sản phẩm theo id
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteProductList(string id)
         {
@@ -113,12 +92,10 @@ namespace WebsiteBanGiay.Controllers
             return NoContent();
         }
 
-        private bool ProductListExists(string id)
-        {
-            return _context.ProductLists.Any(e => e.ProductId == id);
-        }
 
-        [HttpPost("toggle")]  // api chuyển trạng thái sản phẩm yêu thích
+
+        // api chuyển trạng thái sản phẩm yêu thích
+        [HttpPost("toggle")]
         public async Task<FavoriteProduct> PutFavoriteProduct(int userId, string productId)
         {
             var favoriteProduct = await _context.FavoriteProducts
@@ -139,5 +116,67 @@ namespace WebsiteBanGiay.Controllers
             await _context.SaveChangesAsync();
             return favoriteProduct;
         }
+
+
+        // Lấy danh sách sản phẩm yêu thích của người dùng
+        [HttpGet("favorites/{userId}")]
+        public async Task<ActionResult<IEnumerable<ProductList>>> GetFavoriteProducts(int userId)
+        {
+            var favoriteProducts = await _context.FavoriteProducts
+                .Where(fp => fp.UserId == userId)
+                .Select(fp => fp.Product)
+                .ToListAsync();
+            return favoriteProducts;
+        }
+
+
+        [HttpPost("insertProduct")]
+        public async Task<ActionResult<ProductList>> PostProductList([FromBody] InsertProductRequestModel dto)
+        {
+            if (ProductListExists(dto.ProductId))
+                return Conflict(new { message = "Mã sản phẩm đã tồn tại" });
+
+            if (dto.ImageUrls == null || dto.ImageUrls.Count == 0)
+                return BadRequest(new { message = "Phải có ít nhất 1 ảnh sản phẩm" });
+
+            var now = DateTime.Now;
+
+            var product = new ProductList
+            {
+                ProductId = dto.ProductId,
+                ProductName = dto.ProductName,
+                Price = dto.Price,
+                Sale = dto.Sale,
+                Image = dto.ImageUrls.First(), // Ảnh đầu tiên làm ảnh chính (backward compatible)
+                Detail = dto.Detail,
+                QuantitySell = 0,
+                ProductKind = dto.ProductKind,
+                CreatedAt = now,
+                UpdatedAt = now,
+                ProductImages = dto.ImageUrls.Select((url, index) => new ProductImage
+                {
+                    ImageUrl = url,
+                    IsPrimary = index == 0, // Ảnh đầu là primary
+                    DisplayOrder = index,
+                    CreatedAt = now
+                }).ToList()
+            };
+
+            _context.ProductLists.Add(product);
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+            {
+                return StatusCode(500, new { message = "Lỗi khi lưu sản phẩm", error = ex.Message });
+            }
+
+            return CreatedAtAction("GetProductList", new { id = product.ProductId }, product);
+        }
+    
+    
+        
     }
 }

@@ -7,6 +7,9 @@ using WebsiteBanGiay.Entities;
 using WebsiteBanGiay.Models.Statistics;
 using WebsiteBanGiay.Enums;
 using WebsiteBanGiay.Helpers;
+using WebsiteBanGiay.Models;
+using WebsiteBanGiay.Models.Voucher;
+using WebsiteBanGiay.Model;
 
 namespace WebsiteBanGiay.Controllers
 {
@@ -145,8 +148,270 @@ namespace WebsiteBanGiay.Controllers
             return Ok(options);
         }
 
-        
+
         //Thống kê tổng quan (dashboard)
 
+        // Thống kê danh sách tài khoản khách hàng
+        [HttpGet("list_customer")]
+        [Authorize]
+        public async Task<ActionResult<PagedResult<AccountModel>>> GetCustomers(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            [FromQuery] string? keyword = null,
+            CancellationToken ct = default)
+        {
+            try
+            {
+
+                // Validation
+                if (page < 1) page = 1;
+                pageSize = Math.Clamp(pageSize, 1, 200);
+
+                // Base query
+                var query = _context.AccountLists
+                    .AsNoTracking()
+                    .Where(a => a.LoaiTaiKhoan == "User");
+
+                // Search filter
+                if (!string.IsNullOrWhiteSpace(keyword))
+                {
+                    var kw = keyword.Trim().ToLower();
+                    query = query.Where(a =>
+                        (a.Email != null && a.Email.ToLower().Contains(kw)) ||
+                        (a.SoDienThoai != null && a.SoDienThoai.Contains(kw)) ||
+                        (a.TenTaiKhoan != null && a.TenTaiKhoan.ToLower().Contains(kw)));
+                }
+
+                // Get total count
+                var total = await query.CountAsync(ct);
+
+                // Get paginated data
+                var items = await query
+                    .OrderByDescending(a => a.CreatedAt)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .Select(a => new AccountModel
+                    {
+                        Id = a.Id,
+                        Email = a.Email,
+                        SoDienThoai = a.SoDienThoai,
+                        TenTaiKhoan = a.TenTaiKhoan,
+                        GioiTinh = a.GioiTinh,
+                        NgaySinh = a.NgaySinh,
+                        Anh = a.Anh,
+                        LoaiTaiKhoan = a.LoaiTaiKhoan,
+                        CreatedAt = a.CreatedAt,
+                        UpdatedAt = a.UpdatedAt
+                    })
+                    .ToListAsync(ct);
+
+                return Ok(new PagedResult<AccountModel>
+                {
+                    Page = page,
+                    PageSize = pageSize,
+                    TotalItems = total,
+                    Items = items
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving customer list with page={Page}, pageSize={PageSize}, keyword={Keyword}",
+                    page, pageSize, keyword);
+                return StatusCode(500, new { error = "Failed to retrieve customers" });
+            }
+        }
+
+        // Thống kê tổng số khách hàng
+        [HttpGet("users/count")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<object>> GetUserCount(CancellationToken ct = default)
+        {
+            var totalUsers = await _context.AccountLists
+                .CountAsync(a => a.LoaiTaiKhoan == "User", ct);
+
+            return Ok(new { totalUsers });
+        }
+
+
+        // Thống kê số lượng sản phẩm đã bán
+        [HttpGet("quantitySell/count")]
+        [Authorize]
+        public async Task<ActionResult<TotalSoldResponseModel>> GetTotalSoldProducts(
+            CancellationToken ct = default)
+        {
+            try
+            {
+                var totalSold = await _context.Sizes
+                    .AsNoTracking()
+                    .SumAsync(s => s.QuantitySell, ct);
+
+                return Ok(new TotalSoldResponseModel
+                {
+                    TotalQuantitySold = totalSold,
+                    Message = "Tổng số lượng sản phẩm đã bán"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting total sold products");
+                return StatusCode(500, new { error = "Failed to get statistics" });
+            }
+        }
+
+
+        // Thống kê số lượng đã bán cho từng sản phẩm
+        [HttpGet("statistics/products-sold")]
+        public async Task<ActionResult<IEnumerable<StatisticProductSoldModel>>> GetProductsSoldStatistics()
+        {
+            var statistics = await _context.Sizes
+                .GroupBy(s => s.ProductId)
+                .Select(g => new StatisticProductSoldModel
+                {
+                    ProductId = g.Key,
+                    ProductName = g.First().Product.ProductName, // Adjust property name
+                    TotalQuantitySold = g.Sum(s => s.QuantitySell),
+                    TotalInventory = g.Sum(s => s.Inventory),
+                    Sizes = g.Select(s => new StatisticsSizeModel
+                    {
+                        Sizes = s.Sizes,
+                        QuantitySold = s.QuantitySell,
+                        Inventory = s.Inventory
+                    }).ToList()
+                })
+                .OrderByDescending(x => x.TotalQuantitySold)
+                .ToListAsync();
+
+            return Ok(statistics);
+        }
+
+
+        // Thống kê đơn hàng
+        // GET: api/statistics/orders-dashboard
+        [HttpGet("statistics/orders-dashboard")]
+        [Authorize]
+        public async Task<ActionResult<StatisticOrdersDashboardModel>> GetOrdersDashboard(
+            [FromQuery] DateTime? fromDate = null,
+            [FromQuery] DateTime? toDate = null,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                // ✅ Sử dụng Enum thay vì hardcode string
+                var completedStatuses = new[]
+                {
+            OrderStatusCode.Paid.ToLabel(),        // "Đã thanh toán"
+            OrderStatusCode.Delivered.ToLabel(),   // "Đã giao hàng"
+            OrderStatusCode.Completed.ToLabel()    // "Hoàn tất"
+        };
+
+                // Base query với date filter
+                var baseQuery = _context.OrderLists.AsNoTracking();
+
+                if (fromDate.HasValue)
+                {
+                    baseQuery = baseQuery.Where(o => o.NgayTaoDon >= fromDate.Value);
+                }
+
+                if (toDate.HasValue)
+                {
+                    var endDate = toDate.Value.Date.AddDays(1).AddTicks(-1);
+                    baseQuery = baseQuery.Where(o => o.NgayTaoDon <= endDate);
+                }
+
+                // Tổng số đơn đã hoàn thành
+                var completedQuery = baseQuery.Where(o => completedStatuses.Contains(o.TrangThaiDonHang));
+                var totalCompletedOrders = await completedQuery.CountAsync(ct);
+                var totalRevenue = await completedQuery.SumAsync(o => o.TongTien, ct);
+
+                // Tổng tất cả đơn hàng (để tính tỷ lệ)
+                var totalAllOrders = await baseQuery.CountAsync(ct);
+
+                // ✅ Thống kê theo trạng thái (dùng Enum)
+                var statusStats = await baseQuery
+                    .GroupBy(o => o.TrangThaiDonHang)
+                    .Select(g => new
+                    {
+                        Status = g.Key,
+                        TotalOrders = g.Count(),
+                        TotalRevenue = g.Sum(o => o.TongTien)
+                    })
+                    .ToListAsync(ct);
+
+                // ✅ Convert sang OrderStatusStatistic với Enum code
+                var statusStatistics = statusStats
+                    .Select(s => new StatisticOrderStatusModel
+                    {
+                        StatusCode = GetStatusCode(s.Status), // Helper method
+                        StatusLabel = s.Status,
+                        TotalOrders = s.TotalOrders,
+                        TotalRevenue = s.TotalRevenue
+                    })
+                    .ToList();
+
+                // Top khách hàng mua nhiều nhất (trong đơn đã hoàn thành)
+                var topCustomers = await completedQuery
+                    .GroupBy(o => new { o.IdKhachHang, o.HoTenKhachHang })
+                    .Select(g => new TopCustomerModel
+                    {
+                        CustomerId = g.Key.IdKhachHang,
+                        CustomerName = g.Key.HoTenKhachHang,
+                        TotalOrders = g.Count(),
+                        TotalSpent = g.Sum(o => o.TongTien)
+                    })
+                    .OrderByDescending(c => c.TotalSpent)
+                    .Take(10)
+                    .ToListAsync(ct);
+
+                // Doanh thu theo tháng
+                var monthlyStats = await completedQuery
+                    .GroupBy(o => new { Year = o.NgayTaoDon.Year, Month = o.NgayTaoDon.Month })
+                    .Select(g => new StatisticMonthlyOrderModel
+                    {
+                        Year = g.Key.Year,
+                        Month = g.Key.Month,
+                        TotalOrders = g.Count(),
+                        TotalRevenue = g.Sum(o => o.TongTien)
+                    })
+                    .OrderBy(m => m.Year).ThenBy(m => m.Month)
+                    .ToListAsync(ct);
+
+                return Ok(new StatisticOrdersDashboardModel
+                {
+                    TotalCompletedOrders = totalCompletedOrders,
+                    TotalRevenue = totalRevenue,
+                    TotalAllOrders = totalAllOrders,
+                    CompletionRate = totalAllOrders > 0
+                        ? Math.Round((totalCompletedOrders / (double)totalAllOrders) * 100, 2)
+                        : 0,
+                    AverageOrderValue = totalCompletedOrders > 0
+                        ? Math.Round(totalRevenue / (double)totalCompletedOrders, 2)
+                        : 0,
+                    FromDate = fromDate,
+                    ToDate = toDate,
+                    StatusStatistics = statusStatistics,
+                    TopCustomers = topCustomers,
+                    MonthlyStatistics = monthlyStats
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting orders dashboard");
+                return StatusCode(500, new { error = "Failed to get dashboard" });
+            }
+        }
+
+        // ✅ Helper method để map từ string về Enum
+        private string GetStatusCode(string statusLabel)
+        {
+            // Tìm OrderStatusCode tương ứng với label
+            foreach (OrderStatusCode code in Enum.GetValues(typeof(OrderStatusCode)))
+            {
+                if (code.ToLabel() == statusLabel)
+                {
+                    return code.ToString().ToLowerInvariant();
+                }
+            }
+            return "unknown";
+        }
     }
 }

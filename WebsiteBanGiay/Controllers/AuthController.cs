@@ -38,6 +38,7 @@ namespace WebsiteBanGiay.Controllers
             _jwtTokenService = jwtTokenService;
         }
 
+        // Đăng nhập người dùng bình thường
         [HttpPost("login")]
         public async Task<ActionResult<LoginResponseModel>> Login([FromBody] LoginRequestModel req)
         {
@@ -49,10 +50,37 @@ namespace WebsiteBanGiay.Controllers
                 return Unauthorized(new LoginResponseModel { Success = false, Message = "Email hoặc mật khẩu không đúng" });
 
             var (account, Password) = result.Value;
+
             if (!BCrypt.Net.BCrypt.Verify(req.MatKhau, Password))
                 return Unauthorized(new LoginResponseModel { Success = false, Message = "Email hoặc mật khẩu không đúng" });
-            //if (req.MatKhau != Password)
-            //    return Unauthorized(new LoginResponseModel { Success = false, Message = "Email hoặc mật khẩu không đúng" });
+
+            // Kiểm tra loại tài khoản
+            if (!string.Equals(account.LoaiTaiKhoan, "User", StringComparison.OrdinalIgnoreCase))
+                return Unauthorized(new LoginResponseModel { Success = false, Message = "Tài khoản không có quyền truy cập" });
+
+            var token = _jwtTokenService.CreateToken(account);
+            return Ok(new LoginResponseModel { Success = true, Token = token, Account = account });
+        }
+
+        // Đăng nhập Admin  
+        [HttpPost("login/admin")]
+        public async Task<ActionResult<LoginResponseModel>> LoginAdmin([FromBody] LoginRequestModel req)
+        {
+            if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.MatKhau))
+                return BadRequest(new LoginResponseModel { Success = false, Message = "Thiếu email hoặc mật khẩu" });
+
+            var result = await _authRepo.GetByUserNameAsync(req.Email);
+            if (result is null)
+                return Unauthorized(new LoginResponseModel { Success = false, Message = "Email hoặc mật khẩu không đúng" });
+
+            var (account, Password) = result.Value;
+
+            if (!BCrypt.Net.BCrypt.Verify(req.MatKhau, Password))
+                return Unauthorized(new LoginResponseModel { Success = false, Message = "Email hoặc mật khẩu không đúng" });
+
+            // Kiểm tra loại tài khoản Admin
+            if (!string.Equals(account.LoaiTaiKhoan, "Admin", StringComparison.OrdinalIgnoreCase))
+                return Unauthorized(new LoginResponseModel { Success = false, Message = "Tài khoản không có quyền quản trị" });
 
             var token = _jwtTokenService.CreateToken(account);
             return Ok(new LoginResponseModel { Success = true, Token = token, Account = account });

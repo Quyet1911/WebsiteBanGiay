@@ -30,4 +30,7 @@ public partial class ProductList
     public virtual ICollection<Size> Sizes { get; set; } = new List<Size>();
 
     public virtual ICollection<FavoriteProduct> FavoriteProducts { get; set; } = new List<FavoriteProduct>();
+
+    public virtual ICollection<ProductImage> ProductImages { get; set; } = new List<ProductImage>();
+
 }

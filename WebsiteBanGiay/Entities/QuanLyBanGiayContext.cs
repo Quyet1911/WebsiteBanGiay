@@ -24,6 +24,8 @@ public partial class QuanLyBanGiayContext : DbContext
 
     public virtual DbSet<OrderVoucher> OrderVouchers { get; set; }
 
+    public virtual DbSet<ProductImage> ProductImage { get; set; }
+
     public virtual DbSet<ProductList> ProductLists { get; set; }
 
     public virtual DbSet<PurchaseList> PurchaseLists { get; set; }
@@ -46,36 +48,51 @@ public partial class QuanLyBanGiayContext : DbContext
             entity.ToTable("account_list");
 
             entity.Property(e => e.Id).HasColumnName("id");
+
+            entity.Property(e => e.Email)
+                .HasMaxLength(255)
+                .HasColumnName("email");
+            // .IsUnicode(false) // nếu muốn
+
+            entity.Property(e => e.SoDienThoai)
+                .HasMaxLength(50)
+                .IsUnicode(false)
+                .HasColumnName("so_dien_thoai");
+
+            entity.Property(e => e.MatKhau)
+                .HasMaxLength(255)                // tăng lên cho hash
+                .IsUnicode(false)                 // hash/bcrypt thường ascii
+                .HasColumnName("mat_khau");
+
+            entity.Property(e => e.TenTaiKhoan)
+                .HasMaxLength(255)
+                .HasColumnName("ten_tai_khoan");
+
+            entity.Property(e => e.GioiTinh)
+                .HasMaxLength(10)
+                .HasColumnName("gioi_tinh");
+
+            entity.Property(e => e.NgaySinh)
+                .HasColumnType("date")            // quan trọng cho DateOnly
+                .HasColumnName("ngay_sinh");
+
+            entity.Property(e => e.Address)
+                .HasMaxLength(255)
+                .HasColumnName("address");
+
             entity.Property(e => e.Anh)
                 .HasMaxLength(255)
                 .HasColumnName("anh");
+
+            entity.Property(e => e.LoaiTaiKhoan)
+                .HasMaxLength(250)
+                .HasColumnName("loai_tai_khoan");
+
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime")
                 .HasColumnName("created_at");
-            entity.Property(e => e.Email)
-                .HasMaxLength(255)
-                .HasColumnName("email");
-            entity.Property(e => e.GioiTinh)
-                .HasMaxLength(10)
-                .HasColumnName("gioi_tinh");
-            entity.Property(e => e.LoaiTaiKhoan)
-                .HasMaxLength(250)
-                .HasColumnName("loai_tai_khoan");
-            entity.Property(e => e.Address)
-                .HasMaxLength(255)
-                .HasColumnName("address");
-            entity.Property(e => e.MatKhau)
-                .HasMaxLength(10)
-                .HasColumnName("mat_khau");
-            entity.Property(e => e.NgaySinh).HasColumnName("ngay_sinh");
-            entity.Property(e => e.SoDienThoai)
-                .HasMaxLength(250)
-                .IsUnicode(false)
-                .HasColumnName("so_dien_thoai");
-            entity.Property(e => e.TenTaiKhoan)
-                .HasMaxLength(255)
-                .HasColumnName("ten_tai_khoan");
+
             entity.Property(e => e.UpdatedAt)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime")
@@ -230,6 +247,63 @@ public partial class QuanLyBanGiayContext : DbContext
                 .HasConstraintName("FK_OrderVoucher_Voucher");
         });
 
+
+        modelBuilder.Entity<ProductImage>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_product_image_id");
+            entity.ToTable("product_image");
+
+            // Columns
+            entity.Property(e => e.Id)
+                .HasColumnName("id");
+
+            entity.Property(e => e.ProductId)
+                .IsRequired()
+                .HasMaxLength(50)
+                .HasColumnName("product_id");
+
+            entity.Property(e => e.ImageUrl)
+                .IsRequired()
+                .HasMaxLength(500)
+                .HasColumnName("image_url");
+
+            entity.Property(e => e.IsPrimary)
+                .IsRequired()
+                .HasColumnName("is_primary")
+                .HasDefaultValue(false); // Thêm default value
+
+            entity.Property(e => e.DisplayOrder)
+                .IsRequired()
+                .HasColumnName("display_order")
+                .HasDefaultValue(0);
+
+            entity.Property(e => e.CreatedAt)
+                .IsRequired()
+                .HasColumnName("created_at")
+                .HasColumnType("datetime")
+                .HasDefaultValueSql("(getdate())");
+
+            // Indexes
+            entity.HasIndex(e => e.ProductId)
+                .HasDatabaseName("IX_product_image_product_id");
+
+            entity.HasIndex(e => new { e.ProductId, e.DisplayOrder })
+                .HasDatabaseName("IX_product_image_product_order");
+
+            // Foreign Key Relationship
+            entity.HasOne(e => e.Product)
+                .WithMany(p => p.ProductImages)
+                .HasForeignKey(e => e.ProductId)
+                .HasConstraintName("FK_product_image_product_list")
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // RECOMMENDED: Đảm bảo mỗi product chỉ có 1 ảnh primary
+            entity.HasIndex(e => new { e.ProductId, e.IsPrimary })
+                .IsUnique()
+                .HasFilter("[is_primary] = 1")
+                .HasDatabaseName("UX_product_image_primary_per_product");
+        });
+
         modelBuilder.Entity<ProductList>(entity =>
         {
             entity.HasKey(e => e.ProductId).HasName("PK__product___B40CC6CDCBBD6059");
@@ -252,6 +326,11 @@ public partial class QuanLyBanGiayContext : DbContext
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime")
                 .HasColumnName("updated_at");
+            entity.HasMany(e => e.ProductImages)
+                .WithOne(e => e.Product)
+                .HasForeignKey(e => e.ProductId)
+                .HasConstraintName("FK_product_image_product_list")
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<PurchaseList>(entity =>
