@@ -133,6 +133,7 @@ namespace WebsiteBanGiay.Controllers
         }
 
 
+        // Admin thêm sản phẩm mới
         [HttpPost("createProduct")]
         public async Task<ActionResult<ProductList>> PostProductList([FromBody] CreateProductRequestModel dto)
         {

@@ -285,23 +285,22 @@ namespace WebsiteBanGiay.Controllers
         }
 
 
-        // Thống kê đơn hàng
+        // Thống kê đơn hàng đã bán
         // GET: api/statistics/orders-dashboard
         [HttpGet("statistics/orders-dashboard")]
         [Authorize]
         public async Task<ActionResult<StatisticOrdersDashboardModel>> GetOrdersDashboard(
             [FromQuery] DateTime? fromDate = null,
             [FromQuery] DateTime? toDate = null,
-            CancellationToken ct = default)
+        CancellationToken ct = default)
         {
             try
             {
-                // ✅ Sử dụng Enum thay vì hardcode string
                 var completedStatuses = new[]
                 {
-            OrderStatusCode.Paid.ToLabel(),        // "Đã thanh toán"
-            OrderStatusCode.Delivered.ToLabel(),   // "Đã giao hàng"
-            OrderStatusCode.Completed.ToLabel()    // "Hoàn tất"
+            OrderStatusCode.Paid.ToLabel(),
+            OrderStatusCode.Delivered.ToLabel(),
+            OrderStatusCode.Completed.ToLabel()
         };
 
                 // Base query với date filter
@@ -326,27 +325,17 @@ namespace WebsiteBanGiay.Controllers
                 // Tổng tất cả đơn hàng (để tính tỷ lệ)
                 var totalAllOrders = await baseQuery.CountAsync(ct);
 
-                // ✅ Thống kê theo trạng thái (dùng Enum)
-                var statusStats = await baseQuery
+                // CHỈ thống kê 3 trạng thái hoàn thành
+                var statusStats = await completedQuery
                     .GroupBy(o => o.TrangThaiDonHang)
-                    .Select(g => new
+                    .Select(g => new StatisticOrderStatusModel
                     {
-                        Status = g.Key,
+                        StatusCode = GetStatusCode(g.Key),
+                        StatusLabel = g.Key,
                         TotalOrders = g.Count(),
                         TotalRevenue = g.Sum(o => o.TongTien)
                     })
                     .ToListAsync(ct);
-
-                // ✅ Convert sang OrderStatusStatistic với Enum code
-                var statusStatistics = statusStats
-                    .Select(s => new StatisticOrderStatusModel
-                    {
-                        StatusCode = GetStatusCode(s.Status), // Helper method
-                        StatusLabel = s.Status,
-                        TotalOrders = s.TotalOrders,
-                        TotalRevenue = s.TotalRevenue
-                    })
-                    .ToList();
 
                 // Top khách hàng mua nhiều nhất (trong đơn đã hoàn thành)
                 var topCustomers = await completedQuery
@@ -388,7 +377,7 @@ namespace WebsiteBanGiay.Controllers
                         : 0,
                     FromDate = fromDate,
                     ToDate = toDate,
-                    StatusStatistics = statusStatistics,
+                    StatusStatistics = statusStats,  // ✅ Sửa: dùng "statusStats"
                     TopCustomers = topCustomers,
                     MonthlyStatistics = monthlyStats
                 });
@@ -412,6 +401,91 @@ namespace WebsiteBanGiay.Controllers
                 }
             }
             return "unknown";
+        }
+
+
+        // GET: api/orders/filter-by-status
+        [HttpGet("filter-by-status")]
+        [Authorize]
+        public async Task<ActionResult<PagedResult<OrderListModel>>> FilterOrdersByStatus(
+            [FromQuery] List<string>? statuses = null,
+            [FromQuery] DateTime? fromDate = null,
+            [FromQuery] DateTime? toDate = null,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            [FromQuery] string? sort = "date",  // date|total|customer
+            [FromQuery] bool desc = true,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                if (page <= 0) page = 1;
+                if (pageSize <= 0 || pageSize > 200) pageSize = 20;
+
+                // Base query
+                var query = _context.OrderLists.AsNoTracking();
+
+                // ✅ Filter theo status
+                if (statuses != null && statuses.Any())
+                {
+                    query = query.Where(o => statuses.Contains(o.TrangThaiDonHang));
+                }
+
+                // ✅ Filter theo date
+                if (fromDate.HasValue)
+                {
+                    query = query.Where(o => o.NgayTaoDon >= fromDate.Value);
+                }
+
+                if (toDate.HasValue)
+                {
+                    var endDate = toDate.Value.Date.AddDays(1).AddTicks(-1);
+                    query = query.Where(o => o.NgayTaoDon <= endDate);
+                }
+
+                // ✅ Sắp xếp
+                IOrderedQueryable<OrderList> orderedQuery = (sort?.ToLowerInvariant(), desc) switch
+                {
+                    ("total", true) => query.OrderByDescending(o => o.TongTien),
+                    ("total", false) => query.OrderBy(o => o.TongTien),
+
+                    ("customer", true) => query.OrderByDescending(o => o.HoTenKhachHang),
+                    ("customer", false) => query.OrderBy(o => o.HoTenKhachHang),
+
+                    ("date", false) => query.OrderBy(o => o.NgayTaoDon),
+                    _ => query.OrderByDescending(o => o.NgayTaoDon)  // Mặc định mới nhất
+                };
+
+                // ✅ Phân trang
+                var total = await orderedQuery.CountAsync(ct);
+                var items = await orderedQuery
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .Select(o => new OrderListModel
+                    {
+                        MaDonHang = o.MaDonHang,
+                        IdKhachHang = o.IdKhachHang,
+                        HoTenKhachHang = o.HoTenKhachHang,
+                        NgayTaoDon = o.NgayTaoDon,
+                        TrangThaiDonHang = o.TrangThaiDonHang,
+                        TongTien = o.TongTien
+                    })
+                    .ToListAsync(ct);
+
+                return Ok(new PagedResult<OrderListModel>
+                {
+                    Page = page,
+                    PageSize = pageSize,
+                    TotalItems = total,
+                    TotalPages = (int)Math.Ceiling(total / (double)pageSize),
+                    Items = items
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error filtering orders by status");
+                return StatusCode(500, new { error = "Failed to filter orders" });
+            }
         }
     }
 }

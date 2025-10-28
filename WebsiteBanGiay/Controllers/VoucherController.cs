@@ -369,6 +369,7 @@ namespace WebsiteBanGiay.Controllers
 
 
         // Admin thêm mới voucher
+        [HttpPost("admin/createVoucher")]
         public async Task<ActionResult<VoucherList>> CreateVoucher([FromBody] CreateVoucherRequestModel dto)
         {
             // Validate input
@@ -425,6 +426,8 @@ namespace WebsiteBanGiay.Controllers
             return CreatedAtAction(nameof(GetVoucher), new { id = voucher.VoucherId }, voucher);
         }
 
+
+        // Lấy thông tin voucher theo id
         [HttpGet("{id}")]
         public async Task<ActionResult<VoucherList>> GetVoucher(string id)
         {
