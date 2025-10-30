@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using WebsiteBanGiay.Entities;
 using WebsiteBanGiay.Models;
 using WebsiteBanGiay.Models.Create;
+using WebsiteBanGiay.Models.Product; 
 
 
 namespace WebsiteBanGiay.Controllers
@@ -47,29 +48,55 @@ namespace WebsiteBanGiay.Controllers
 
         // Cập nhật thông tin sản phẩm theo id
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutProductList(string id, ProductList productList)
+        public async Task<IActionResult> PutProductList(string id, [FromBody] UpdateProductRequestModel dto)
         {
-            if (id != productList.ProductId)
-            {
-                return BadRequest();
-            }
+            var product = await _context.ProductLists
+                .Include(p => p.ProductImages)
+                .FirstOrDefaultAsync(p => p.ProductId == id);
 
-            _context.Entry(productList).State = EntityState.Modified;
+            if (product == null)
+                return NotFound(new { message = "Không tìm thấy sản phẩm" });
+
+            if (dto.ImageUrls == null || dto.ImageUrls.Count == 0)
+                return BadRequest(new { message = "Phải có ít nhất 1 ảnh sản phẩm" });
+
+            // ✅ Update product info
+            product.ProductName = dto.ProductName;
+            product.Price = dto.Price;
+            product.Sale = dto.Sale;
+            product.Image = dto.ImageUrls.First();
+            product.Detail = dto.Detail;
+            product.ProductKind = dto.ProductKind;
+            product.UpdatedAt = DateTime.Now;
+
+            // ✅ Smart image update - Chỉ xử lý nếu có thay đổi
+            var currentImageUrls = product.ProductImages
+                .OrderBy(i => i.DisplayOrder)
+                .Select(i => i.ImageUrl)
+                .ToList();
+
+            if (!currentImageUrls.SequenceEqual(dto.ImageUrls))
+            {
+                // Ảnh có thay đổi → Xóa cũ, thêm mới
+                _context.ProductImage.RemoveRange(product.ProductImages);
+
+                product.ProductImages = dto.ImageUrls.Select((url, index) => new ProductImage
+                {
+                    ProductId = product.ProductId,
+                    ImageUrl = url,
+                    IsPrimary = index == 0,
+                    DisplayOrder = index,
+                    CreatedAt = DateTime.Now
+                }).ToList();
+            }
 
             try
             {
                 await _context.SaveChangesAsync();
             }
-            catch (DbUpdateConcurrencyException)
+            catch (DbUpdateException ex)
             {
-                if (!ProductListExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                return StatusCode(500, new { message = "Lỗi khi cập nhật sản phẩm", error = ex.Message });
             }
 
             return NoContent();

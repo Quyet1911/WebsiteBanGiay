@@ -100,17 +100,19 @@ namespace WebsiteBanGiay.Controllers
         }
 
 
-        // lấy chi tiết đơn hàng
+        // Lấy chi tiết đơn hàng
         [HttpGet("my/{maDonHang}")]
         [Authorize]
-        public async Task<ActionResult<StatisticOrderDetailModel>> GetMyOrderDetail(string maDonHang, CancellationToken ct = default)
+        public async Task<ActionResult<StatisticOrderDetailModel>> GetMyOrderDetail(
+            string maDonHang,
+            CancellationToken ct = default)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrWhiteSpace(userIdStr))
-                return Unauthorized(new { Success = false, Message = "Người dùng không tồn tại!" });
+                return Unauthorized(new { success = false, message = "Người dùng không tồn tại" });
+
             int userId = int.Parse(userIdStr);
 
-            // Lọc theo mã đơn + đúng chủ sở hữu, project thẳng sang DTO
             var order = await _context.OrderLists
                 .AsNoTracking()
                 .Where(o => o.MaDonHang == maDonHang && o.IdKhachHang == userId)
@@ -119,24 +121,35 @@ namespace WebsiteBanGiay.Controllers
                     MaDonHang = o.MaDonHang,
                     NgayTaoDon = o.NgayTaoDon,
                     TrangThaiDonHang = o.TrangThaiDonHang,
-                    TongTien = o.TongTien, // đã có sẵn trong OrderList
+                    TongTien = o.TongTien,
+
                     Items = o.PurchaseLists.Select(p => new StatisticOrderItemModel
                     {
-                        ProductId = p.MaSanPham,                 // ✅ đúng tên cột
-                        ProductName = p.TenSanPham,                // ✅ đúng tên cột
-                        Quantity = p.SoLuong,                   // ✅ đúng tên cột
-                        UnitPrice = Math.Round((decimal)p.Price, 2), // ✅ chuẩn tiền (DB còn double)
-                        Image = p.AnhSanPham,                // ✅ map thêm cho FE
-                        Size = p.Size                       // ✅ map thêm cho FE
+                        ProductId = p.MaSanPham,
+                        ProductName = p.TenSanPham,
+                        Quantity = p.SoLuong,
+                        UnitPrice = Math.Round((decimal)p.Price, 2),
+                        Image = p.AnhSanPham,
+                        Size = p.Size
+                    }).ToList(),
+
+                    // ✅ CHỈ THÊM PHẦN NÀY
+                    Vouchers = o.OrderVouchers.Select(ov => new StatisticOrderVoucherModel
+                    {
+                        VoucherId = ov.VoucherId,
+                        TypeVoucher = ov.Voucher.TypeVoucher,
+                        ValueVoucher = ov.Voucher.ValueVoucher,
+                        DescriptionVoucher = ov.Voucher.DescriptionVoucher
                     }).ToList()
                 })
                 .FirstOrDefaultAsync(ct);
 
             if (order == null)
-                return NotFound(new { Success = false, Message = "Không tìm thấy đơn hàng." });
+                return NotFound(new { success = false, message = "Không tìm thấy đơn hàng" });
 
             return Ok(order);
         }
+
 
         // (Tuỳ chọn) Endpoint trả danh sách option trạng thái cho FE render dropdown
         [HttpGet("status-options")]
@@ -404,6 +417,7 @@ namespace WebsiteBanGiay.Controllers
         }
 
 
+        // Danh sách đơn hàng được lọc theo trạng thái
         // GET: api/orders/filter-by-status
         [HttpGet("filter-by-status")]
         [Authorize]
@@ -486,6 +500,90 @@ namespace WebsiteBanGiay.Controllers
                 _logger.LogError(ex, "Error filtering orders by status");
                 return StatusCode(500, new { error = "Failed to filter orders" });
             }
+        }
+
+
+        //Admin lấy danh sách tất cả đơn hàng, sắp xếp theo ngày tạo đơn giảm dần
+        [HttpGet]
+        [Authorize]
+        public async Task<ActionResult<IEnumerable<OrderListModel>>> GetAllOrders(
+            [FromQuery] int limit = 20,  // ← Mặc định 20, có thể thay đổi
+            CancellationToken ct = default)
+        {
+            try
+            {
+                // Giới hạn tối đa 100 đơn
+                if (limit <= 0 || limit > 100)
+                    limit = 20;
+
+                var orders = await _context.OrderLists
+                    .AsNoTracking()
+                    .OrderByDescending(o => o.NgayTaoDon)
+                    .Take(limit)  // ← Lấy số lượng theo tham số
+                    .Select(o => new OrderListModel
+                    {
+                        MaDonHang = o.MaDonHang,
+                        IdKhachHang = o.IdKhachHang,
+                        HoTenKhachHang = o.HoTenKhachHang,
+                        NgayTaoDon = o.NgayTaoDon,
+                        TrangThaiDonHang = o.TrangThaiDonHang,
+                        TongTien = o.TongTien
+                    })
+                    .ToListAsync(ct);
+
+                return Ok(orders);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Lỗi khi lấy danh sách đơn hàng", error = ex.Message });
+            }
+        }
+
+
+        // Admin lấy chi tiết đơn hàng theo mã đơn hàng
+        // GET: api/orders/admin/{maDonHang}
+        [HttpGet("admin/{maDonHang}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<StatisticOrderDetailModel>> GetOrderDetailAdmin(
+            string maDonHang,
+            CancellationToken ct = default)
+        {
+            var order = await _context.OrderLists
+                .AsNoTracking()
+                .Where(o => o.MaDonHang == maDonHang)  // ← Không check IdKhachHang
+                .Select(o => new StatisticOrderDetailModel
+                {
+                    MaDonHang = o.MaDonHang,
+                    IdKhachHang = o.IdKhachHang,
+                    HoTenKhachHang = o.HoTenKhachHang,
+                    NgayTaoDon = o.NgayTaoDon,
+                    TrangThaiDonHang = o.TrangThaiDonHang,
+                    TongTien = o.TongTien,
+
+                    Items = o.PurchaseLists.Select(p => new StatisticOrderItemModel
+                    {
+                        ProductId = p.MaSanPham,
+                        ProductName = p.TenSanPham,
+                        Size = p.Size,
+                        Quantity = p.SoLuong,
+                        UnitPrice = Math.Round((decimal)p.Price, 2),
+                        Image = p.AnhSanPham
+                    }).ToList(),
+
+                    Vouchers = o.OrderVouchers.Select(ov => new StatisticOrderVoucherModel
+                    {
+                        VoucherId = ov.VoucherId,
+                        TypeVoucher = ov.Voucher.TypeVoucher,
+                        ValueVoucher = ov.Voucher.ValueVoucher,
+                        DescriptionVoucher = ov.Voucher.DescriptionVoucher
+                    }).ToList()
+                })
+                .FirstOrDefaultAsync(ct);
+
+            if (order == null)
+                return NotFound(new { success = false, message = "Không tìm thấy đơn hàng" });
+
+            return Ok(order);
         }
     }
 }

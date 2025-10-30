@@ -27,15 +27,17 @@ namespace WebsiteBanGiay.Controllers
         private readonly QuanLyBanGiayContext _context;
         private readonly IAuthRepository _authRepo;
         private readonly JwtTokenService _jwtTokenService;
+        private readonly ILogger<AuthController> _logger;
         private readonly long _maxSize = 5 * 1024 * 1024; // 5MB
         private static readonly string[] _allowExt = { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
 
 
-        public AuthController(QuanLyBanGiayContext context, IAuthRepository authRepo, JwtTokenService jwtTokenService)
+        public AuthController(QuanLyBanGiayContext context, IAuthRepository authRepo, JwtTokenService jwtTokenService, ILogger<AuthController> logger)
         {
             _context = context;
             _authRepo = authRepo;
             _jwtTokenService = jwtTokenService;
+            _logger = logger;
         }
 
         // Đăng nhập người dùng bình thường
@@ -86,6 +88,8 @@ namespace WebsiteBanGiay.Controllers
             return Ok(new LoginResponseModel { Success = true, Token = token, Account = account });
         }
 
+
+        // Đăng ký
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequestModel req)
         {
@@ -100,7 +104,7 @@ namespace WebsiteBanGiay.Controllers
                 GioiTinh = req.GioiTinh,
                 NgaySinh = req.NgaySinh,
                 Anh = req.Anh,
-                LoaiTaiKhoan = "Normal" // mặc định
+                LoaiTaiKhoan = "User" // mặc định
             };
 
             var created = await _authRepo.RegisterAsync(account, req.MatKhau);
@@ -113,6 +117,17 @@ namespace WebsiteBanGiay.Controllers
             } });
         }
 
+
+        // Đăng xuất
+        [HttpPost("logout")]
+        [Authorize]
+        public IActionResult Logout()
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            _logger.LogInformation($"User {userId} logged out");
+
+            return Ok(new { success = true, message = "Đăng xuất thành công" });
+        }
 
         // Lấy thông tin người dùng
         [HttpGet("profile")]
