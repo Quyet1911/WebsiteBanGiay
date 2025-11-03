@@ -1,0 +1,49 @@
+/* --- Stats Cards --- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card .icon-container {
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-container.purple {
+    background-color: #E7E6FF;
+    color: #4A3AFF;
+}
+
+.icon-container.yellow {
+    background-color: #FFF5E1;
+    color: #FFC632;
+}
+
+.icon-container.green {
+    background-color: #E4FFEE;
+    color: #4AD991;
+}
+
+.icon-container.orange {
+    background-color: #FFEBEB;
+    color: #FF647C;
+}
+
+.stat-card .stat-info h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.stat-card .stat-info p {
+    margin: 5px 0 0 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+}

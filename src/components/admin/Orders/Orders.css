@@ -1,0 +1,103 @@
+/* Sử dụng font stack hiện đại cho giao diện sạch sẽ */
+:root {
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --text-color: #333;
+  --text-color-light: #666;
+  --border-color: #f0f0f0;
+  --button-bg: #16a085; /* Màu teal/xanh lá cây */
+  --button-bg-hover: #19b698;
+  --icon-bg: #fcefee; /* Màu nền hồng nhạt cho icon */
+}
+
+.delivery-item-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* Trải đều các cột */
+  width: 100%;
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--border-color);
+  font-family: var(--font-family);
+  font-size: 14px;
+  color: var(--text-color);
+  box-sizing: border-box;
+}
+
+/* Định dạng chung cho các cột */
+.item-column {
+  padding: 0 8px; /* Tạo khoảng cách giữa các cột */
+  box-sizing: border-box;
+}
+
+/* Cột 1: Chi tiết sản phẩm */
+.item-details {
+  display: flex;
+  align-items: center;
+  flex-basis: 22%; /* Phân chia độ rộng cột */
+  min-width: 180px; /* Không bị co quá nhỏ */
+}
+
+.item-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  margin-right: 12px;
+  background-color: var(--icon-bg); /* Màu nền hồng nhạt như trong hình */
+  padding: 4px; /* Tạo khoảng viền bên trong cho icon */
+  box-sizing: border-box;
+}
+
+.item-title {
+  font-weight: 600; /* In đậm tên sản phẩm */
+}
+
+/* Cột 2: Địa chỉ */
+.item-address {
+  flex-basis: 25%;
+  color: var(--text-color-light);
+  white-space: nowrap; /* Ngăn xuống dòng */
+  overflow: hidden; /* Ẩn phần thừa */
+  text-overflow: ellipsis; /* Thêm dấu "..." */
+}
+
+/* Cột 3: Thời gian */
+.item-timestamp {
+  flex-basis: 20%;
+  color: var(--text-color-light);
+}
+
+/* Cột 4: ID */
+.item-id {
+  flex-basis: 8%;
+  color: var(--text-color-light);
+  text-align: center;
+}
+
+/* Cột 5: Giá */
+.item-price {
+  flex-basis: 12%;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Cột 6: Nút */
+.item-action {
+  flex-basis: 13%;
+  text-align: right; /* Căn nút về bên phải cột */
+}
+
+.deliver-button {
+  background-color: var(--button-bg);
+  color: white;
+  border: none;
+  border-radius: 18px; /* Bo tròn mạnh để tạo hình viên thuốc */
+  padding: 8px 24px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  white-space: nowrap; /* Đảm bảo chữ "Delive" không bị ngắt */
+}
+
+.deliver-button:hover {
+  background-color: var(--button-bg-hover);
+}

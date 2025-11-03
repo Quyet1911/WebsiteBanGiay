@@ -1,0 +1,40 @@
+/* Tiêu đề */
+.productTitle {
+  font-size: 1.75rem; /* tương đương 28px */
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+/* Khung thẻ sản phẩm */
+.productCard {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 0.75rem 1.875rem rgba(16, 24, 40, 0.06); /* tương đương 12px 30px */
+  min-height: 100vh; /* dùng min-height thay height để responsive */
+  padding: 1.5rem; /* có thể bỏ vì Bootstrap section đã có padding */
+}
+
+/* Bảng sản phẩm */
+.productTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Header bảng */
+.productTable thead {
+  background-color: #e0e6f3;
+}
+
+.productTable th,
+.productTable td {
+  padding: 14px 12px;
+  text-align: center;
+  vertical-align: middle; /* căn giữa nội dung theo chiều dọc */
+  border-bottom: 1px solid rgba(16, 24, 40, 0.06);
+  color: #475569;
+}
+
+.productTable th {
+  color: #0f172a;
+  font-weight: 600;
+}

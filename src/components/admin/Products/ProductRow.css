@@ -1,0 +1,106 @@
+/* Biến màu để dễ quản lý */
+:root {
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --text-color-primary: #333;
+  --text-color-secondary: #666;
+  --border-color: #f0f0f0;
+  
+  --btn-edit-bg: #ffd556; /* Vàng */
+  --btn-edit-text: #212529; /* Đen */
+  --btn-delete-bg: #dc3545; /* Đỏ */
+  --btn-view-bg: #17a2b8; /* Xanh ngọc */
+}
+
+/* Định dạng cho hàng (<tr>) */
+.product-row-tr {
+  border-bottom: 1px solid var(--border-color);
+  font-family: var(--font-family);
+  font-size: 14px;
+  color: var(--text-color-secondary); /* Màu chữ xám nhạt mặc định */
+}
+
+/* Định dạng chung cho các ô (<td>) */
+.product-row-tr td {
+  padding: 12px 10px; /* Padding phù hợp với hình */
+  box-sizing: border-box;
+  white-space: nowrap; /* Ngăn text xuống dòng */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Kiểu chữ riêng cho từng cột */
+.product-row-id {
+  font-weight: 600;
+  color: var(--text-color-primary); /* Đậm hơn */
+  width: 15%; /* Phân chia độ rộng cột tương đối */
+}
+.product-row-name {
+  width: 20%;
+}
+.product-row-category {
+  width: 15%;
+}
+.product-row-price {
+  font-weight: 600;
+  color: var(--text-color-primary);
+  width: 10%;
+  text-align: right; /* Căn phải cho giá */
+}
+.product-row-quantity {
+  font-weight: 600;
+  color: var(--text-color-primary);
+  width: 10%;
+  text-align: center; /* Căn giữa số lượng */
+}
+.product-row-actions {
+  width: 30%;
+  text-align: right; /* Đẩy các nút về bên phải */
+}
+
+/* Container cho các nút để tạo khoảng cách */
+.product-row-buttons {
+  display: flex;
+  justify-content: flex-end; /* Căn phải các nút */
+  gap: 8px; /* Khoảng cách giữa các nút */
+}
+
+/* --- Kiểu nút --- */
+.product-row-btn {
+  border: none;
+  border-radius: 20px; /* Bo tròn mạnh để tạo hình 'pill' */
+  padding: 8px 18px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+  line-height: 1; /* Đảm bảo chiều cao nút không bị ảnh hưởng bởi font-size */
+}
+
+.product-row-btn:hover {
+  transform: translateY(-1px); /* Hơi nhấc lên */
+  filter: brightness(1.1); /* Sáng lên */
+}
+
+/* Nút Sửa */
+.product-row-btn-edit {
+  background-color: var(--btn-edit-bg);
+  color: var(--btn-edit-text); /* Chữ đậm/đen */
+}
+
+/* Nút Xóa */
+.product-row-btn-delete {
+  background-color: var(--btn-delete-bg);
+  color: white;
+}
+
+/* Nút Xem */
+.product-row-btn-view {
+  background-color: var(--btn-view-bg);
+  color: white;
+}
+
+/* Ẩn border cuối cùng để trông giống ảnh */
+.product-row-tr:last-child {
+    border-bottom: none;
+}
