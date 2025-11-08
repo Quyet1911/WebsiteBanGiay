@@ -27,16 +27,21 @@ namespace WebsiteBanGiay.Controllers
         private readonly QuanLyBanGiayContext _context;
         private readonly IAuthRepository _authRepo;
         private readonly JwtTokenService _jwtTokenService;
+        private readonly IEmailService _emailService;
         private readonly ILogger<AuthController> _logger;
         private readonly long _maxSize = 5 * 1024 * 1024; // 5MB
         private static readonly string[] _allowExt = { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
 
+        // Dictionary lưu OTP tạm thời: key = email, value = (otp, expiry time)
+        private static readonly Dictionary<string, (string Otp, DateTime Expiry)> _otpStorage = new();
+        private static readonly object _otpLock = new();
 
-        public AuthController(QuanLyBanGiayContext context, IAuthRepository authRepo, JwtTokenService jwtTokenService, ILogger<AuthController> logger)
+        public AuthController(QuanLyBanGiayContext context, IAuthRepository authRepo, JwtTokenService jwtTokenService, IEmailService emailService, ILogger<AuthController> logger)
         {
             _context = context;
             _authRepo = authRepo;
             _jwtTokenService = jwtTokenService;
+            _emailService = emailService;
             _logger = logger;
         }
 
@@ -407,7 +412,99 @@ namespace WebsiteBanGiay.Controllers
                 return "Mật khẩu không nên chứa số điện thoại.";
             return null;
         }
-    
-        
+
+        // API quên mật khẩu - gửi OTP
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequestModel req, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(req.Email))
+                return BadRequest(new { success = false, message = "Vui lòng nhập email." });
+
+            // Kiểm tra email có tồn tại trong hệ thống không
+            var account = await _context.AccountLists.FirstOrDefaultAsync(a => a.Email == req.Email.Trim(), ct);
+            if (account == null)
+                return NotFound(new { success = false, message = "Email không tồn tại trong hệ thống." });
+
+            // Tạo mã OTP 6 số
+            var random = new Random();
+            var otp = random.Next(100000, 999999).ToString();
+
+            // Lưu OTP vào dictionary với thời gian hết hạn 5 phút
+            var expiry = DateTime.UtcNow.AddMinutes(5);
+            lock (_otpLock)
+            {
+                _otpStorage[req.Email.Trim().ToLowerInvariant()] = (otp, expiry);
+            }
+
+            // Gửi email OTP
+            var emailSent = await _emailService.SendOtpEmailAsync(req.Email.Trim(), otp);
+
+            if (!emailSent)
+            {
+                _logger.LogError($"Failed to send OTP email to {req.Email}");
+                return StatusCode(500, new { success = false, message = "Không thể gửi email. Vui lòng thử lại sau." });
+            }
+
+            _logger.LogInformation($"OTP sent to {req.Email}");
+            return Ok(new { success = true, message = "Mã OTP đã được gửi đến email của bạn. Vui lòng kiểm tra hộp thư." });
+        }
+
+        // API xác thực OTP và đổi mật khẩu
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequestModel req, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(req.Email) ||
+                string.IsNullOrWhiteSpace(req.Otp) ||
+                string.IsNullOrWhiteSpace(req.NewPassword) ||
+                string.IsNullOrWhiteSpace(req.ConfirmPassword))
+                return BadRequest(new { success = false, message = "Vui lòng nhập đầy đủ thông tin." });
+
+            if (req.NewPassword != req.ConfirmPassword)
+                return BadRequest(new { field = "ConfirmPassword", message = "Xác nhận mật khẩu không khớp." });
+
+            var email = req.Email.Trim().ToLowerInvariant();
+
+            // Kiểm tra OTP
+            lock (_otpLock)
+            {
+                if (!_otpStorage.TryGetValue(email, out var otpData))
+                    return BadRequest(new { success = false, message = "Mã OTP không hợp lệ hoặc đã hết hạn." });
+
+                // Kiểm tra thời gian hết hạn
+                if (DateTime.UtcNow > otpData.Expiry)
+                {
+                    _otpStorage.Remove(email);
+                    return BadRequest(new { success = false, message = "Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới." });
+                }
+
+                // Kiểm tra mã OTP
+                if (otpData.Otp != req.Otp.Trim())
+                    return BadRequest(new { success = false, message = "Mã OTP không đúng." });
+
+                // Xóa OTP sau khi xác thực thành công
+                _otpStorage.Remove(email);
+            }
+
+            // Tìm tài khoản
+            var account = await _context.AccountLists.FirstOrDefaultAsync(a => a.Email == req.Email.Trim(), ct);
+            if (account == null)
+                return NotFound(new { success = false, message = "Tài khoản không tồn tại." });
+
+            // Validate độ mạnh mật khẩu mới
+            var weakReason = ValidatePasswordStrength(req.NewPassword, account.Email, account.SoDienThoai, account.TenTaiKhoan);
+            if (weakReason != null)
+                return BadRequest(new { field = "NewPassword", message = weakReason });
+
+            // Hash và lưu mật khẩu mới
+            account.MatKhau = BCrypt.Net.BCrypt.HashPassword(req.NewPassword, workFactor: 11);
+            account.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync(ct);
+
+            _logger.LogInformation($"Password reset successfully for {req.Email}");
+            return Ok(new { success = true, message = "Đặt lại mật khẩu thành công. Vui lòng đăng nhập với mật khẩu mới." });
+        }
+
+
     }
 }

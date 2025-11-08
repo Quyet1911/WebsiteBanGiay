@@ -37,11 +37,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // Đăng ký JwtTokenService để sinh token
 builder.Services.AddSingleton<JwtTokenService>();
 
+// Đăng ký EmailService để gửi OTP
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 // Đăng ký Repository
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped(typeof(IRepository<ProductList, string>), typeof(CRUDRepository<ProductList, string>));
+builder.Services.AddScoped<IFlashSaleRepository, FlashSaleRepository>();
 // Đăng ký Repository
+
+// Đăng ký Background Service để tự động xóa FlashSale hết hạn
+builder.Services.AddHostedService<FlashSaleCleanupService>();
 
 
 

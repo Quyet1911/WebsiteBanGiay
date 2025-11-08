@@ -36,6 +36,8 @@ public partial class QuanLyBanGiayContext : DbContext
 
     public virtual DbSet<VoucherUser> VoucherUser { get; set; }
 
+    public virtual DbSet<FlashSale> FlashSales { get; set; }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         => optionsBuilder.UseSqlServer("Name=ConnectionStrings:DefaultConnection");
 
@@ -472,6 +474,54 @@ public partial class QuanLyBanGiayContext : DbContext
                 .HasForeignKey(d => d.CustomerId)
                 .OnDelete(DeleteBehavior.Cascade)
                 .HasConstraintName("FK_CustomerId");
+        });
+
+        modelBuilder.Entity<FlashSale>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__flash_sale__3213E83F123ABC45");
+
+            entity.ToTable("flash_sale");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+
+            entity.Property(e => e.ProductId)
+                .IsRequired()
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasColumnName("product_id");
+
+            entity.Property(e => e.FlashSalePrice)
+                .IsRequired()
+                .HasColumnName("flash_sale_price");
+
+            entity.Property(e => e.StartTime)
+                .IsRequired()
+                .HasColumnType("datetime")
+                .HasColumnName("start_time");
+
+            entity.Property(e => e.EndTime)
+                .IsRequired()
+                .HasColumnType("datetime")
+                .HasColumnName("end_time");
+
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime")
+                .HasColumnName("created_at");
+
+            // Index để tối ưu truy vấn
+            entity.HasIndex(e => e.ProductId)
+                .HasDatabaseName("IX_flash_sale_product_id");
+
+            entity.HasIndex(e => e.EndTime)
+                .HasDatabaseName("IX_flash_sale_end_time");
+
+            // FK: ProductId -> product_list(ProductId)
+            entity.HasOne(d => d.Product)
+                .WithMany()
+                .HasForeignKey(d => d.ProductId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_FlashSale_Product");
         });
 
         OnModelCreatingPartial(modelBuilder);
