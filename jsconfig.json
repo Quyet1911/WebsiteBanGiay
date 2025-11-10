@@ -5,7 +5,12 @@
       "@components/*": ["components/*"],
       "@hooks/*": ["hooks/*"],
       "@icons/*": ["icons/*"],
-      "@pages/*": ["pages/*"]
+      "@pages/*": ["pages/*"],
+      "@apis/*": ["apis/*"],
+      "@assets/*": ["assets/*"],
+      "@layouts/*": ["layouts/*"],
+      "@routes/*": ["routes/*"],
+      "@contexts/*": ["contexts/*"]
     }
   },
   "include": ["src"]

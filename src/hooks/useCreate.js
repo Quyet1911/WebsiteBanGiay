@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axiosClient from "../apis/axiosClient"; // Import axios đã cấu hình sẵn
+import axiosClient from "@apis/axiosClient";
 
 export const useCreate = (endpoint) => {
     const [loading, setLoading] = useState(false);

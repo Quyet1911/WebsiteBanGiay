@@ -2,10 +2,10 @@ import React from "react";
 
 import { useParams, useNavigate } from "react-router-dom";
 
-import { useProductDetail } from "../../../../hooks/products/useProductDetail";
+import { useProductDetail } from "@hooks/admin/products/useProductDetail";
 
-import ProductImageGallery from "../../../../components/admin/Products/ProductImageGallery";
-import ProductInfoDetails from "../../../../components/admin/Products/ProductInfoDetails";
+import ProductImageGallery from "@components/admin/Products/ProductImageGallery";
+import ProductInfoDetails from "@components/admin/Products/ProductInfoDetails";
 
 
 function ProductDetail() {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axiosClient from "../apis/axiosClient";
+import axiosClient from "@apis/axiosClient";
 
 export const useUpdate = (endpoint) => {
   const [loading, setLoading] = useState(false);

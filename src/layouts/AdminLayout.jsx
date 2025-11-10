@@ -1,7 +1,7 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
-import Sidebar from "../components/admin/SideBar";
-import Topbar from "../components/admin/TopBar";
+import Sidebar from "@components/admin/SideBar";
+import Topbar from "@components/admin/TopBar";
 import "./AdminLayout.css";
 
 const AdminLayout = () => {

@@ -1,0 +1,27 @@
+export const paths = {
+    // User Paths
+    HOMEPAGE: "/home",
+    CART: "/cart",
+    LOGIN: "/login",
+    REGISTER: "/signup",
+    FORGOT_PASSWORD: "/forgot-password",
+    RESET_PASSWORD: "/forgot-password/reset-password",
+    OTP_CODE: "/forgot-password/otpcode",
+    WISHLIST: "/wishList",
+    CHECKOUT: "/checkout",
+
+    // Admin Paths
+    ADMIN_DASHBOARD: "/dashboard",
+    ADMIN_ANALYST: "/analyst",
+    
+    ADMIN_PRODUCTS: "/products",
+    ADMIN_PRODUCT_ADD: "/products/add",
+    ADMIN_PRODUCT_DETAIL: "/products/:id",
+    ADMIN_PRODUCT_FIX: "/products/fix/:id",
+
+    ADMIN_VOUCHERS: "/vouchers",
+    ADMIN_CUSTOMERS: "/customers",
+    
+    productDetail: (id) => `/products/${id}`,
+    productFix: (id) => `/products/fix/${id}`,
+};

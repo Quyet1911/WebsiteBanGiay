@@ -14,7 +14,7 @@ axiosClient.interceptors.request.use((config) => {
     return config;
 });
 
-// Xử lý lỗi chung (nếu cần)
+// Xử lý lỗi chung
 axiosClient.interceptors.response.use(
     (response) => response,
     (error) => {

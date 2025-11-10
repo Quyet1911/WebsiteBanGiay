@@ -1,11 +1,17 @@
-import { useState } from "react";
+// src/hooks/useLoading.js
+import { useState, useCallback } from "react"; // 1. Import useCallback
 
 export const useLoading = (initialState = false) => {
   const [loading, setLoading] = useState(initialState);
 
-  const startLoading = () => setLoading(true);
-  const stopLoading = () => setLoading(false);
-  const withLoading = async (asyncFunction) => {
+  // 2. Bọc hàm trong useCallback
+  const startLoading = useCallback(() => setLoading(true), []);
+  
+  // 3. Bọc hàm trong useCallback
+  const stopLoading = useCallback(() => setLoading(false), []);
+  
+  // 4. Cập nhật withLoading (với dependencies)
+  const withLoading = useCallback(async (asyncFunction) => {
     try {
       startLoading();
       return await asyncFunction();
@@ -15,7 +21,7 @@ export const useLoading = (initialState = false) => {
     } finally {
       stopLoading();
     }
-  };
+  }, [startLoading, stopLoading]); // Thêm dependencies
 
   return {
     loading,

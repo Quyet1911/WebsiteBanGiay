@@ -1,0 +1,55 @@
+/* CustomerRow.css */
+.customer-row {
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.customer-cell {
+    padding: 16px 12px;
+    font-size: 14px;
+    color: #475569;
+    vertical-align: middle;
+    text-align: left;
+    white-space: nowrap;
+}
+
+/* Định dạng riêng cho các cột */
+.customer-id {
+    font-weight: 600;
+    color: #151D48;
+}
+
+.customer-name {
+    font-weight: 500;
+}
+
+/* --- Nút Sửa / Xóa --- */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.customer-btn {
+    border: none;
+    padding: 6px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+.customer-btn:hover {
+    filter: brightness(0.95);
+}
+
+/* Nút Sửa (Màu vàng) */
+.btn-edit {
+    background-color: #FFC632;
+    color: #212529;
+}
+
+/* Nút Xóa (Màu đỏ) */
+.btn-delete {
+    background-color: #dc3545;
+    color: white;
+}

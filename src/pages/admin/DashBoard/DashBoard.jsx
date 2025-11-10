@@ -10,14 +10,14 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import "./DashBoard.css";
-import Stats from '../../../components/admin/Stats/Stats.jsx';
-import Orders from '../../../components/admin/Orders/orders';
-import { FaUsers } from '../../../icons';
+import Stats from '@components/admin/Stats/Stats.jsx';
+import Orders from '@components/admin/Orders/orders';
+import { FaUsers, FaMoneyBillAlt, FaBoxArchive, AiOutlineProduct } from '../../../icons';
 
-import { useUserCount } from '../../../hooks/dashboard/useUserCount';
-import { useTotalQuantitySold } from '../../../hooks/dashboard/useTotalQuantitySold.js';
-import { useTotalRevenue } from '../../../hooks/dashboard/useTotalRevenue.js';
-import { useTotalCompleteOrders } from '../../../hooks/dashboard/useTotalCompleteOrders.js';
+import { useUserCount } from '@hooks/admin/dashboard/useUserCount';
+import { useTotalQuantitySold } from '@hooks/admin/dashboard/useTotalQuantitySold.js';
+import { useTotalRevenue } from '@hooks/admin/dashboard/useTotalRevenue.js';
+import { useTotalCompleteOrders } from '@hooks/admin/dashboard/useTotalCompleteOrders.js';
 
 
 
@@ -70,7 +70,7 @@ function DashBoard() {
 
             <Stats
               title="Tổng đơn hàng"
-              icon="📦"
+              icon={<FaBoxArchive/>}
               value={totalCompleteOrders}
               color="yellow"
               loading={totalCompleteOrdersLoading}
@@ -78,7 +78,7 @@ function DashBoard() {
 
             <Stats
               title="Tổng doanh thu"
-              icon="💹"
+              icon={<FaMoneyBillAlt/>}
               value={totalRevenue}
               color="green"
               loading={totalRevenueLoading}
@@ -86,7 +86,7 @@ function DashBoard() {
 
             <Stats
               title="Tổng sản phẩm đã bán"
-              icon="🕒"
+              icon={<AiOutlineProduct/>}
               value={totalQuantitySold}
               color="orange"
               loading={totalQuantitySoldLoading}

@@ -4,3 +4,23 @@ export { FaSearch } from 'react-icons/fa';
 
 export { FaCircleInfo, FaImage } from 'react-icons/fa6';
 
+export { MdDone } from 'react-icons/md';
+
+export { FaMoneyBillAlt } from 'react-icons/fa';
+
+export { FaBoxArchive } from 'react-icons/fa6';
+
+export { AiOutlineProduct } from 'react-icons/ai';
+
+export { FaBox } from 'react-icons/fa';
+
+export { FaClockRotateLeft } from 'react-icons/fa6';
+
+export { FaChartLine } from 'react-icons/fa';
+
+export { FaX } from 'react-icons/fa6';
+
+export { FaAngleUp } from 'react-icons/fa';
+
+export { FaAngleDown } from 'react-icons/fa';
+

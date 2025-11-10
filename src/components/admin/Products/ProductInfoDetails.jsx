@@ -1,7 +1,9 @@
 import React from 'react';
 import { Link } from "react-router-dom";
 
-import { FaCircleInfo } from "../../../icons";
+import { FaCircleInfo } from "@icons/index";
+
+import { paths } from '@routes/paths';
 
 const formatCurrency = (num) => {
     if (typeof num !== 'number') return '---';
@@ -9,11 +11,10 @@ const formatCurrency = (num) => {
 };
 
 const ProductInfoDetails = ({ product }) => {
-    if (!product) return null; // Không render gì nếu chưa có product
+    if (!product) return null;
 
     return (
         <div className="card shadow-sm border-0 rounded-4 h-100">
-            {/* Dùng d-flex để đẩy nút Sửa/Xóa xuống dưới cùng */}
             <div className="card-body p-4 d-flex flex-column">
                 <h5 className="card-title mb-3 d-flex align-items-center">
                     <FaCircleInfo className="me-2" />
@@ -49,7 +50,7 @@ const ProductInfoDetails = ({ product }) => {
                 </dl>
 
                 <div className="mt-auto pt-3">
-                    <Link className="btn btn-warning me-2 rounded-5" to={`/admin/products/fix/${product.productId}`}>Sửa</Link>
+                    <Link className="btn btn-warning me-2 rounded-5" to={`/admin${paths.productFix(product.productId)}`}>Sửa</Link>
                     <button className="btn btn-danger rounded-5">Xóa</button>
                 </div>
             </div>

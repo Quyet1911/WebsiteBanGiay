@@ -1,7 +1,100 @@
+// 1. Import component ProductBox và CSS của nó
+import ProductBox from '@components/user/ProductBox/ProductBox';
+import FlashSale from '@components/FlashSale/FlashSale';
+import './HomePage.css';
+
+// 2. Tạo một số dữ liệu giả (dummy data) để hiển thị
+const flashSalesProducts = [
+    {
+        id: 1,
+        name: 'Nike 1',
+        imageUrl: 'https://images.unsplash.com/photo-1521090282850-4f4d7a0c6c34?q=80&w=1200&auto=format&fit=crop',
+        price: 120,
+        oldPrice: 160,
+        discount: 40,
+        rating: 5,
+        reviewCount: 88
+    },
+    {
+        id: 2,
+        name: 'Nike 2',
+        imageUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1200&auto=format&fit=crop',
+        price: 960,
+        oldPrice: 1160,
+        discount: 25,
+        rating: 4,
+        reviewCount: 75
+    },
+    {
+        id: 3,
+        name: 'Nike 3',
+        imageUrl: 'https://images.unsplash.com/photo-1543508282-6319a3e2621f?q=80&w=1200&auto=format&fit=crop',
+        price: 370,
+        oldPrice: 400,
+        discount: 25,
+        rating: 5,
+        reviewCount: 99
+    },
+    {
+        id: 4,
+        name: 'Nike 4',
+        imageUrl: 'https://images.unsplash.com/photo-1600180758890-6b94519a8ba6?q=80&w=1200&auto=format&fit=crop',
+        price: 375,
+        oldPrice: 400,
+        discount: 25,
+        rating: 4,
+        reviewCount: 75
+    }
+];
+
+const bestSellingProducts = [
+    {
+        id: 5,
+        name: 'The north coat',
+        imageUrl: 'https://images.unsplash.com/photo-1539185441755-769473a23570?q=80&w=800&auto=format&fit=crop',
+        price: 260,
+        oldPrice: 360,
+        discount: null, // Không có giảm giá
+        rating: 5,
+        reviewCount: 86
+    },
+    {
+        id: 6,
+        name: 'Gucci duffle bag',
+        imageUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop',
+        price: 960,
+        oldPrice: 1160,
+        discount: null,
+        rating: 4,
+        reviewCount: 39
+    },
+    {
+        id: 7,
+        name: 'RGB liquid CPU Cooler',
+        imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=800&auto=format&fit=crop',
+        price: 160,
+        oldPrice: 170,
+        discount: null,
+        rating: 5,
+        reviewCount: 203
+    },
+    {
+        id: 8,
+        name: 'Small bookshelf',
+        imageUrl: 'https://images.unsplash.com/photo-1542291022-7eec264c27ff?q=80&w=800&auto=format&fit=crop',
+        price: 360,
+        oldPrice: null, // Không có giá cũ
+        discount: null,
+        rating: 4,
+        reviewCount: 30
+    }
+];
+
+
 function HomePage() {
   return (
     <main className="flex-fill d-flex flex-column min-vh-100">
-      {/* <!-- HERO CAROUSEL --> */}
+      {/* */}
       <section className="container my-4">
         <div className="row">
           {/* Left Sidebar Navigation */}
@@ -88,116 +181,30 @@ function HomePage() {
         </div>
       </section>
 
-      {/* <!-- FLASH SALES --> */}
-      <section id="flash" className="container my-5">
-        <div className="d-flex align-items-center mb-3">
-          <span className="badge bg-danger me-2">Hôm nay</span>
-          <h3 className="section-title m-0">Flash Sales</h3>
-        </div>
+      {/* */}
+      <FlashSale products={flashSalesProducts} />
 
-        <div className="d-flex gap-3 align-items-center mb-3 countdown" id="countdown">
-          <div className="time">
-            <div className="fw-bold" data-unit="days">03</div>
-            <div className="label">Days</div>
-          </div>
-          <div className="time">
-            <div className="fw-bold" data-unit="hours">23</div>
-            <div className="label">Hours</div>
-          </div>
-          <div className="time">
-            <div className="fw-bold" data-unit="minutes">19</div>
-            <div className="label">Minutes</div>
-          </div>
-          <div className="time">
-            <div className="fw-bold" data-unit="seconds">56</div>
-            <div className="label">Seconds</div>
-          </div>
+      {/* */}
+      <section id="best" className="container my-5">
+        <div className="d-flex align-items-center justify-content-between mb-3">
+            <div>
+                <span className="badge bg-danger me-2">Trong tháng</span>
+                <h3 className="section-title m-0" style={{display: 'inline-block'}}>Best Selling Products</h3>
+            </div>
+            <button className="btn btn-danger" style={{padding: '10px 40px'}}>Tất cả</button>
         </div>
-
         <div className="row g-3">
-          {/* <!-- Product card template repeated --> */}
-          <div className="col-6 col-md-4 col-lg-3">
-            <div className="card product-card card-hover h-100">
-              <div className="position-relative">
-                <img src="https://images.unsplash.com/photo-1521090282850-4f4d7a0c6c34?q=80&w=1200&auto=format&fit=crop"
-                  className="card-img-top" alt="shoe" />
-                <span className="badge badge-sale position-absolute top-0 start-0 m-2 text-white">-30%</span>
-                <button className="btn btn-sm btn-dark position-absolute bottom-0 start-0 m-2 rounded-pill">Add to
-                  Cart</button>
-                <button className="btn btn-sm btn-light position-absolute top-0 end-0 m-2 rounded-circle"><i
-                  className="bi bi-heart"></i></button>
-              </div>
-              <div className="card-body">
-                <div className="small text-muted">NIKE 1</div>
-                <div className="d-flex align-items-center my-1"><span className="price">$120</span><span
-                  className="old-price">$160</span></div>
-                <div className="rating">★★★★★ <span className="text-muted small">(98)</span></div>
-              </div>
+          {/* 4. THAY THẾ HTML CŨ BẰNG VÒNG LẶP VÀ COMPONENT MỚI */}
+          {bestSellingProducts.map(product => (
+            <div className="col-6 col-md-4 col-lg-3" key={product.id}>
+                <ProductBox product={product} />
             </div>
-          </div>
-
-          <div className="col-6 col-md-4 col-lg-3">
-            <div className="card product-card card-hover h-100">
-              <div className="position-relative">
-                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1200&auto=format&fit=crop"
-                  className="card-img-top" alt="shoe" />
-                <span className="badge badge-sale position-absolute top-0 start-0 m-2 text-white">-25%</span>
-                <button className="btn btn-sm btn-dark position-absolute bottom-0 start-0 m-2 rounded-pill">Add to
-                  Cart</button>
-                <button className="btn btn-sm btn-light position-absolute top-0 end-0 m-2 rounded-circle"><i
-                  className="bi bi-heart"></i></button>
-              </div>
-              <div className="card-body">
-                <div className="small text-muted">NIKE 2</div>
-                <div className="d-flex align-items-center my-1"><span className="price">$140</span><span
-                  className="old-price">$185</span></div>
-                <div className="rating">★★★★☆ <span className="text-muted small">(56)</span></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="col-6 col-md-4 col-lg-3">
-            <div className="card product-card card-hover h-100">
-              <div className="position-relative">
-                <img src="https://images.unsplash.com/photo-1543508282-6319a3e2621f?q=80&w=1200&auto=format&fit=crop"
-                  className="card-img-top" alt="shoe" />
-                <span className="badge badge-sale position-absolute top-0 start-0 m-2 text-white">-15%</span>
-                <button className="btn btn-sm btn-dark position-absolute bottom-0 start-0 m-2 rounded-pill">Add to
-                  Cart</button>
-                <button className="btn btn-sm btn-light position-absolute top-0 end-0 m-2 rounded-circle"><i
-                  className="bi bi-heart"></i></button>
-              </div>
-              <div className="card-body">
-                <div className="small text-muted">NIKE 3</div>
-                <div className="d-flex align-items-center my-1"><span className="price">$115</span><span
-                  className="old-price">$135</span></div>
-                <div className="rating">★★★★★ <span className="text-muted small">(203)</span></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="col-6 col-md-4 col-lg-3">
-            <div className="card product-card card-hover h-100">
-              <div className="position-relative">
-                <img src="https://images.unsplash.com/photo-1600180758890-6b94519a8ba6?q=80&w=1200&auto=format&fit=crop"
-                  className="card-img-top" alt="shoe" />
-                <span className="badge badge-sale position-absolute top-0 start-0 m-2 text-white">-35%</span>
-                <button className="btn btn-sm btn-dark position-absolute bottom-0 start-0 m-2 rounded-pill">Add to
-                  Cart</button>
-                <button className="btn btn-sm btn-light position-absolute top-0 end-0 m-2 rounded-circle"><i
-                  className="bi bi-heart"></i></button>
-              </div>
-              <div className="card-body">
-                <div className="small text-muted">NIKE 4</div>
-                <div className="d-flex align-items-center my-1"><span className="price">$125</span><span
-                  className="old-price">$199</span></div>
-                <div className="rating">★★★★☆ <span className="text-muted small">(75)</span></div>
-              </div>
-            </div>
-          </div>
+          ))}
+          {/* Kết thúc thay thế */}
         </div>
       </section>
 
+      
       {/* <!-- BEST SELLING --> */}
       <section id="best" className="container my-5">
         <div className="d-flex align-items-center justify-content-between mb-3">

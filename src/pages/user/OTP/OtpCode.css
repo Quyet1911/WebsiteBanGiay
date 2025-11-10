@@ -1,0 +1,96 @@
+/* OtpCode.css */
+
+.otp-container {
+    padding: 0;
+    overflow: hidden;
+}
+
+/* === CỘT TRÁI: HÌNH ẢNH === */
+.otp-image-col {
+    background-color: #f5f5f5;
+    background-image: radial-gradient(#d1d1d1 1px, transparent 1px);
+    background-size: 15px 15px;
+    padding: 4rem;
+    height: 100vh;
+}
+
+.otp-image {
+    max-width: 100%;
+    height: auto;
+    max-height: 80vh;
+    object-fit: contain;
+}
+
+/* === CỘT PHẢI: FORM === */
+.otp-form-container {
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem;
+}
+
+.otp-title {
+    font-size: 2.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: #000;
+}
+
+.otp-subtitle {
+    font-size: 1rem;
+    color: #6c757d;
+    margin-bottom: 2rem;
+    line-height: 1.5;
+}
+
+/* === TÙY CHỈNH FORM === */
+.form-group {
+    position: relative;
+}
+
+.form-label-custom {
+    font-size: 0.875rem;
+    /* 14px */
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+/* Kiểu input (có viền) */
+.form-control-custom {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #212529;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    /* Viền mờ */
+    outline: 0;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+.form-control-custom:focus {
+    color: #212529;
+    background-color: #fff;
+    border-color: #000;
+    /* Viền đậm hơn khi focus */
+}
+
+/* === CÁC NÚT VÀ TEXT === */
+.expiry-text {
+    font-size: 0.9rem;
+    color: #6c757d;
+    /* Màu xám */
+    font-weight: 500;
+}
+
+.btn-submit {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    font-weight: 600;
+    padding: 0.75rem;
+}

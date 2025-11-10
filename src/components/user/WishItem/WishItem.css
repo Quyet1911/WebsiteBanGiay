@@ -1,0 +1,167 @@
+/* WishItem.css */
+
+.wish-item-box {
+    position: relative;
+    background-color: #ffffff;
+    border-radius: 4px; /* Bo góc nhẹ */
+    overflow: hidden; /* Giữ các phần tử con bên trong */
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: box-shadow 0.2s ease;
+    border: 1px solid transparent; /* Viền trong suốt để giữ kích thước */
+}
+
+.wish-item-box:hover {
+    border-color: #f0f0f0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08); /* Đổ bóng nhẹ */
+}
+
+/* Phần hình ảnh */
+.wish-item-image-wrapper {
+    position: relative;
+    background-color: #f5f5f5; /* Nền xám nhạt như trong hình */
+    width: 100%;
+    aspect-ratio: 1 / 1; /* Giữ tỷ lệ vuông */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden; /* Ẩn nút "Thêm vào giỏ" ban đầu */
+}
+
+.wish-item-image-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.wish-item-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* 'contain' để thấy toàn bộ sản phẩm */
+    padding: 20px; /* Đệm để ảnh không bị dính sát viền */
+    transition: transform 0.3s ease;
+}
+
+.wish-item-box:hover .wish-item-image {
+    transform: scale(1.05); /* Zoom nhẹ ảnh khi hover */
+}
+
+/* Badge giảm giá */
+.wish-item-discount-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background-color: #db4444; /* Màu đỏ */
+    color: white;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    z-index: 10;
+}
+
+/* Nút Xóa (thùng rác) */
+.wish-item-delete-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background-color: white;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #333;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.wish-item-delete-btn:hover {
+    background-color: #db4444;
+    color: white;
+}
+
+/* Nút "Thêm vào giỏ" */
+.wish-item-add-cart-btn {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: #000000;
+    color: white;
+    border: none;
+    padding: 10px 0;
+    font-weight: 500;
+    font-size: 14px;
+    border-radius: 0;
+    cursor: pointer;
+    
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px; /* Khoảng cách giữa icon và text */
+
+    /* Ẩn và đẩy xuống dưới */
+    opacity: 0;
+    transform: translateY(100%);
+    transition: all 0.3s ease;
+    z-index: 11;
+}
+
+/* Khi hover vào wrapper (hoặc .wish-item-box), hiện nút */
+.wish-item-box:hover .wish-item-add-cart-btn {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Phần thông tin */
+.wish-item-info {
+    padding: 16px;
+    /* Đảm bảo phần info luôn ở dưới cùng */
+    margin-top: auto; 
+}
+
+.wish-item-name {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0 0 8px 0;
+    color: #000;
+    
+    /* Giới hạn 1 dòng, thêm '...' */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wish-item-name a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.wish-item-name a:hover {
+    text-decoration: underline;
+}
+
+.wish-item-prices {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.wish-item-price {
+    color: #db4444; /* Màu đỏ/hồng như trong hình */
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.wish-item-old-price {
+    color: #888;
+    text-decoration: line-through;
+    font-size: 15px;
+}

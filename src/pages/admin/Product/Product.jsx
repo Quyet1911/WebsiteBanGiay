@@ -3,11 +3,13 @@ import styles from "./Product.module.css";
 
 import { Link } from "react-router-dom";
 
-import { FaSearch } from "../../../icons";
+import { FaSearch } from "@icons/index";
 
-import ProductRow from "../../../components/admin/Products/ProductRow";
+import ProductRow from "@components/admin/Products/ProductRow";
 
-import { useProductInfo } from "../../../hooks/products/useProductInfo";
+import { useProductInfo } from "@hooks/admin/products/useProductInfo";
+
+import { paths } from "@routes/paths";
 
 function Product() {
     // Gọi hook lấy dữ liệu
@@ -21,10 +23,6 @@ function Product() {
 
     const handleDelete = (id) => {
         console.log("Xóa sản phẩm:", id);
-    };
-    
-    const handleAddProduct = () => {
-        console.log("Thêm sản phẩm mới");
     };
 
     const renderTableBody = () => {
@@ -71,8 +69,6 @@ function Product() {
                 price={p.price}
                 quantity={p.quantitySell}
                 onDelete={() => handleDelete(p.productId)}
-                toFix={`/admin/products/fix/${p.productId}`}
-                toDetail={p.productId}
             />
         ));
     };
@@ -87,22 +83,22 @@ function Product() {
                     <h2 className="fs-3">Danh sách sản phẩm</h2>
                     <div className="d-flex align-items-center">
                         <div className="input-group rounded-2 w-auto" style={{ maxWidth: "400px" }}>
-                        <span className="input-group-text bg-white">
-                            <FaSearch />
-                        </span>
-                        <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Nhập tên hoặc ID sản phẩm"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
+                            <span className="input-group-text bg-white">
+                                <FaSearch />
+                            </span>
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Nhập tên hoặc ID sản phẩm"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
 
-                    </div>
+                        </div>
 
-                    <button className="btn btn-success rounded-4 ms-3" onClick={handleAddProduct}>
-                        + Thêm sản phẩm
-                    </button>
+                        <Link className="btn btn-success rounded-4 ms-3" to={`/admin${paths.ADMIN_PRODUCT_ADD}`}>
+                            + Thêm sản phẩm
+                        </Link>
                     </div>
 
                 </div>

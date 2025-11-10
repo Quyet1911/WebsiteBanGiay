@@ -11,6 +11,8 @@ import {
     FiLogOut,
 } from "react-icons/fi";
 
+import { paths } from "@routes/paths";
+
 const Sidebar = () => {
     const navItem = (to, icon, label) => (
         <li>
@@ -34,12 +36,12 @@ const Sidebar = () => {
 
             <nav className="sidebar-nav">
                 <ul>
-                    {navItem("/admin/dashboard", <FiGrid />, "Dashboard")}
-                    {navItem("/admin/products", <FiBox />, "Sản phẩm")}
-                    {navItem("/admin/analyst", <FiPieChart />, "Thống kê")}
-                    {navItem("/admin/vouchers", <FiTag />, "Voucher")}
-                    {navItem("/admin/contacts", <FiPhone />, "Liên hệ")}
-                    {navItem("/admin/users", <FiUsers />, "Người dùng")}
+                    {navItem(`/admin${paths.ADMIN_DASHBOARD}`, <FiGrid />, "Dashboard")}
+                    {navItem(`/admin${paths.ADMIN_PRODUCTS}`, <FiBox />, "Sản phẩm")}
+                    {navItem(`/admin${paths.ADMIN_ANALYST}`, <FiPieChart />, "Thống kê")}
+                    {navItem(`/admin${paths.ADMIN_VOUCHERS}`, <FiTag />, "Voucher")}
+                    {navItem(`/admin${paths.ADMIN_ANALYST}`, <FiPhone />, "Liên hệ")}
+                    {navItem(`/admin${paths.ADMIN_CUSTOMERS}`, <FiUsers />, "Người dùng")}
                 </ul>
             </nav>
 

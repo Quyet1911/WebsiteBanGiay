@@ -1,0 +1,111 @@
+/* Customer.css */
+
+.customer-layout {
+    display: grid;
+    /* Chia 2 cột: 
+       Cột 1 (bảng): Tự động mở rộng (1fr)
+       Cột 2 (form): Rộng 400px (Giống trong hình)
+    */
+    grid-template-columns: 1fr 400px;
+    gap: 24px;
+    /* Khoảng cách giữa 2 cột */
+}
+
+/* --- Cột bên trái: Bảng --- */
+.customer-table-container {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.search-bar {
+    display: flex;
+    max-width: 400px;
+}
+
+.search-bar input {
+    flex-grow: 1;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.search-bar button {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    background-color: #22C55E;
+    /* Màu xanh lá cây */
+    border-color: #22C55E;
+}
+
+.customer-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.customer-table th {
+    background-color: #f9fafb;
+    /* Nền xám nhạt cho header */
+    padding: 12px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.customer-table td {
+    border-bottom: 1px solid #f0f0f0;
+}
+
+/* --- Cột bên phải: Form --- */
+.customer-form-container {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    height: fit-content;
+    /* Chiều cao vừa đủ */
+}
+
+.customer-form-container h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: #151D48;
+}
+
+.customer-form .form-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #6c757d;
+    margin-bottom: 4px;
+}
+
+.customer-form .form-control,
+.customer-form .form-select {
+    background-color: #f9fafb;
+    /* Nền input xám nhạt */
+    border: 1px solid #e5e7eb;
+}
+
+.customer-form .btn-submit {
+    width: 100%;
+    padding: 12px;
+    font-weight: 600;
+    background-color: #22C55E;
+    border-color: #22C55E;
+}
+
+.customer-form .btn-clear {
+    width: 100%;
+    padding: 12px;
+    font-weight: 600;
+    margin-top: 10px;
+}

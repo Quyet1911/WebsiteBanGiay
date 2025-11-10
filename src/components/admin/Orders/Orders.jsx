@@ -1,17 +1,6 @@
 import React from 'react';
-import './Orders.css'; // Import file CSS để tạo kiểu
+import './Orders.css'; 
 
-/**
- * Component hiển thị một hàng thông tin giao hàng.
- * @param {object} props - Props của component.
- * @param {object} props.item - Object chứa dữ liệu của item.
- * @param {string} props.item.iconUrl - URL của icon sản phẩm.
- * @param {string} props.item.title - Tên sản phẩm (ví dụ: "Apple Watch").
- * @param {string} props.item.address - Địa chỉ (ví dụ: "6096 Marjolaine Landing").
- * @param {string} props.item.timestamp - Mốc thời gian.
- * @param {string} props.item.id - ID hoặc số lượng (ví dụ: "423").
- * @param {string} props.item.price - Giá tiền.
- */
 const Orders = ({ item }) => {
   // Bóc tách dữ liệu từ prop 'item' cho dễ đọc
   const { iconUrl, title, address, timestamp, id, price } = item;

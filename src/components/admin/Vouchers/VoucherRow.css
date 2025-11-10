@@ -1,0 +1,101 @@
+/* VoucherRow.css */
+.voucher-row {
+    border-bottom: 1px solid #f0f0f0;
+    /* Đường kẻ mờ giữa các hàng */
+}
+
+.voucher-cell {
+    padding: 16px 12px;
+    font-size: 14px;
+    color: #475569;
+    /* Màu chữ xám */
+    vertical-align: middle;
+    text-align: left;
+    white-space: nowrap;
+    /* Ngăn text xuống dòng */
+}
+
+/* Định dạng riêng cho các cột */
+.voucher-id {
+    font-weight: 600;
+    color: #151D48;
+    /* Màu chữ ID đậm hơn */
+}
+
+.voucher-discount {
+    font-weight: 500;
+}
+
+.voucher-quantity {
+    text-align: center;
+}
+
+/* --- Trạng thái --- */
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Style cho "Còn hạn" (Giống trong hình) */
+.status-badge.status-active {
+    background-color: #E4FFEE;
+    /* Nền xanh lá nhạt */
+    color: #4AD991;
+    /* Chữ xanh lá */
+}
+
+/* Style cho "Hết hạn" (ví dụ) */
+.status-badge.status-expired {
+    background-color: #FFEBEB;
+    /* Nền đỏ nhạt */
+    color: #FF647C;
+    /* Chữ đỏ */
+}
+
+/* Style mặc định */
+.status-badge.status-default {
+    background-color: #F3F4F6;
+    /* Nền xám */
+    color: #6B7280;
+    /* Chữ xám */
+}
+
+
+/* --- Nút Sửa / Xóa --- */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    /* Khoảng cách giữa 2 nút */
+}
+
+.voucher-btn {
+    border: none;
+    padding: 6px 18px;
+    /* Kích thước nút */
+    border-radius: 6px;
+    /* Bo góc nhẹ */
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+.voucher-btn:hover {
+    filter: brightness(0.95);
+    /* Hiệu ứng khi hover */
+}
+
+/* Nút Sửa (Màu vàng) */
+.btn-edit {
+    background-color: #FFC632;
+    color: #212529;
+    /* Chữ đen */
+}
+
+/* Nút Xóa (Màu đỏ) */
+.btn-delete {
+    background-color: #dc3545;
+    color: white;
+}

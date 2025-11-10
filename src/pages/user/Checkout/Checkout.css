@@ -1,0 +1,159 @@
+/* src/pages/user/Checkout/Checkout.css */
+
+.checkout-container .breadcrumb {
+    font-size: 14px;
+    padding: 20px 0;
+}
+
+.checkout-header {
+    background-color: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-bottom: 2px solid #e5e5e5;
+    padding: 18px 25px;
+    font-weight: 500;
+    font-size: 15px;
+    border-radius: 4px 4px 0 0;
+}
+
+.checkout-item-list {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+}
+
+.checkout-item {
+    padding: 20px 25px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.checkout-item:last-child {
+    border-bottom: none;
+}
+
+.checkout-item-image {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #e5e5e5;
+}
+
+.price-text {
+    font-weight: 500;
+}
+
+/* Cột chi tiết và tóm tắt */
+.checkout-details-box,
+.checkout-summary-box {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    padding: 30px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.checkout-details-box h4 {
+    font-weight: 600;
+    font-size: 1.25rem;
+}
+
+.checkout-details-box .form-label {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+/* Nút thanh toán */
+.payment-options {
+    display: flex;
+    gap: 10px;
+}
+
+.payment-options .btn {
+    flex: 1;
+    padding: 10px;
+    font-weight: 500;
+}
+
+/* Tóm tắt (Phải) */
+.pay-machine-icon {
+    width: 120px;
+    height: auto;
+    object-fit: contain;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 15px;
+    color: #333;
+}
+
+.summary-row.total {
+    font-weight: 600;
+    font-size: 16px;
+    border-top: 1px dashed #ccc;
+    padding-top: 15px;
+    margin-top: 10px;
+}
+
+.btn-place-order {
+    background-color: #dc3545;
+    border: none;
+    color: white;
+    padding: 14px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.btn-place-order:hover {
+    background-color: #c82333;
+}
+
+.btn-return-cart {
+    border: 1px solid #6c757d;
+    color: #212529;
+    padding: 10px 30px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.btn-return-cart:hover {
+    background: #f5f5f5;
+}
+
+/* --- THÊM MỚI: CSS CHO TOAST --- */
+.checkout-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background-color: #28a745; /* Màu xanh success */
+    color: white;
+    padding: 16px 24px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 1050;
+    
+    /* Trạng thái ẩn (mặc định) */
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.4s ease-in-out;
+}
+
+.checkout-toast.show {
+    /* Trạng thái hiện */
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.checkout-toast .toast-icon {
+    font-size: 1.5rem; /* 24px */
+}
+/* --- KẾT THÚC THÊM MỚI --- */

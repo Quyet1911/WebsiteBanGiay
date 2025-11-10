@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
-import { useLoading } from "./useLoading";
-import { useError } from "./useError";
+import { useLoading } from "@hooks/useLoading";
+import { useError } from "@hooks/useError";
 
 export const useFetch = (fetcher, dependencies = []) => {
   const { loading, startLoading, stopLoading } = useLoading(false);
@@ -12,7 +12,7 @@ export const useFetch = (fetcher, dependencies = []) => {
     clearError();
 
     try {
-      const response = await fetcher(); // <-- gọi trực tiếp hàm API
+      const response = await fetcher();
       setData(response.data || response);
     } catch (err) {
       showError(err.response?.data?.message || err.message || "Lỗi tải dữ liệu");

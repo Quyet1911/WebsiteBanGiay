@@ -1,0 +1,49 @@
+/* WishList.css */
+
+.wishlist-page-container {
+    max-width: 1200px; /* Giới hạn chiều rộng trang */
+}
+
+/* Header (Yêu Thích / Dành cho bạn) */
+.wishlist-header {
+    padding: 10px 0;
+    margin-bottom: 25px !important; /* Tăng khoảng cách dưới tiêu đề */
+}
+
+/* Tiêu đề "Yêu Thích (4)" */
+.wishlist-title {
+    font-size: 20px; /* Giống trong ảnh */
+    font-weight: 500;
+    color: #000000;
+}
+
+/* Nút "Thêm toàn bộ" / "Xem tất cả" */
+.wishlist-action-btn {
+    border: 1px solid #000000; /* Viền đen */
+    color: #000000;
+    background-color: #ffffff;
+    padding: 10px 24px; /* Nút to hơn một chút */
+    border-radius: 4px; /* Bo góc nhẹ */
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+}
+
+.wishlist-action-btn:hover {
+    background-color: #f0f0f0;
+    color: #000;
+    border-color: #000;
+}
+
+/* Trạng thái loading/empty */
+.wishlist-loading,
+.wishlist-empty {
+    font-size: 16px;
+    color: #6c757d;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f9f9f9;
+    border-radius: 4px;
+}

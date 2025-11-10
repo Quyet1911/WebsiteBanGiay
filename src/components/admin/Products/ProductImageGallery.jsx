@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { FaImage } from "../../../icons";
+import { FaImage } from "@icons/index";
 
 const ProductImageGallery = ({ productName, image, productImages }) => {
     return (
