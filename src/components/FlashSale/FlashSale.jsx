@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import ProductBox from '@components/user/ProductBox/ProductBox';
+import ProductBox from '@components/ProductBox/ProductBox';
 
 /**
  * Component hiển thị section Flash Sales, dựa trên thiết kế từ

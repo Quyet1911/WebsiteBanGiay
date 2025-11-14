@@ -1,0 +1,158 @@
+/* src/pages/user/Profile/Profile.css (TẠO FILE MỚI) */
+
+.profile-page-container .breadcrumb {
+    font-size: 14px;
+    padding: 20px 0;
+    color: #6c757d;
+}
+
+.profile-page-container .breadcrumb-item a {
+    color: #6c757d;
+    text-decoration: none;
+}
+
+.profile-page-container .breadcrumb-item.active {
+    color: #000;
+    font-weight: 500;
+}
+
+/* --- Sidebar (Cột Trái) --- */
+.profile-sidebar {
+    padding: 1rem 0;
+}
+
+.sidebar-title {
+    font-size: 1.2rem;
+    /* ~19px */
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #333;
+}
+
+.sidebar-nav {
+    list-style: none;
+    padding-left: 1.5rem;
+    /* Thụt lề so với title */
+}
+
+.sidebar-nav li {
+    margin-bottom: 1.25rem;
+}
+
+.sidebar-nav li a {
+    text-decoration: none;
+    color: #6c757d;
+    /* Màu xám cho link thường */
+    font-weight: 500;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: color 0.2s;
+}
+
+/* Đây là link "Thông Tin Hồ Sơ" trong ảnh */
+.sidebar-nav li.active a {
+    color: #dc3545;
+    /* Màu đỏ */
+    font-weight: 600;
+}
+
+.sidebar-nav li a:hover {
+    color: #000;
+}
+
+/* --- Content (Cột Phải) --- */
+.profile-content-box {
+    /* Khung ngoài là màu trắng, không có viền, không có bóng */
+    background-color: #ffffff;
+    border-radius: 4px;
+    /* Bo góc nhẹ */
+    padding: 2.5rem;
+}
+
+.content-title {
+    font-size: 1.25rem;
+    /* 20px */
+    font-weight: 600;
+    color: #dc3545;
+    /* "Sửa Hồ Sơ" màu đỏ */
+    margin-bottom: 2rem;
+}
+
+/* --- Tùy chỉnh Form (QUAN TRỌNG) --- */
+.profile-content-box .form-label {
+    font-size: 0.9rem;
+    /* 14px */
+    color: #333;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+/* Style input giống hệt trong ảnh (xám nhạt, không viền) */
+.profile-content-box .form-control {
+    background-color: #f5f5f5;
+    /* Nền xám rất nhạt */
+    border: none;
+    /* Không có viền */
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    height: 50px;
+    /* Chiều cao cố định */
+}
+
+.profile-content-box .form-control:focus {
+    background-color: #eee;
+    box-shadow: none;
+}
+
+.profile-content-box .form-control:disabled {
+    background-color: #e9ecef;
+    opacity: 0.7;
+}
+
+/* Tùy chỉnh radio button */
+.form-check-input {
+    width: 1.15em;
+    height: 1.15em;
+    margin-top: 0.15em;
+}
+
+.form-check-input:checked {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+}
+
+.form-check-label {
+    padding-left: 0.25em;
+}
+
+/* Xem trước ảnh đại diện */
+.avatar-preview {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #eee;
+}
+
+/* Nút Lưu Thay Đổi */
+.btn-save-profile {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    font-weight: 600;
+    padding: 0.75rem 2.5rem;
+    /* Nút to */
+    font-size: 1rem;
+    border-radius: 4px;
+}
+
+.btn-save-profile:hover {
+    background-color: #c82333;
+    border-color: #c82333;
+}

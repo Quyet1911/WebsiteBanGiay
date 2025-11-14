@@ -27,7 +27,7 @@ const Navbar = () => {
     };
 
     return (
-        <nav id="navbar" className="navbar navbar-expand-lg sticky-top bg-white shadow-sm">
+        <nav id="navbar" className="navbar sticky-top bg-white shadow-sm">
             <div className="container">
                 {/* Logo */}
                 <Link to="/home" className="logo d-flex align-items-center" onClick={handleClose}>

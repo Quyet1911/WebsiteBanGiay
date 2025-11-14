@@ -1,14 +1,24 @@
 import React from 'react';
-import './ProductBox.css'; // Chúng ta sẽ tạo file CSS này ngay sau đây
+import { Link } from 'react-router-dom'; // 1. Import Link
+import { paths } from '@routes/paths'; // 2. Import paths
+import './ProductBox.css';
 
+// 3. Cập nhật: Thêm 'product' vào prop
 const ProductBox = ({ product }) => {
+    
+    // 4. Lấy thêm thông tin từ 'product'
     const {
         name,
         imageUrl,
         price,
         oldPrice,
-        discount, // Ví dụ: 40
+        discount,
+        id,          // Lấy id (từ dummy data)
+        productId, // Lấy productId (từ API)
     } = product;
+
+    // 5. Lấy ID chính xác
+    const effectiveId = productId || id;
 
     return (
         <div className="card product-card">
@@ -20,17 +30,26 @@ const ProductBox = ({ product }) => {
                     onError={(e) => e.target.src = "/image-not-found.png"}
                 />
 
-                {/* Badge giảm giá (nếu có) */}
                 {discount && (
                     <span className="discount-badge">-{discount}%</span>
                 )}
 
-                {/* Nút Wishlist */}
-                <button className="btn wishlist-btn">
+                {/* 6. THÊM NÚT MẮT (DÙNG <Link>) */}
+                {/* Nút này sẽ điều hướng đến trang ProductUser */}
+                <Link 
+                    to={paths.productUser(effectiveId)} 
+                    className="btn product-icon-btn quick-view-btn" // Dùng class mới
+                >
+                    <i className="bi bi-eye"></i>
+                </Link>
+
+                {/* 7. CẬP NHẬT NÚT WISHLIST */}
+                {/* Dùng class mới và giữ nguyên logic (nếu có) */}
+                <button className="btn product-icon-btn wishlist-btn">
                     <i className="bi bi-heart"></i>
                 </button>
 
-                {/* Nút Add To Cart (chỉ xuất hiện khi hover) */}
+                {/* Nút Add To Cart (giữ nguyên) */}
                 <button className="btn add-to-cart-btn">
                     Add To Cart
                 </button>

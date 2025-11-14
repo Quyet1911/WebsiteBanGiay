@@ -7,7 +7,6 @@
     position: relative;
     background-color: #f5f5f5;
     aspect-ratio: 1 / 1;
-    /* Nền xám nhạt cho ảnh */
     overflow: hidden;
 }
 
@@ -22,7 +21,6 @@
     top: 12px;
     left: 12px;
     background-color: #dc3545;
-    /* Màu đỏ */
     color: white;
     padding: 3px 8px;
     border-radius: 4px;
@@ -30,11 +28,10 @@
     font-weight: 500;
 }
 
-/* Nút Wishlist */
-.wishlist-btn {
+/* --- (CẬP NHẬT) --- */
+/* Style CHUNG cho các nút icon (Heart và Eye) */
+.product-icon-btn {
     position: absolute;
-    top: 8px;
-    right: 8px;
     background-color: white;
     border-radius: 50%;
     width: 32px;
@@ -45,7 +42,30 @@
     font-size: 16px;
     border: none;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    color: #000; /* Đảm bảo icon có màu */
+    text-decoration: none; /* Áp dụng cho <Link> */
+    transition: all 0.2s ease;
+    z-index: 10;
 }
+
+.product-icon-btn:hover {
+    transform: scale(1.1);
+    color: #dc3545; /* Đổi màu khi hover */
+}
+
+/* Vị trí nút Yêu thích (Heart) */
+.wishlist-btn {
+    top: 8px;
+    right: 8px;
+}
+
+/* (THÊM MỚI) Vị trí nút Xem nhanh (Eye) */
+.quick-view-btn {
+    top: 48px; /* 32px (height) + 8px (gap) + 8px (top) */
+    right: 8px;
+}
+/* --- (HẾT CẬP NHẬT) --- */
+
 
 /* Nút Add To Cart (bị ẩn) */
 .add-to-cart-btn {
@@ -60,8 +80,6 @@
     font-weight: 600;
     font-size: 14px;
     border-radius: 0;
-
-    /* Ẩn và đẩy xuống dưới */
     opacity: 0;
     transform: translateY(100%);
     transition: all 0.3s ease;
@@ -73,15 +91,13 @@
     transform: translateY(0);
 }
 
-/* Thông tin sản phẩm */
+/* Thông tin sản phẩm (giữ nguyên) */
 .product-info {
     padding: 1rem 0.5rem;
-    /* Giảm padding để giống hình */
 }
 
 .product-name {
     font-size: 1rem;
-    /* 16px */
     font-weight: 500;
     margin-bottom: 8px;
     color: #000;
@@ -93,14 +109,12 @@
 
 .price-wrapper .price {
     color: #dc3545;
-    /* Màu đỏ */
     font-weight: 600;
     font-size: 1rem;
 }
 
 .price-wrapper .old-price {
     color: #6c757d;
-    /* Màu xám */
     text-decoration: line-through;
     margin-left: 8px;
     font-size: 1rem;

@@ -1,0 +1,218 @@
+/* src/pages/user/ProductDetail/ProductDetail.css */
+
+.product-detail-page .breadcrumb {
+    font-size: 14px;
+    padding-bottom: 1rem;
+}
+
+/* === Cột Trái: Hình ảnh === */
+.product-thumbnails {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.thumbnail-img {
+    width: 80px;
+    height: 80px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 5px;
+    cursor: pointer;
+    background: #f9f9f9;
+}
+
+.thumbnail-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.thumbnail-img.active {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 2px #dc3545;
+}
+
+.product-main-image {
+    flex-grow: 1;
+    background: #f5f5f5;
+    /* Nền xám nhạt */
+    border-radius: 4px;
+    padding: 20px;
+    height: 500px;
+    /* Chiều cao cố định */
+}
+
+.product-main-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* === Cột Phải: Thông tin === */
+.product-info-box {
+    padding-left: 1rem;
+}
+
+.product-title {
+    font-size: 2rem;
+    /* 32px */
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.product-price {
+    font-size: 1.75rem;
+    /* 28px */
+    font-weight: 500;
+    color: #000;
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.product-description {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.6;
+}
+
+/* --- Options (Size/Quantity) --- */
+.product-options {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.option-label {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-right: 1rem;
+    width: 80px;
+    /* Căn chỉnh */
+}
+
+.size-selector {
+    display: flex;
+    gap: 8px;
+}
+
+.size-btn {
+    border: 1px solid #ced4da;
+    background: white;
+    width: 40px;
+    height: 40px;
+    padding: 0 10px;
+    border-radius: 4px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.size-btn:hover {
+    background: #f0f0f0;
+}
+
+.size-btn.active {
+    background-color: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+.quantity-selector-detail {
+    display: flex;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+}
+
+.q-btn {
+    background: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+}
+
+.q-btn:hover {
+    background: #f0f0f0;
+}
+
+.q-btn:disabled {
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.q-input {
+    width: 50px;
+    height: 40px;
+    text-align: center;
+    border: none;
+    border-left: 1px solid #ced4da;
+    border-right: 1px solid #ced4da;
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 0 5px;
+}
+
+.q-input:focus {
+    outline: none;
+}
+
+/* --- Action Buttons --- */
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 1.5rem;
+}
+
+.btn-buy-now {
+    flex: 2;
+    /* Nút Mua Hàng to hơn */
+    padding: 12px;
+}
+
+.btn-add-cart {
+    flex: 2;
+    padding: 12px;
+}
+
+.btn-wishlist {
+    flex: 0.5;
+    padding: 12px;
+    font-size: 1.2rem;
+}
+
+/* --- Info Boxes --- */
+.info-box-wrapper {
+    margin-top: 2rem;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+}
+
+.info-box {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.info-box.last {
+    border-top: 1px solid #e0e0e0;
+}
+
+.info-icon {
+    font-size: 2rem;
+    /* 32px */
+    color: #000;
+}
+
+.info-title {
+    display: block;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.info-text {
+    font-size: 13px;
+    color: #6c757d;
+    margin: 0;
+}

@@ -9,6 +9,12 @@ export const paths = {
     OTP_CODE: "/forgot-password/otpcode",
     WISHLIST: "/wishList",
     CHECKOUT: "/checkout",
+    PROFILE: "/profile",
+    CHANGE_PASSWORD: "/change-password",
+    PRODUCT_USER: "/products/:id",
+    PRODUCT_FILTER: "/products/filter",
+
+    productUser: (id) => `/products/${id}`,
 
     // Admin Paths
     ADMIN_DASHBOARD: "/dashboard",

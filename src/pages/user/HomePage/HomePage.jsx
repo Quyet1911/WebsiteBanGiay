@@ -1,5 +1,5 @@
 // 1. Import component ProductBox và CSS của nó
-import ProductBox from '@components/user/ProductBox/ProductBox';
+import ProductBox from '@components/ProductBox/ProductBox';
 import FlashSale from '@components/FlashSale/FlashSale';
 import './HomePage.css';
 

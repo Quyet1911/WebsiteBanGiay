@@ -1,5 +1,3 @@
-// src/hooks/user/useWishList.js
-
 import { useFetch } from "@hooks/useFetch";
 import wishListApi from "@apis/user/wishListApi";
 import { useAuth } from "@contexts/AuthContext";

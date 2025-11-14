@@ -1,0 +1,155 @@
+/* src/pages/user/ProductFilter/ProductFilter.css */
+
+.product-filter-page .breadcrumb {
+    font-size: 14px;
+    padding-bottom: 1rem;
+}
+
+.filter-sidebar {
+    background: #ffffff;
+    border-radius: 4px;
+    padding: 24px;
+    border: 1px solid #e0e0e0;
+}
+
+.filter-group {
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 1.5rem;
+}
+
+.filter-group:last-child {
+    margin-bottom: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.filter-title {
+    font-size: 1.1rem; /* 18px */
+    font-weight: 600;
+    margin-bottom: 0;
+    color: #000;
+}
+
+/* Danh mục */
+.filter-category-list {
+    margin-top: 1rem;
+}
+.filter-category-list li {
+    margin-bottom: 0.75rem;
+}
+.filter-link {
+    text-decoration: none;
+    color: #555;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+.filter-link:hover {
+    color: #000;
+}
+.filter-link.active {
+    color: #dc3545;
+    font-weight: 700;
+}
+
+/* --- CẬP NHẬT: Style cho phần Sắp xếp (Sort) --- */
+.filter-title-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /* Không cần con trỏ ở đây nữa, chỉ mũi tên mới bấm được */
+}
+
+/* Đổi tên từ 'toggle' sang 'sort' */
+.filter-sort-icon {
+    color: #ccc; /* Màu xám khi không active */
+    font-weight: bold;
+    font-size: 16px; /* To hơn 1 chút */
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    padding: 4px;
+}
+
+/* Khi active (đang sort theo key này) */
+.filter-sort-icon.active {
+    color: #dc3545; /* Màu đỏ (giống ảnh) */
+}
+
+/* Khi order là 'asc' (tăng dần), xoay mũi tên ▼ thành ▲ */
+.filter-sort-icon.asc {
+    transform: rotate(180deg);
+}
+
+/* Khi order là 'desc' (giảm dần), giữ nguyên */
+.filter-sort-icon.desc {
+    transform: rotate(0deg);
+}
+/* --- Kết thúc cập nhật --- */
+
+
+.filter-content-wrapper {
+    margin-top: 1rem;
+}
+
+/* Style cho phần Giá (Giữ nguyên) */
+.price-slider-container {
+    padding: 10px 8px;
+}
+.price-input {
+    font-size: 14px !important;
+    text-align: center !important;
+    background-color: #fff !important; 
+    border: 1px solid #ced4da !important;
+}
+.price-input:focus {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+}
+.price-input::-webkit-outer-spin-button,
+.price-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.price-input[type=number] {
+  -moz-appearance: textfield;
+}
+.price-slider .rc-slider-track {
+    background-color: #dc3545;
+}
+.price-slider .rc-slider-rail {
+    background-color: #e9ecef;
+}
+.price-slider .rc-slider-handle {
+    background-color: #ffffff;
+    border: 2px solid #dc3545;
+    opacity: 1;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.price-slider .rc-slider-handle:focus-visible {
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.25);
+}
+
+/* Size (Giữ nguyên) */
+.size-checkbox-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.size-checkbox-list .form-check {
+    padding-left: 1.75rem;
+}
+.size-checkbox-list .form-check-input {
+    cursor: pointer;
+    border-color: #aaa;
+}
+.size-checkbox-list .form-check-input:checked {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+.size-checkbox-list .form-check-input:focus {
+    box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+}
+.size-checkbox-list .form-check-label {
+    cursor: pointer;
+    font-weight: 500;
+}

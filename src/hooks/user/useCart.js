@@ -1,5 +1,3 @@
-// src/hooks/user/useCart.js
-
 import { useFetch } from "@hooks/useFetch";
 import cartApi from "@apis/user/cartApi";
 import { useAuth } from "@contexts/AuthContext";

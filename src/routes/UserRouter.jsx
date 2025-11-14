@@ -9,6 +9,10 @@ import ResetPassword from "@pages/user/ResetPassword/ResetPassword";
 import OtpCode from "@pages/user/OTP/OtpCode";
 import WishList from "@pages/user/WishList/WishList";
 import Checkout from "@pages/user/Checkout/Checkout";
+import Profile from "@pages/user/Profile/Profile";
+import ChangePassword from "@pages/user/ChangePassword/ChangePassword";
+import ProductUser from "@pages/user/ProductUser/ProductUser";
+import ProductFilter from "@pages/user/ProductFilter/ProductFilter";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -30,6 +34,11 @@ function UserRouter() {
                 </Route>
                 <Route path={paths.WISHLIST} element={<WishList />} />
                 <Route path={paths.CHECKOUT} element={<Checkout />} />
+                <Route path={paths.PROFILE} element={<Profile />} />
+                <Route path={paths.CHANGE_PASSWORD} element={<ChangePassword />} />
+
+                <Route path={paths.PRODUCT_USER} element={<ProductUser />} />
+                <Route path={paths.PRODUCT_FILTER} element={<ProductFilter />} />
             </Route>
         </Routes>
     );

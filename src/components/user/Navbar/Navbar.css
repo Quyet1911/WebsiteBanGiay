@@ -10,24 +10,6 @@ body {
     padding: 0;
 }
 
-/* Navbar Container */
-.navbar-custom {
-    background: #fff;
-    border-bottom: 1px solid var(--border-color);
-    padding: 0;
-    min-height: 70px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
-}
-
-.navbar-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 100px;
-}
 
 /* Logo Section */
 .logo-section {

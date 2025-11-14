@@ -19,6 +19,12 @@ const authApi = {
     getProfile: () => {
         const url = "/api/Auth/profile"; //
         return axiosClient.get(url);
+    },
+
+    changePassword: (data) => {
+        // Bạn cần thay thế bằng endpoint API đổi mật khẩu chính xác
+        const url = "/api/Auth/change-password"; 
+        return axiosClient.post(url, data);
     }
 };
 

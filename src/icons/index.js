@@ -1,3 +1,5 @@
+import { FaRepeat } from 'react-icons/fa6';
+
 export { FaUsers } from 'react-icons/fa';
 
 export { FaSearch } from 'react-icons/fa';
@@ -23,4 +25,8 @@ export { FaX } from 'react-icons/fa6';
 export { FaAngleUp } from 'react-icons/fa';
 
 export { FaAngleDown } from 'react-icons/fa';
+
+export { FaTruck } from 'react-icons/fa';
+
+export { FaRepeat } from 'react-icons/fa6';
 
