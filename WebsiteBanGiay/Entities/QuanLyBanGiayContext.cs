@@ -457,9 +457,8 @@ public partial class QuanLyBanGiayContext : DbContext
 
             entity.Property(e => e.Status)
                 .HasColumnName("status")
-                .HasMaxLength(255)     // đúng theo SQL: nvarchar(255)
-                .IsRequired()          // vì bạn khai NOT NULL
-                .HasDefaultValue("");
+                .IsRequired()
+                .HasDefaultValue(0);
 
             // Quan hệ FK với VoucherList
             entity.HasOne(d => d.Voucher)
