@@ -40,6 +40,9 @@ builder.Services.AddSingleton<JwtTokenService>();
 // Đăng ký EmailService để gửi OTP
 builder.Services.AddScoped<IEmailService, EmailService>();
 
+// Đăng ký CheckoutService để xử lý thanh toán
+builder.Services.AddScoped<ICheckoutService, CheckoutService>();
+
 // Đăng ký Repository
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped(typeof(IRepository<ProductList, string>), typeof(CRUDRepository<ProductList, string>));
@@ -59,7 +62,7 @@ builder.Services.AddCors(option =>
 {
     option.AddPolicy("AllowFE", policy =>
     {
-        policy.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod();   //thay domain thành domain c?a FE
+        policy.WithOrigins("http://localhost:3000", "https://localhost:7290").AllowAnyHeader().AllowAnyMethod();   //thay domain thành domain c?a FE
     });
 });
 
