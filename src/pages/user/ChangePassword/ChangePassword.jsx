@@ -6,6 +6,9 @@ import { useChangePassword } from '@hooks/user/profile/useChangePassword';
 import { FiUser, FiLock, FiShoppingBag } from 'react-icons/fi';
 import './ChangePassword.css'; // File CSS (bên dưới)
 
+import { isValidPassword } from '@utils/validators';
+
+
 function ChangePassword() {
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
@@ -15,6 +18,28 @@ function ChangePassword() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError('');
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            setError('Vui lòng điền đầy đủ thông tin.');
+            return;
+        }
+
+        if (!isValidPassword(newPassword)) {
+            setError('Mật khẩu mới phải từ 6 ký tự trở lên.');
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            setError('Mật khẩu xác nhận không khớp.');
+            return;
+        }
+
+        if (currentPassword === newPassword) {
+            setError('Mật khẩu mới không được trùng với mật khẩu hiện tại.');
+            return;
+        }
+
         await changePassword(currentPassword, newPassword, confirmPassword);
     };
 
@@ -57,7 +82,7 @@ function ChangePassword() {
                 <div className="col-lg-9">
                     <div className="profile-content-box">
                         <h3 className="content-title">Đổi Mật Khẩu</h3>
-                        
+
                         {/* Thông báo */}
                         {isLoading && <div className="alert alert-info">Đang xử lý...</div>}
                         {success && <div className="alert alert-success">Đổi mật khẩu thành công!</div>}

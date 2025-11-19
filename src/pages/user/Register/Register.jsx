@@ -2,15 +2,17 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Register.css'; // File CSS tùy chỉnh
 import { useAuth } from '@contexts/AuthContext';
+import { detectInputType, isValidPassword } from '@utils/validators';
+
 
 // Bạn hãy thay thế bằng đường dẫn đến ảnh của mình nhé.
 const registerImageUrl = 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=1000&auto=format&fit=crop&q=60';
 
 function Register() {
     const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
+    const [identifier, setIdentifier] = useState(''); // Có thể là Email hoặc SĐT
     const [password, setPassword] = useState('');
-    const [error, setError] = useState(''); // Thêm state cho lỗi
+    const [error, setError] = useState('');
 
     const { register } = useAuth(); // Lấy hàm login từ context
     const navigate = useNavigate(); // Dùng để điều hướng
@@ -18,18 +20,60 @@ function Register() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError(''); // Xóa lỗi cũ
-        try {
-            // Gọi hàm login từ context
-            await register({name, email, password});
+        setError("");
 
-            // Đăng ký thành công, điều hướng về trang đăng nhập
-            navigate('/login');
+        // 1. Validate Name
+        if (!name.trim()) {
+            setError("Vui lòng nhập họ và tên.");
+            return;
+        }
+        
+        // 2. Validate Input (Email hoặc SĐT)
+        const inputType = detectInputType(identifier);
+        if (inputType === 'invalid') {
+            setError("Vui lòng nhập Email hoặc Số điện thoại hợp lệ.");
+            return;
+        }
+
+        // 3. Validate Mật khẩu
+        if (!isValidPassword(password)) {
+            setError("Mật khẩu phải từ 6 ký tự trở lên");
+            return;
+        }
+
+        //4. Phân loại và gán giá trị cho biến email và soDienThoai
+        let email = '';
+        let soDienThoai = '';
+
+        if (inputType === 'email') {
+            email = identifier;
+            soDienThoai = '';
+        } else {
+            soDienThoai = identifier;
+            email = '';
+        }
+
+        try {
+            await register({
+                tenTaiKhoan: name,
+                matKhau: password,
+                email: email,
+                soDienThoai: soDienThoai, 
+                gioiTinh: null,         
+                ngaySinh: null,        
+                anh: "", 
+            });
+
+            navigate("/login");
         } catch (err) {
-            console.error('Đăng ký thất bại:', err);
-            setError(err.response?.data?.message || 'Đăng ký thất bại. Vui lòng thử lại.');
+            console.error(err);
+            setError(
+                err.response?.data?.message ||
+                "Đăng ký thất bại. Vui lòng thử lại."
+            );
         }
     };
+
 
     return (
         <div className="register-container container-fluid vh-100 p-0">
@@ -64,7 +108,7 @@ function Register() {
                                     placeholder='Họ và Tên'
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
-                                    required
+                               
                                 />
                             </div>
 
@@ -72,12 +116,11 @@ function Register() {
                             <div className="form-group mb-4">
                                 <input
                                     type="text"
-                                    id="email"
                                     className="form-control-custom"
                                     placeholder='Email hoặc Số điện thoại'
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    required
+                                    value={identifier}
+                                    onChange={(e) => setIdentifier(e.target.value)}
+                               
                                 />
                             </div>
 
@@ -90,7 +133,7 @@ function Register() {
                                     placeholder='Mật khẩu'
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    required
+                       
                                 />
                             </div>
 

@@ -8,6 +8,8 @@ import { useUpdateProfile } from '@hooks/user/profile/useUpdateProfile'; // Hook
 import './Profile.css'; // File CSS (bên dưới)
 import { FiUser, FiLock, FiShoppingBag } from 'react-icons/fi'; // Icon (tùy chọn)
 
+import { isValidBirthday, isValidPhone } from '@utils/validators';
+
 function Profile() {
     // 1. Hooks
     const { user } = useAuth(); // Lấy thông tin user (đặc biệt là user.id)

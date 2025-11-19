@@ -1,73 +1,106 @@
-import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import './OtpCode.css'; // File CSS tùy chỉnh
-
-// Bạn hãy thay thế bằng đường dẫn đến ảnh của mình nhé.
-const otpImageUrl = 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=1000&auto=format&fit=crop&q=60';
+// src/pages/user/OTP/OtpCode.jsx
+import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import './OtpCode.css';
+import authApi from '../../../apis/authApi';
 
 function OtpCode() {
     const [otp, setOtp] = useState('');
-    
-    // Giả sử email được truyền qua state của react-router khi điều hướng
+    const [error, setError] = useState('');
+    const [resendCountdown, setResendCountdown] = useState(30); // Đếm ngược gửi lại
+
+    const navigate = useNavigate();
     const location = useLocation();
-    const email = location.state?.email || 'email.cua.ban@example.com';
+
+    // Lấy email được truyền từ trang ForgotPassword
+    const email = location.state?.email;
+
+    // Nếu không có email (truy cập trực tiếp link), đẩy về trang quên mật khẩu
+    useEffect(() => {
+        if (!email) {
+            navigate('/forgot-password');
+        }
+    }, [email, navigate]);
+
+    // Logic đếm ngược nút gửi lại
+    useEffect(() => {
+        if (resendCountdown > 0) {
+            const timer = setTimeout(() => setResendCountdown(resendCountdown - 1), 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [resendCountdown]);
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        // Xử lý logic xác thực OTP tại đây
-        console.log('Xác thực OTP:', { email, otp });
+
+        // Validate OTP sơ bộ (ví dụ: phải đủ 6 ký tự)
+        if (!otp || otp.trim().length < 6) {
+            setError("Mã OTP phải có ít nhất 6 ký tự.");
+            return;
+        }
+
+        // CHUYỂN HƯỚNG sang trang Đặt lại mật khẩu
+        // Mang theo: Email và OTP để gọi API reset
+        navigate('/reset-password', {
+            state: {
+                email: email,
+                otp: otp
+            }
+        });
+    };
+
+    const handleResendOtp = async () => {
+        try {
+            setResendCountdown(30); // Reset đếm ngược
+            await authApi.forgotPassword(email); // Gọi lại API gửi OTP
+            alert("Đã gửi lại mã OTP vào email của bạn.");
+        } catch (err) {
+            alert("Không thể gửi lại mã: " + (err.response?.data?.message || "Lỗi mạng"));
+        }
     };
 
     return (
-        <div className="otp-container container-fluid vh-100 p-0">
-            <div className="row h-100 g-0">
-                {/* === CỘT BÊN TRÁI (HÌNH ẢNH) === */}
-                <div className="col-lg-7 d-none d-lg-flex justify-content-center align-items-center otp-image-col">
-                    {/* CSS trong file OtpCode.css sẽ thêm nền chấm bi */}
-                    <img src={otpImageUrl} alt="Sneaker" className="otp-image" />
-                </div>
+        <div className="otp-container container-fluid vh-100 d-flex justify-content-center align-items-center bg-light">
+            <div className="otp-form-box p-4 bg-white rounded shadow-sm" style={{ maxWidth: '400px', width: '100%' }}>
+                <h3 className="text-center mb-3 fw-bold">Xác thực OTP</h3>
+                <p className="text-center text-muted mb-4">
+                    Mã xác thực đã được gửi tới: <strong>{email}</strong>
+                </p>
 
-                {/* === CỘT BÊN PHẢI (FORM) === */}
-                <div className="col-lg-5 d-flex justify-content-center align-items-center bg-white">
-                    <div className="otp-form-container">
-                        
-                        <h2 className="otp-title">Xác thực OTP</h2>
-                        <p className="otp-subtitle mb-4">
-                            Nhập mã được gửi trong email của bạn
-                            <br />
-                            (Kiểm tra cả thư mục Spam)
-                        </p>
+                {error && <div className="alert alert-danger py-2">{error}</div>}
 
-                        <form onSubmit={handleSubmit}>
-                            {/* Trường Mã OTP */}
-                            <div className="form-group mb-4">
-                                <label htmlFor="otp" className="form-label-custom">
-                                    Nhập mã OTP
-                                </label>
-                                <input
-                                    type="text"
-                                    id="otp"
-                                    className="form-control-custom"
-                                    value={otp}
-                                    onChange={(e) => setOtp(e.target.value)}
-                                    required
-                                    maxLength="6"
-                                />
-                            </div>
-
-                            {/* Nút Xác nhận */}
-                            <button type="submit" className="btn btn-danger btn-submit w-100 mb-4">
-                                Xác nhận
-                            </button>
-                        </form>
-
-                        {/* Link Quay lại */}
-                        <div className="text-center">
-                            <p className="expiry-text">
-                                Mã sẽ hết hạn trong 10 phút
-                            </p>
-                        </div>
+                <form onSubmit={handleSubmit}>
+                    <div className="mb-4">
+                        <input
+                            type="text"
+                            className="form-control text-center fw-bold"
+                            style={{ letterSpacing: '4px', fontSize: '1.2rem' }}
+                            placeholder="NHẬP MÃ OTP"
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value.toUpperCase())}
+                            maxLength={6}
+                        />
                     </div>
+
+                    <button type="submit" className="btn btn-danger w-100 mb-3">
+                        Xác nhận
+                    </button>
+                </form>
+
+                <div className="text-center">
+                    <p className="mb-0 text-muted" style={{ fontSize: '0.9rem' }}>
+                        Bạn chưa nhận được mã? <br />
+                        {resendCountdown > 0 ? (
+                            <span className="text-danger fw-bold">Gửi lại sau {resendCountdown}s</span>
+                        ) : (
+                            <button
+                                onClick={handleResendOtp}
+                                className="btn btn-link text-decoration-none p-0 fw-bold"
+                            >
+                                Gửi lại mã
+                            </button>
+                        )}
+                    </p>
                 </div>
             </div>
         </div>

@@ -3,28 +3,44 @@ import { Link, useNavigate } from 'react-router-dom';
 import './Login.css';
 import { useAuth } from '@contexts/AuthContext';
 
+import { detectInputType} from '@utils/validators';
+
 const loginImageUrl = 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=1000&auto=format&fit=crop&q=60';
 
 function Login() {
-    const [email, setEmail] = useState('');
+    const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
 
-    const { login } = useAuth(); // Lấy hàm login từ context
+    const { login } = useAuth();
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError(''); // Xóa lỗi cũ
+        setError('');
+
+        // 1. Validate Input (Email hoặc SĐT)
+        const inputType = detectInputType(identifier);
+        if (inputType === 'invalid') {
+            setError('Vui lòng nhập Email hoặc Số điện thoại hợp lệ.');
+            return;
+        }
+
+        // 2. Validate Mật khẩu
+        if (!password) {
+            setError('Vui lòng nhập mật khẩu.');
+            return;
+        }
+
         try {
             // Gọi hàm login từ context
-            await login(email, password);
+            await login(identifier, password);
 
             // Đăng nhập thành công, điều hướng về trang chủ
             navigate('/home');
         } catch (err) {
             console.error('Đăng nhập thất bại:', err);
-            setError(err.response?.data?.message || 'Email hoặc mật khẩu không chính xác.');
+            setError('Thông tin đăng nhập không chính xác.');
         }
     };
 
@@ -58,12 +74,10 @@ function Login() {
                             <div className="form-group mb-4">
                                 <input
                                     type="text"
-                                    id="email"
-                                    className="form-control-custom" // Class tùy chỉnh
+                                    className="form-control-custom" 
                                     placeholder='Email hoặc số điện thoại'
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    required
+                                    value={identifier}
+                                    onChange={(e) => setIdentifier(e.target.value)}
                                 />
                             </div>
 
@@ -76,7 +90,6 @@ function Login() {
                                     placeholder='Mật khẩu'
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    required
                                 />
                             </div>
 

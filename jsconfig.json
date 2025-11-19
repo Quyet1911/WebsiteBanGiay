@@ -10,7 +10,8 @@
       "@assets/*": ["assets/*"],
       "@layouts/*": ["layouts/*"],
       "@routes/*": ["routes/*"],
-      "@contexts/*": ["contexts/*"]
+      "@contexts/*": ["contexts/*"],
+      "@utils/*": ["utils/*"]
     }
   },
   "include": ["src"]

@@ -3,10 +3,12 @@ import { Link, NavLink, useNavigate } from "react-router-dom"; // 1. Import useN
 import "./Navbar.css";
 import logo from "../../../assets/logo.jpg";
 import { useAuth } from "@contexts/AuthContext"; // 2. Import useAuth
+import { paths } from "@routes/paths";
 
 const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    
+    const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+
     // 3. Lấy trạng thái xác thực và hàm logout
     const { isAuthenticated, logout } = useAuth();
     const navigate = useNavigate(); // Hook để điều hướng
@@ -14,9 +16,13 @@ const Navbar = () => {
     const handleToggle = () => setIsMenuOpen(!isMenuOpen);
     const handleClose = () => setIsMenuOpen(false);
 
+    const handleUserMenuToggle = () => setIsUserMenuOpen((prev) => !prev);
+    const handleUserMenuClose = () => setIsUserMenuOpen(false);
+
     // 4. Tạo hàm xử lý đăng xuất
     const handleLogout = async () => {
         handleClose(); // Đóng menu (nếu đang ở mobile)
+        handleUserMenuClose(); //Dóng dropdown user menu nếu đang mở
         try {
             await logout(); // Gọi hàm logout từ Context
             navigate("/login"); // Điều hướng về trang đăng nhập
@@ -43,43 +49,36 @@ const Navbar = () => {
                 <ul className={`nav-menu ${isMenuOpen ? "active" : ""}`} id="navMenu">
                     {/* Các link luôn hiển thị */}
                     <li className="nav-item">
-                        <NavLink to="/home" className="nav-link" onClick={handleClose}>
+                        <NavLink to={paths.HOMEPAGE} className="nav-link" onClick={handleClose}>
                             Trang chủ
                         </NavLink>
                     </li>
                     <li className="nav-item">
-                        <NavLink to="/contact" className="nav-link" onClick={handleClose}>
+                        <NavLink to={paths.CONTACT} className="nav-link" onClick={handleClose}>
                             Liên hệ
                         </NavLink>
                     </li>
                     <li className="nav-item">
-                        <NavLink to="/about" className="nav-link" onClick={handleClose}>
+                        <NavLink to={paths.ABOUT} className="nav-link" onClick={handleClose}>
                             Giới thiệu
                         </NavLink>
                     </li>
 
                     {/* Dùng toán tử 3 ngôi để render có điều kiện */}
-                    {!isAuthenticated ? (
+                    {!isAuthenticated && (
                         // --- KHI CHƯA ĐĂNG NHẬP ---
                         <>
                             <li className="nav-item">
-                                <NavLink to="/signup" className="nav-link" onClick={handleClose}>
+                                <NavLink to={paths.REGISTER} className="nav-link" onClick={handleClose}>
                                     Đăng ký
                                 </NavLink>
                             </li>
                             <li className="nav-item">
-                                <NavLink to="/login" className="nav-link" onClick={handleClose}>
+                                <NavLink to={paths.LOGIN} className="nav-link" onClick={handleClose}>
                                     Đăng nhập
                                 </NavLink>
                             </li>
                         </>
-                    ) : (
-                        // --- KHI ĐÃ ĐĂNG NHẬP ---
-                        <li className="nav-item">
-                            <a href="#" className="nav-link" onClick={handleLogout}>
-                                Đăng xuất
-                            </a>
-                        </li>
                     )}
                 </ul>
 
@@ -103,15 +102,47 @@ const Navbar = () => {
                             <Link to="/wishList" className="icon-btn" aria-label="Danh sách yêu thích">
                                 <i className="bi bi-heart"></i>
                             </Link>
-                            
+
                             <Link to="/cart" className="icon-btn position-relative" aria-label="Giỏ hàng">
                                 <i className="bi bi-cart3"></i>
                                 <span className="cartItem-count">0</span> {/* Bạn sẽ cần logic để cập nhật số này */}
                             </Link>
-                            
-                            <Link to="/account" className="icon-btn" aria-label="Tài khoản">
-                                <i className="bi bi-person"></i>
-                            </Link>
+
+                            <div className="user-menu-wrapper">
+                                <button
+                                    type="button"
+                                    className="icon-btn user-menu-toggle"
+                                    aria-label="Tài khoản"
+                                    onClick={handleUserMenuToggle}
+                                >
+                                    <i className="bi bi-person-circle"></i>
+                                </button>
+
+                                {isUserMenuOpen && (
+                                    <div className="user-menu-dropdown">
+                                        <button
+                                            type="button"
+                                            className="user-menu-item"
+                                            onClick={() => {
+                                                navigate("/profile");
+                                                handleUserMenuClose();
+                                            }}
+                                        >
+                                            <i className="bi bi-person me-2"></i>
+                                            <span>Hồ sơ của tôi</span>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="user-menu-item"
+                                            onClick={handleLogout}
+                                        >
+                                            <i className="bi bi-box-arrow-right me-2"></i>
+                                            <span>Đăng xuất</span>
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
                         </>
                     )}
                 </div>

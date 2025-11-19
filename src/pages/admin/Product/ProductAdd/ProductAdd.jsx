@@ -9,6 +9,10 @@ import ProductAddImage from "@components/admin/Products/ProductAddImage";
 // Dùng lại Toast của ProductFix
 import ProductFixToast from "@components/Toast";
 
+import { isPositiveNumber } from "@utils/validators";
+
+import { toast } from "react-toastify";
+
 // State khởi tạo rỗng
 const INITIAL_STATE = {
     productId: "",
@@ -65,6 +69,43 @@ function ProductAdd() {
     // Xử lý LƯU
     const handleSave = async (e) => {
         e.preventDefault();
+
+        // 1. Kiểm tra Tên sản phẩm
+        if (!product.TenSanPham || !product.TenSanPham.trim()) {
+            toast.error("Tên sản phẩm không được để trống!");
+            return; // Dừng lại, không gửi API
+        }
+
+        // 2. Kiểm tra Giá (Phải là số dương > 0)
+        // Lưu ý: isPositiveNumber kiểm tra > 0
+        if (!isPositiveNumber(product.Gia)) {
+            toast.error("Giá sản phẩm phải lớn hơn 0!");
+            return;
+        }
+
+        // 3. Kiểm tra Số lượng tồn (Phải là số >= 0)
+        // Ta không dùng isPositiveNumber vì nó bắt buộc > 0, trong khi tồn kho có thể bằng 0
+        if (product.SoLuongTon === "" || isNaN(product.SoLuongTon) || Number(product.SoLuongTon) < 0) {
+            toast.error("Số lượng tồn kho không hợp lệ (phải >= 0)!");
+            return;
+        }
+
+        // 4. Kiểm tra Hãng và Loại (Nếu bắt buộc chọn)
+        if (!product.MaHangSanXuat) {
+            toast.error("Vui lòng chọn Hãng sản xuất!");
+            return;
+        }
+        if (!product.MaLoai) {
+            toast.error("Vui lòng chọn Loại sản phẩm!");
+            return;
+        }
+
+        // 5. Kiểm tra Ảnh (Bắt buộc phải có ít nhất 1 ảnh hoặc ảnh đại diện)
+        // Giả sử bạn lưu ảnh trong state là avatarImage hoặc listImages
+        if (!avatarImage && (!listImages || listImages.length === 0)) {
+            toast.error("Vui lòng chọn ít nhất 1 ảnh cho sản phẩm!");
+            return;
+        }
 
         try {
             // Gọi hàm từ hook

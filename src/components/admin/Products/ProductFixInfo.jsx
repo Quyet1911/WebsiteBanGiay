@@ -3,6 +3,14 @@ import { FaInfoCircle } from "react-icons/fa";
 
 
 function ProductFixInfo({ product, handleChange, updateError }) {
+
+    // Hàm ngăn chặn nhập ký tự -, +, e
+    const preventNegativeInput = (e) => {
+        if (["-", "e", "E", "+"].includes(e.key)) {
+            e.preventDefault();
+        }
+    };
+
     return (
         <div className="card shadow-sm border-0 rounded-4 h-100">
             <div className="card-body p-4">
@@ -54,6 +62,8 @@ function ProductFixInfo({ product, handleChange, updateError }) {
                             value={product.price || ""}
                             onChange={handleChange}
                             required
+                            min="0"
+                            onKeyDown={preventNegativeInput} F
                         />
                         <span className="input-group-text">$</span>
                     </div>
@@ -69,6 +79,8 @@ function ProductFixInfo({ product, handleChange, updateError }) {
                         value={product.quantitySell || ""}
                         onChange={handleChange}
                         required
+                        min="0"
+                        onKeyDown={preventNegativeInput}
                     />
                 </div>
 

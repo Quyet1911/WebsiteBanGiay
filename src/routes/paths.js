@@ -3,7 +3,7 @@ export const paths = {
     HOMEPAGE: "/home",
     CART: "/cart",
     LOGIN: "/login",
-    REGISTER: "/signup",
+    REGISTER: "/register",
     FORGOT_PASSWORD: "/forgot-password",
     RESET_PASSWORD: "/forgot-password/reset-password",
     OTP_CODE: "/forgot-password/otpcode",
@@ -13,6 +13,8 @@ export const paths = {
     CHANGE_PASSWORD: "/change-password",
     PRODUCT_USER: "/products/:id",
     PRODUCT_FILTER: "/products/filter",
+    CONTACT: "/contact",
+    ABOUT: "/about",
 
     productUser: (id) => `/products/${id}`,
 

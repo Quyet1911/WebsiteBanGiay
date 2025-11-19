@@ -160,7 +160,7 @@ function ProductFix() {
                     <ProductFixInfo
                         product={product}
                         handleChange={handleChange}
-                        updateError={updateError}
+                        updateError="Vui lòng thử lại sau."
                     />
                 </div>
 

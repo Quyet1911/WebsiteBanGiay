@@ -6,6 +6,13 @@ import { FaInfoCircle } from "react-icons/fa"; //
  * (Dựa trên ProductFixInfo.jsx và hình ảnh)
  */
 function ProductAddInfo({ product, handleChange, addError }) {
+
+    const preventNegativeInput = (e) => {
+        if (["-", "e", "E", "+"].includes(e.key)) {
+            e.preventDefault();
+        }
+    };
+
     return (
         <div className="card shadow-sm border-0 rounded-4 h-100">
             <div className="card-body p-4">
@@ -72,6 +79,8 @@ function ProductAddInfo({ product, handleChange, addError }) {
                             value={product.price || ""}
                             onChange={handleChange}
                             required
+                            min="0"
+                            onKeyDown={preventNegativeInput}
                         />
                         <span className="input-group-text">$</span>
                     </div>
@@ -87,6 +96,8 @@ function ProductAddInfo({ product, handleChange, addError }) {
                         value={product.quantitySell || ""}
                         onChange={handleChange}
                         required
+                        min="0"
+                        onKeyDown={preventNegativeInput}
                     />
                 </div>
 

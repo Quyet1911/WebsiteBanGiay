@@ -4,6 +4,7 @@ import Toast from '@components/Toast';
 import './Checkout.css';
 import payMachineIcon from '@assets/paymachine.png';
 
+
 const formatCurrency = (num) => {
     if (typeof num !== 'number') return '---';
     return '$' + num.toLocaleString('en-US');

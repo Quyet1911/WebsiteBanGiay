@@ -25,7 +25,12 @@ const authApi = {
         // Bạn cần thay thế bằng endpoint API đổi mật khẩu chính xác
         const url = "/api/Auth/change-password"; 
         return axiosClient.post(url, data);
-    }
+    },
+    
+    forgotPassword: (email) => {
+        const url = '/auth/forgot-password';
+        return axiosClient.post(url, { email });
+    },
 };
 
 export default authApi;
