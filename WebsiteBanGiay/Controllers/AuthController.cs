@@ -49,45 +49,77 @@ namespace WebsiteBanGiay.Controllers
         [HttpPost("login")]
         public async Task<ActionResult<LoginResponseModel>> Login([FromBody] LoginRequestModel req)
         {
-            if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.MatKhau))
-                return BadRequest(new LoginResponseModel { Success = false, Message = "Thiếu email hoặc mật khẩu" });
+            if (string.IsNullOrWhiteSpace(req.TaiKhoan) || string.IsNullOrWhiteSpace(req.MatKhau))
+                return BadRequest(new LoginResponseModel { Success = false, Message = "Thiếu tài khoản hoặc mật khẩu" });
 
-            var result = await _authRepo.GetByUserNameAsync(req.Email);
-            if (result is null)
-                return Unauthorized(new LoginResponseModel { Success = false, Message = "Email hoặc mật khẩu không đúng" });
+            var taiKhoan = req.TaiKhoan.Trim();
 
-            var (account, Password) = result.Value;
+            // Tìm tài khoản theo email hoặc số điện thoại
+            var accountEntity = await _context.AccountLists
+                .FirstOrDefaultAsync(a => a.Email == taiKhoan || a.SoDienThoai == taiKhoan);
 
-            if (!BCrypt.Net.BCrypt.Verify(req.MatKhau, Password))
-                return Unauthorized(new LoginResponseModel { Success = false, Message = "Email hoặc mật khẩu không đúng" });
+            if (accountEntity == null)
+                return Unauthorized(new LoginResponseModel { Success = false, Message = "Tài khoản hoặc mật khẩu không đúng" });
+
+            if (!BCrypt.Net.BCrypt.Verify(req.MatKhau, accountEntity.MatKhau))
+                return Unauthorized(new LoginResponseModel { Success = false, Message = "Tài khoản hoặc mật khẩu không đúng" });
 
             // Kiểm tra loại tài khoản
-            if (!string.Equals(account.LoaiTaiKhoan, "User", StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(accountEntity.LoaiTaiKhoan, "User", StringComparison.OrdinalIgnoreCase))
                 return Unauthorized(new LoginResponseModel { Success = false, Message = "Tài khoản không có quyền truy cập" });
+
+            // Map entity to model
+            var account = new AccountModel
+            {
+                Id = accountEntity.Id,
+                Email = accountEntity.Email,
+                SoDienThoai = accountEntity.SoDienThoai,
+                TenTaiKhoan = accountEntity.TenTaiKhoan,
+                // GioiTinh = accountEntity.GioiTinh,
+                // NgaySinh = accountEntity.NgaySinh,
+                // Anh = accountEntity.Anh,
+                // LoaiTaiKhoan = accountEntity.LoaiTaiKhoan
+            };
 
             var token = _jwtTokenService.CreateToken(account);
             return Ok(new LoginResponseModel { Success = true, Token = token, Account = account });
         }
 
-        // Đăng nhập Admin  
+        // Đăng nhập Admin
         [HttpPost("login/admin")]
         public async Task<ActionResult<LoginResponseModel>> LoginAdmin([FromBody] LoginRequestModel req)
         {
-            if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.MatKhau))
-                return BadRequest(new LoginResponseModel { Success = false, Message = "Thiếu email hoặc mật khẩu" });
+            if (string.IsNullOrWhiteSpace(req.TaiKhoan) || string.IsNullOrWhiteSpace(req.MatKhau))
+                return BadRequest(new LoginResponseModel { Success = false, Message = "Thiếu tài khoản hoặc mật khẩu" });
 
-            var result = await _authRepo.GetByUserNameAsync(req.Email);
-            if (result is null)
-                return Unauthorized(new LoginResponseModel { Success = false, Message = "Email hoặc mật khẩu không đúng" });
+            var taiKhoan = req.TaiKhoan.Trim();
 
-            var (account, Password) = result.Value;
+            // Tìm tài khoản theo email hoặc số điện thoại
+            var accountEntity = await _context.AccountLists
+                .FirstOrDefaultAsync(a => a.Email == taiKhoan || a.SoDienThoai == taiKhoan);
 
-            if (!BCrypt.Net.BCrypt.Verify(req.MatKhau, Password))
-                return Unauthorized(new LoginResponseModel { Success = false, Message = "Email hoặc mật khẩu không đúng" });
+            if (accountEntity == null)
+                return Unauthorized(new LoginResponseModel { Success = false, Message = "Tài khoản hoặc mật khẩu không đúng" });
+
+            if (!BCrypt.Net.BCrypt.Verify(req.MatKhau, accountEntity.MatKhau))
+                return Unauthorized(new LoginResponseModel { Success = false, Message = "Tài khoản hoặc mật khẩu không đúng" });
 
             // Kiểm tra loại tài khoản Admin
-            if (!string.Equals(account.LoaiTaiKhoan, "Admin", StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(accountEntity.LoaiTaiKhoan, "Admin", StringComparison.OrdinalIgnoreCase))
                 return Unauthorized(new LoginResponseModel { Success = false, Message = "Tài khoản không có quyền quản trị" });
+
+            // Map entity to model
+            var account = new AccountModel
+            {
+                Id = accountEntity.Id,
+                Email = accountEntity.Email,
+                SoDienThoai = accountEntity.SoDienThoai,
+                TenTaiKhoan = accountEntity.TenTaiKhoan,
+                // GioiTinh = accountEntity.GioiTinh,
+                // NgaySinh = accountEntity.NgaySinh,
+                // Anh = accountEntity.Anh,
+                // LoaiTaiKhoan = accountEntity.LoaiTaiKhoan
+            };
 
             var token = _jwtTokenService.CreateToken(account);
             return Ok(new LoginResponseModel { Success = true, Token = token, Account = account });
@@ -98,17 +130,42 @@ namespace WebsiteBanGiay.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequestModel req)
         {
-            if (await _authRepo.GetByUserNameAsync(req.Email) != null)
-                return Conflict(new { Success = false, Message = "Email đã tồn tại" });
+            // Validate: chỉ được đăng ký bằng email HOẶC số điện thoại, không cả hai
+            var hasEmail = !string.IsNullOrWhiteSpace(req.Email);
+            var hasPhone = !string.IsNullOrWhiteSpace(req.SoDienThoai);
+
+            if (!hasEmail && !hasPhone)
+                return BadRequest(new { Success = false, Message = "Vui lòng nhập email hoặc số điện thoại" });
+
+            if (hasEmail && hasPhone)
+                return BadRequest(new { Success = false, Message = "Chỉ được đăng ký bằng email hoặc số điện thoại, không cả hai" });
+
+            // Kiểm tra email đã tồn tại
+            if (hasEmail)
+            {
+                var existingByEmail = await _context.AccountLists
+                    .AnyAsync(a => a.Email == req.Email.Trim());
+                if (existingByEmail)
+                    return Conflict(new { Success = false, Message = "Email đã tồn tại" });
+            }
+
+            // Kiểm tra số điện thoại đã tồn tại
+            if (hasPhone)
+            {
+                var existingByPhone = await _context.AccountLists
+                    .AnyAsync(a => a.SoDienThoai == req.SoDienThoai.Trim());
+                if (existingByPhone)
+                    return Conflict(new { Success = false, Message = "Số điện thoại đã tồn tại" });
+            }
 
             var account = new AccountModel
             {
-                Email = req.Email,
-                SoDienThoai = req.SoDienThoai,
+                Email = hasEmail ? req.Email!.Trim() : null,
+                SoDienThoai = hasPhone ? req.SoDienThoai!.Trim() : null,
                 TenTaiKhoan = req.TenTaiKhoan,
-                GioiTinh = req.GioiTinh,
-                NgaySinh = req.NgaySinh,
-                Anh = req.Anh,
+                // GioiTinh = req.GioiTinh,
+                // NgaySinh = req.NgaySinh,
+                // Anh = req.Anh,
                 LoaiTaiKhoan = "User" // mặc định
             };
 

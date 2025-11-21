@@ -1,8 +1,9 @@
-﻿namespace WebsiteBanGiay.Models
+namespace WebsiteBanGiay.Models
 {
     public class LoginRequestModel
     {
-        public string Email { get; set; } = "";
+        // Có thể là email hoặc số điện thoại
+        public string TaiKhoan { get; set; } = "";
         public string MatKhau { get; set; } = "";
     }
 }
