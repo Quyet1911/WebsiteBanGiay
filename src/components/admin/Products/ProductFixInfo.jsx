@@ -4,7 +4,6 @@ import { FaInfoCircle } from "react-icons/fa";
 
 function ProductFixInfo({ product, handleChange, updateError }) {
 
-    // Hàm ngăn chặn nhập ký tự -, +, e
     const preventNegativeInput = (e) => {
         if (["-", "e", "E", "+"].includes(e.key)) {
             e.preventDefault();

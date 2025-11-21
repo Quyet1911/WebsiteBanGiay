@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Login.css';
 import { useAuth } from '@contexts/AuthContext';
+import { paths } from '@routes/paths';
 
 import { detectInputType} from '@utils/validators';
 
@@ -19,8 +20,10 @@ function Login() {
         e.preventDefault();
         setError('');
 
+        cleanIdentifier = identifier.trim();
+
         // 1. Validate Input (Email hoặc SĐT)
-        const inputType = detectInputType(identifier);
+        const inputType = detectInputType(cleanIdentifier);
         if (inputType === 'invalid') {
             setError('Vui lòng nhập Email hoặc Số điện thoại hợp lệ.');
             return;
@@ -34,7 +37,7 @@ function Login() {
 
         try {
             // Gọi hàm login từ context
-            await login(identifier, password);
+            await login(cleanIdentifier, password);
 
             // Đăng nhập thành công, điều hướng về trang chủ
             navigate('/home');
@@ -78,6 +81,7 @@ function Login() {
                                     placeholder='Email hoặc số điện thoại'
                                     value={identifier}
                                     onChange={(e) => setIdentifier(e.target.value)}
+                                    maxLength={100}
                                 />
                             </div>
 
@@ -90,6 +94,7 @@ function Login() {
                                     placeholder='Mật khẩu'
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
+                                    maxLength={32}
                                 />
                             </div>
 
@@ -101,7 +106,7 @@ function Login() {
 
                                 {/* Link Quên mật khẩu */}
                                 <div className="d-flex">
-                                    <Link to="/forgot-password" className="forgot-password-link">
+                                    <Link to={paths.FORGOT_PASSWORD} className="forgot-password-link">
                                         Quên mật khẩu?
                                     </Link>
                                 </div>
@@ -111,7 +116,7 @@ function Login() {
                         {/* Link Đăng ký */}
                         <p className="d-flex justify-content-around signup-link mt-4">
                             Chưa có tài khoản?
-                            <Link to="/signup" className="fw-bold text-dark ms-1">
+                            <Link to={paths.REGISTER} className="fw-bold text-dark ms-1">
                                 Đăng ký
                             </Link>
                         </p>

@@ -1,41 +1,54 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import './Register.css'; // File CSS tùy chỉnh
+import './Register.css';
 import { useAuth } from '@contexts/AuthContext';
 import { detectInputType, isValidPassword } from '@utils/validators';
 
 
-// Bạn hãy thay thế bằng đường dẫn đến ảnh của mình nhé.
 const registerImageUrl = 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=1000&auto=format&fit=crop&q=60';
 
 function Register() {
     const [name, setName] = useState('');
-    const [identifier, setIdentifier] = useState(''); // Có thể là Email hoặc SĐT
+    const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
 
-    const { register } = useAuth(); // Lấy hàm login từ context
-    const navigate = useNavigate(); // Dùng để điều hướng
-
+    const { register } = useAuth();
+    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
+
+        const cleanName = name.trim();
+        const cleanIdentifier = identifier.trim();
 
         // 1. Validate Name
         if (!name.trim()) {
             setError("Vui lòng nhập họ và tên.");
             return;
         }
+        if (cleanName.length > 50) {
+            setError("Họ và tên không được vượt quá 50 ký tự.");
+            return;
+        }
         
         // 2. Validate Input (Email hoặc SĐT)
-        const inputType = detectInputType(identifier);
+        if (cleanIdentifier.length > 100) {
+            setError("Email hoặc Số điện thoại không được vượt quá 100 ký tự.");
+            return;
+        }
+        const inputType = detectInputType(cleanIdentifier);
         if (inputType === 'invalid') {
             setError("Vui lòng nhập Email hoặc Số điện thoại hợp lệ.");
             return;
         }
 
         // 3. Validate Mật khẩu
+        if (password.length > 32) {
+            setError("Mật khẩu không được vượt quá 50 ký tự.");
+            return;
+        }
         if (!isValidPassword(password)) {
             setError("Mật khẩu phải từ 6 ký tự trở lên");
             return;
@@ -46,16 +59,16 @@ function Register() {
         let soDienThoai = '';
 
         if (inputType === 'email') {
-            email = identifier;
+            email = cleanIdentifier;
             soDienThoai = '';
         } else {
-            soDienThoai = identifier;
+            soDienThoai = cleanIdentifier;
             email = '';
         }
 
         try {
             await register({
-                tenTaiKhoan: name,
+                tenTaiKhoan: cleanName,
                 matKhau: password,
                 email: email,
                 soDienThoai: soDienThoai, 
@@ -80,7 +93,7 @@ function Register() {
             <div className="row h-100 g-0">
                 {/* === CỘT BÊN TRÁI (HÌNH ẢNH) === */}
                 <div className="col-lg-7 d-none d-lg-flex justify-content-center align-items-center register-image-col">
-                    {/* CSS trong file Register.css sẽ thêm nền chấm bi */}
+                    
                     <img src={registerImageUrl} alt="Sneaker" className="register-image" />
                 </div>
 
@@ -108,7 +121,7 @@ function Register() {
                                     placeholder='Họ và Tên'
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
-                               
+                                    maxLength={50}
                                 />
                             </div>
 
@@ -120,7 +133,7 @@ function Register() {
                                     placeholder='Email hoặc Số điện thoại'
                                     value={identifier}
                                     onChange={(e) => setIdentifier(e.target.value)}
-                               
+                                    maxLength={100}
                                 />
                             </div>
 
@@ -133,7 +146,7 @@ function Register() {
                                     placeholder='Mật khẩu'
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                       
+                                    maxLength={32}  
                                 />
                             </div>
 

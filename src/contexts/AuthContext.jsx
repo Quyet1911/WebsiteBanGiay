@@ -30,8 +30,8 @@ export const AuthProvider = ({ children }) => {
         checkCurrentUser();
     }, []);
 
-    const login = async (email, password) => {
-        const response = await authApi.login({ email, matKhau: password });
+    const login = async (identifier, password) => {
+        const response = await authApi.login({ email: identifier, matKhau: password });
         const { token, account } = response.data;
 
         // Lưu token vào localStorage

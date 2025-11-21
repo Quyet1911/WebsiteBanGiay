@@ -38,7 +38,6 @@ function Profile() {
                 email: profile.email || '',
                 phoneNumber: profile.phoneNumber || '',
                 gender: profile.gender || 'Nam',
-                // Format ngày sinh (nếu có) để input[type=date] hiểu
                 birthday: profile.birthday ? profile.birthday.split('T')[0] : '',
                 address: profile.address || '',
             });
