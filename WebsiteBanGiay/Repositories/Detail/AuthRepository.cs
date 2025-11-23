@@ -26,12 +26,12 @@ namespace WebsiteBanGiay.Repositories.Detail
             var account = new AccountModel
             {
                 Id = rd.GetInt32(0),
-                Email = rd.GetString(1),
-                SoDienThoai = rd.GetString(2),
+                Email = rd.IsDBNull(1) ? null : rd.GetString(1),
+                SoDienThoai = rd.IsDBNull(2) ? null : rd.GetString(2),
                 TenTaiKhoan = rd.IsDBNull(4) ? "" : rd.GetString(4),
                 GioiTinh = rd.IsDBNull(5) ? null : rd.GetString(5),
                 NgaySinh = rd.IsDBNull(6) ? null : DateOnly.FromDateTime(rd.GetDateTime(6)),
-                Anh = rd.GetString(7),
+                Anh = rd.IsDBNull(7) ? null : rd.GetString(7),
                 LoaiTaiKhoan = rd.GetString(8),
                 CreatedAt = rd.GetDateTime(9),
                 UpdatedAt = rd.GetDateTime(10)
@@ -47,13 +47,13 @@ namespace WebsiteBanGiay.Repositories.Detail
             using var cmd = new SqlCommand(@"INSERT INTO account_list (email, so_dien_thoai, mat_khau, ten_tai_khoan, gioi_tinh, ngay_sinh, anh, loai_tai_khoan, created_at, updated_at)
                                             VALUES (@Email, @SoDienThoai, @MatKhau, @TenTaiKhoan, @GioiTinh, @NgaySinh, @Anh, @LoaiTaiKhoan, @CreatedAt, @UpdatedAt);
                                             SELECT SCOPE_IDENTITY();", conn);
-            cmd.Parameters.AddWithValue("@Email", account.Email);
-            cmd.Parameters.AddWithValue("@SoDienThoai", account.SoDienThoai);
+            cmd.Parameters.AddWithValue("@Email", (object?)account.Email ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@SoDienThoai", (object?)account.SoDienThoai ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@MatKhau", passwordHash);
             cmd.Parameters.AddWithValue("@TenTaiKhoan", string.IsNullOrEmpty(account.TenTaiKhoan) ? (object)DBNull.Value : account.TenTaiKhoan);
             cmd.Parameters.AddWithValue("@GioiTinh", string.IsNullOrEmpty(account.GioiTinh) ? (object)DBNull.Value : account.GioiTinh);
             cmd.Parameters.AddWithValue("@NgaySinh", account.NgaySinh.HasValue ? account.NgaySinh.Value.ToDateTime(new TimeOnly(0, 0)) : (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@Anh", account.Anh);
+            cmd.Parameters.AddWithValue("@Anh", (object?)account.Anh ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@LoaiTaiKhoan", account.LoaiTaiKhoan);
             cmd.Parameters.AddWithValue("@CreatedAt", DateTime.UtcNow);
             cmd.Parameters.AddWithValue("@UpdatedAt", DateTime.UtcNow);
