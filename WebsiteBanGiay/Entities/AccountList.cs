@@ -7,9 +7,9 @@ public partial class AccountList
 {
     public int Id { get; set; }
 
-    public string Email { get; set; } = null!;
+    public string? Email { get; set; }
 
-    public string SoDienThoai { get; set; } = null!;
+    public string? SoDienThoai { get; set; }
 
     public string MatKhau { get; set; } = null!;
 
@@ -21,7 +21,7 @@ public partial class AccountList
 
     public string? Address { get; set; }
 
-    public string Anh { get; set; } = null!;
+    public string? Anh { get; set; }
 
     public string LoaiTaiKhoan { get; set; } = null!;
 

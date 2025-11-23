@@ -19,8 +19,8 @@ public class JwtTokenService
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, acc.Id.ToString()),
-            new(ClaimTypes.Email, acc.Email),
-            new(ClaimTypes.Name, string.IsNullOrWhiteSpace(acc.TenTaiKhoan) ? acc.Email : acc.TenTaiKhoan)
+            new(ClaimTypes.Email, acc.Email ?? acc.SoDienThoai ?? ""),
+            new(ClaimTypes.Name, string.IsNullOrWhiteSpace(acc.TenTaiKhoan) ? (acc.Email ?? acc.SoDienThoai ?? "") : acc.TenTaiKhoan)
         };
 
         var token = new JwtSecurityToken(
