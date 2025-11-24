@@ -1,0 +1,5 @@
+/* Chiều cao banner (thu gọn toàn bộ Swiper) */
+.hero-banner {
+  height: 500px;    
+  border-radius: 8px;
+}

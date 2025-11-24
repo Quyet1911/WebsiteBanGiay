@@ -4,6 +4,7 @@ import "./Navbar.css";
 import logo from "../../../assets/logo.jpg";
 import { useAuth } from "@contexts/AuthContext"; // 2. Import useAuth
 import { paths } from "@routes/paths";
+import Swal from "sweetalert2";
 
 const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -11,7 +12,7 @@ const Navbar = () => {
 
     // 3. Lấy trạng thái xác thực và hàm logout
     const { isAuthenticated, logout } = useAuth();
-    const navigate = useNavigate(); // Hook để điều hướng
+    const navigate = useNavigate();
 
     const handleToggle = () => setIsMenuOpen(!isMenuOpen);
     const handleClose = () => setIsMenuOpen(false);
@@ -21,15 +22,28 @@ const Navbar = () => {
 
     // 4. Tạo hàm xử lý đăng xuất
     const handleLogout = async () => {
-        handleClose(); // Đóng menu (nếu đang ở mobile)
-        handleUserMenuClose(); //Dóng dropdown user menu nếu đang mở
-        try {
-            await logout(); // Gọi hàm logout từ Context
-            navigate("/login"); // Điều hướng về trang đăng nhập
-        } catch (error) {
-            console.error("Lỗi khi đăng xuất:", error);
-            // Xử lý lỗi (nếu cần)
-        }
+        handleClose();
+        handleUserMenuClose();
+
+        Swal.fire({
+            title: 'Bạn có chắc chắn muốn đăng xuất?',
+            text: "Phiên làm việc hiện tại sẽ bị đóng!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Đăng xuất',
+            cancelButtonText: 'Hủy',
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    await logout();
+                    navigate(paths.LOGIN);
+                } catch (error) {
+                    console.error("Lỗi khi đăng xuất:", error);
+                }
+            }
+        });
     };
 
     return (
@@ -99,11 +113,11 @@ const Navbar = () => {
                     {/* Các icon này chỉ hiển thị khi đã đăng nhập */}
                     {isAuthenticated && (
                         <>
-                            <Link to="/wishList" className="icon-btn" aria-label="Danh sách yêu thích">
+                            <Link to={paths.WISHLIST} className="icon-btn" aria-label="Danh sách yêu thích">
                                 <i className="bi bi-heart"></i>
                             </Link>
 
-                            <Link to="/cart" className="icon-btn position-relative" aria-label="Giỏ hàng">
+                            <Link to={paths.CART} className="icon-btn position-relative" aria-label="Giỏ hàng">
                                 <i className="bi bi-cart3"></i>
                                 <span className="cartItem-count">0</span> {/* Bạn sẽ cần logic để cập nhật số này */}
                             </Link>
@@ -124,7 +138,7 @@ const Navbar = () => {
                                             type="button"
                                             className="user-menu-item"
                                             onClick={() => {
-                                                navigate("/profile");
+                                                navigate(paths.PROFILE);
                                                 handleUserMenuClose();
                                             }}
                                         >

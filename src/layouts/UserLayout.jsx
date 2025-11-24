@@ -8,7 +8,7 @@ const UserLayout = () => {
     <div className="flex flex-col min-h-screen">
       <Navbar />
 
-      <main className="flex-1 container min-vh-100">
+      <main className="flex-1 container min-vh-100 mb-5">
         <div className="container-fluid">
           <Outlet />
         </div>

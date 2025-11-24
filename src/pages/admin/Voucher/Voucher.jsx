@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import './Voucher.css'; // File CSS vừa tạo
+import './Voucher.css';
 
 // Import component Row
-import VoucherRow from '@components/admin/Vouchers/VoucherRow'; // (Sửa đường dẫn nếu cần)
+import VoucherRow from '@components/admin/Vouchers/VoucherRow';
 
 // Import các hooks
 import { useVouchers } from '@hooks/admin/vouchers/useVouchers';
@@ -13,7 +13,7 @@ import { useDeleteVoucher } from '@hooks/admin/vouchers/useDeleteVoucher';
 // State ban đầu cho form
 const INITIAL_STATE = {
     voucherId: "",
-    typeVoucher: "percent", // Mặc định
+    typeVoucher: "percent",
     valueVoucher: "",
     descriptionVoucher: "",
     soLuong: "",
@@ -38,7 +38,7 @@ function Voucher() {
     // --- Hooks ---
     // Lấy dữ liệu
     const { vouchersData, loading, error, refetch } = useVouchers(filterParams);
-    const vouchers = vouchersData?.items || []; // Mảng voucher
+    const vouchers = vouchersData?.items || [];
 
     // Các hành động
     const { createVoucher, loading: creating } = useCreateVoucher();
@@ -83,7 +83,7 @@ function Voucher() {
             try {
                 await deleteVoucher(id);
                 alert("Xóa thành công!");
-                refetch(); // Tải lại danh sách
+                refetch();
             } catch (err) {
                 alert("Lỗi khi xóa: " + (err.response?.data?.message || err.message));
             }
@@ -116,16 +116,14 @@ function Voucher() {
 
         try {
             if (isEditing) {
-                // Sửa
                 await updateVoucher(payload.voucherId, payload);
                 alert("Cập nhật thành công!");
             } else {
-                // Thêm
                 await createVoucher(payload);
                 alert("Thêm mới thành công!");
             }
             clearForm();
-            refetch(); // Tải lại danh sách
+            refetch();
         } catch (err) {
             alert("Lỗi: " + (err.response?.data?.message || err.message));
         }
@@ -172,9 +170,15 @@ function Voucher() {
                                 {loading && (
                                     <tr><td colSpan="6" className="text-center p-3">Đang tải...</td></tr>
                                 )}
+                                
                                 {error && (
-                                    <tr><td colSpan="6" className="text-center text-danger p-3">{error.message}</td></tr>
+                                    <tr>
+                                        <td colSpan="6" className="text-center text-danger p-3">
+                                            {error}
+                                        </td>
+                                    </tr>
                                 )}
+
                                 {!loading && vouchers.length === 0 && (
                                     <tr><td colSpan="6" className="text-center p-3">Không tìm thấy voucher nào.</td></tr>
                                 )}
@@ -194,7 +198,6 @@ function Voucher() {
                             </tbody>
                         </table>
                     </div>
-                    {/* TODO: Thêm Phân trang (Pagination) ở đây */}
                 </div>
 
                 {/* === CỘT BÊN PHẢI (FORM) === */}

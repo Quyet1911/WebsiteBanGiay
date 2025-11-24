@@ -8,9 +8,8 @@ import styles from "./ProductFix.module.css";
 
 import ProductFixInfo from "@components/admin/Products/ProductFixInfo";
 import ProductFixImageUpload from "@components/admin/Products//ProductFixImageUpload";
-import ProductFixConfirmModal from "@components/admin/Products//ProductFixConfirmModal";
-import 
-Toast from "@components/Toast";
+import ProductFixConfirmModal from "@components/admin/Products/ProductFixConfirmModal";
+import Toast from "@components/Toast";
 
 function ProductFix() {
     const { id } = useParams();

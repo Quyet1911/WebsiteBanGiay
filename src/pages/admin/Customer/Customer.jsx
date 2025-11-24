@@ -5,7 +5,7 @@ import './Customer.css'; // File CSS vừa tạo
 import CustomerRow from '@components/admin/Customers/CustomerRow'; // (Sửa đường dẫn nếu cần)
 import { useCustomers } from '@hooks/admin/customers/useCustomers'; // (Sửa đường dẫn nếu cần)
 
-// State ban đầu cho form (dựa trên hình ảnh)
+// State ban đầu cho form 
 const INITIAL_STATE = {
     id: null,
     tenTaiKhoan: "",

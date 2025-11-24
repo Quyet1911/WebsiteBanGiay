@@ -3,17 +3,17 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import Toast from '@components/Toast';
 import './Checkout.css';
 import payMachineIcon from '@assets/paymachine.png';
+import { TbCurrencyDong } from '@icons/index';
 
 
 const formatCurrency = (num) => {
     if (typeof num !== 'number') return '---';
-    return '$' + num.toLocaleString('en-US');
+    return num.toLocaleString('vi-VN');
 };
 
-// --- THÔNG TIN VIETQR (Bạn có thể thay đổi) ---
-// Đây là thông tin giả định để tạo mã QR
+// --- THÔNG TIN VIETQR ---
 const VIETQR_BANK_ID = '970418';
-const VIETQR_ACCOUNT_NO = '2154737554'; // Số tài khoản của bạn (ví dụ)
+const VIETQR_ACCOUNT_NO = '2154737554'; // Số tài khoản
 const VIETQR_DESC_PREFIX = 'Thanh toan don hang'; // Nội dung chuyển khoản
 // ---------------------------------------------
 
@@ -58,7 +58,7 @@ function Checkout() {
         return null;
     }
 
-    // --- TẠO DỮ LIỆU QR CHUẨN VIETQR ---
+    // --- TẠO DỮ LIỆU QR VIETQR ---
     const qrImageUrl = `https://img.vietqr.io/image/${VIETQR_BANK_ID}-${VIETQR_ACCOUNT_NO}-compact.png?amount=${total}&addInfo=${encodeURIComponent(VIETQR_DESC_PREFIX)}&accountName=${encodeURIComponent('Ten Chu Tai Khoan')}`;
 
     // ----------------------------
@@ -93,13 +93,13 @@ function Checkout() {
                             <span className="ms-3">{item.tenSanPham}</span>
                         </div>
                         <div className="col-md-2 text-center price-text">
-                            {formatCurrency(item.price)}
+                            {formatCurrency(item.price)} <TbCurrencyDong />
                         </div>
                         <div className="col-md-2 text-center price-text">
                             {item.soLuong}
                         </div>
                         <div className="col-md-3 text-end price-text">
-                            {formatCurrency(item.price * item.soLuong)}
+                            {formatCurrency(item.price * item.soLuong)} <TbCurrencyDong />
                         </div>
                     </div>
                 ))}
@@ -130,25 +130,6 @@ function Checkout() {
                                 </button>
                             </div>
                         </div>
-
-                        {/* Vận chuyển */}
-                        <div className="mb-3">
-                            <label className="form-label">Phương thức vận chuyển:</label>
-                            <div className="d-flex justify-content-between align-items-center">
-                                <span>Giao hàng nhanh</span>
-                                <a href="#" className="text-decoration-none">Thay đổi</a>
-                            </div>
-                        </div>
-
-                        {/* Vouchers */}
-                        <div className="mb-3">
-                            <label className="form-label">Voucher của Shop:</label>
-                            <a href="#" className="d-block text-decoration-none">Xem thêm Voucher</a>
-                        </div>
-                        <div className="mb-3">
-                            <label className="form-label">Voucher của tôi:</label>
-                            <a href="#" className="d-block text-decoration-none text-danger">Chọn Voucher</a>
-                        </div>
                     </div>
                 </div>
 
@@ -159,20 +140,20 @@ function Checkout() {
                             <div>
                                 <div className="summary-row">
                                     <span>Tổng tiền hàng</span>
-                                    <span>{formatCurrency(initialSubtotal)}</span>
+                                    <span>{formatCurrency(initialSubtotal)} <TbCurrencyDong/> </span>
                                 </div>
                                 <div className="summary-row">
                                     <span>Phí vận chuyển</span>
-                                    <span>{formatCurrency(shippingFee)}</span>
+                                    <span>{formatCurrency(shippingFee)} <TbCurrencyDong/> </span>
                                 </div>
                                 <div className="summary-row">
                                     <span>Giảm giá</span>
-                                    <span className="text-danger">-{formatCurrency(discount)}</span>
+                                    <span className="text-danger">-{formatCurrency(discount)} <TbCurrencyDong/> </span>
                                 </div>
                                 <hr />
                                 <div className="summary-row total">
-                                    <span>Tổng thanh toán</span>
-                                    <span>{formatCurrency(total)}</span>
+                                    <span>Tổng thanh toán: </span>
+                                    <span>{formatCurrency(total)} <TbCurrencyDong/></span>
                                 </div>
                             </div>
 
@@ -183,7 +164,7 @@ function Checkout() {
                                     <img
                                         src={qrImageUrl}
                                         alt="Mã QR Thanh toán"
-                                        className="pay-machine-icon" // Dùng class cũ để giữ kích thước
+                                        className="pay-machine-icon"
                                     />
                                     <small className="text-muted d-block mt-1" style={{ fontSize: '12px' }}>
                                         Quét QR VietQR để thanh toán

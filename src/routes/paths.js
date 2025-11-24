@@ -19,6 +19,8 @@ export const paths = {
     productUser: (id) => `/products/${id}`,
 
     // Admin Paths
+    ADMIN_LOGIN: "/login",
+
     ADMIN_DASHBOARD: "/dashboard",
     ADMIN_ANALYST: "/analyst",
     

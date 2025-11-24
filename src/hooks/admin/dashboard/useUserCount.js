@@ -1,11 +1,11 @@
-import { useFetch } from "@hooks/useFetch"; // Đảm bảo đường dẫn chính xác
+import { useFetch } from "@hooks/useFetch";
 import userCountApi from "@apis/admin/dashboard/userCountApi";
 
 export const useUserCount = () => {
-    const { data: count, loading, error, refetch } = useFetch(userCountApi.getAll, []);
+    const { data, loading, error, refetch } = useFetch(userCountApi.getAll, []);
 
     return {
-        count,
+        count: data?.totalUsers,
         loading,
         error,
         refetch,

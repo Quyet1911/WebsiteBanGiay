@@ -30,3 +30,7 @@ export { FaTruck } from 'react-icons/fa';
 
 export { FaRepeat } from 'react-icons/fa6';
 
+export { FaDongSign } from "react-icons/fa6";
+
+export { TbCurrencyDong } from "react-icons/tb";
+

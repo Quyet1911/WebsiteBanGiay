@@ -1,0 +1,22 @@
+/* src/components/AllProducts/AllProducts.css */
+
+.all-products-section {
+    background-color: #f8f9fa; /* Màu nền nhẹ */
+}
+
+.section-title {
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.section-subtitle {
+    font-size: 1rem;
+    color: #6c757d;
+}
+
+/* Tùy chỉnh khoảng cách grid nếu cần thiết */
+.row.g-4 {
+    --bs-gutter-y: 1.5rem;
+}

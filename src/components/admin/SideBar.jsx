@@ -13,7 +13,36 @@ import {
 
 import { paths } from "@routes/paths";
 
+import { useAuth } from "@contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
+
 const Sidebar = () => {
+    const { logout } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = async () => {
+        Swal.fire({
+            title: 'Bạn có chắc chắn muốn đăng xuất?',
+            text: "Phiên làm việc hiện tại sẽ bị đóng!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Đăng xuất',
+            cancelButtonText: 'Hủy',
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    await logout();
+                    navigate('/admin' + paths.ADMIN_LOGIN);
+                } catch (error) {
+                    console.error("Lỗi khi đăng xuất:", error);
+                }
+            }
+        });
+    };
+
     const navItem = (to, icon, label) => (
         <li>
             <NavLink
@@ -48,16 +77,16 @@ const Sidebar = () => {
             <div className="sidebar-bottom">
                 <ul>
                     <li>
-                        <a href="#" className="sidebar-link d-flex align-items-center gap-2">
+                        <button href="#" className="sidebar-link d-flex align-items-center w-100 border-0 bg-white">
                             <FiSettings />
                             <span>Settings</span>
-                        </a>
+                        </button>
                     </li>
                     <li>
-                        <a href="#" className="sidebar-link d-flex align-items-center gap-2">
+                        <button onClick={handleLogout} className="sidebar-link d-flex align-items-center w-100 border-0 bg-white">
                             <FiLogOut />
                             <span>Logout</span>
-                        </a>
+                        </button>
                     </li>
                 </ul>
             </div>

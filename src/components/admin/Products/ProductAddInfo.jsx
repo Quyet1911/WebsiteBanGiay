@@ -1,5 +1,5 @@
 import React from 'react';
-import { FaInfoCircle } from "react-icons/fa"; //
+import { FaCircleInfo,FaDongSign } from "@icons/index"; 
 
 /**
  * Component render các trường input cho thông tin sản phẩm MỚI.
@@ -17,7 +17,7 @@ function ProductAddInfo({ product, handleChange, addError }) {
         <div className="card shadow-sm border-0 rounded-4 h-100">
             <div className="card-body p-4">
                 <h5 className="card-title mb-4 d-flex align-items-center fw-bold">
-                    <FaInfoCircle className="me-2 text-dark" />
+                    <FaCircleInfo className="me-2 text-dark" />
                     Thêm thông tin sản phẩm
                 </h5>
 
@@ -82,7 +82,7 @@ function ProductAddInfo({ product, handleChange, addError }) {
                             min="0"
                             onKeyDown={preventNegativeInput}
                         />
-                        <span className="input-group-text">$</span>
+                        <span className="input-group-text"><FaDongSign/></span>
                     </div>
                 </div>
 

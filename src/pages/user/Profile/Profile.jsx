@@ -1,48 +1,66 @@
-// src/pages/user/Profile/Profile.jsx (TẠO FILE MỚI)
-
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
-import { useProfileUser } from '@hooks/user/profile/useProfileUser'; // Hook lấy data
-import { useUpdateProfile } from '@hooks/user/profile/useUpdateProfile'; // Hook cập nhật data
-import './Profile.css'; // File CSS (bên dưới)
-import { FiUser, FiLock, FiShoppingBag } from 'react-icons/fi'; // Icon (tùy chọn)
+import { useProfileUser } from '@hooks/user/profile/useProfileUser';
+import { useUpdateProfile } from '@hooks/user/profile/useUpdateProfile';
+import './Profile.css';
+import { FiUser, FiLock, FiShoppingBag } from 'react-icons/fi';
+import { toast } from 'react-toastify';
 
-import { isValidBirthday, isValidPhone } from '@utils/validators';
+import { paths } from '@routes/paths';
 
 function Profile() {
     // 1. Hooks
-    const { user } = useAuth(); // Lấy thông tin user (đặc biệt là user.id)
-    const { profile, loading, error, refetch } = useProfileUser(); // Hook lấy dữ liệu
-    const { updateProfile, isUpdating, updateError } = useUpdateProfile(); // Hook cập nhật
+    const { profile, loading, error, refetch } = useProfileUser();
+    const { updateProfile, isUpdating } = useUpdateProfile();
 
     // 2. State
     const [formData, setFormData] = useState({
         tenTaiKhoan: '',
         email: '',
         phoneNumber: '',
-        gender: 'Nam',
+        gender: '',
         birthday: '',
         address: '',
     });
     const [avatarFile, setAvatarFile] = useState(null);
     const [avatarPreview, setAvatarPreview] = useState(null);
     const fileInputRef = useRef(null);
-    const [successMessage, setSuccessMessage] = useState('');
 
     // 3. Effect: Tải dữ liệu từ hook vào form
     useEffect(() => {
-        if (profile && profile.tenTaiKhoan) { // Kiểm tra profile có dữ liệu
+        // Kiểm tra profile có dữ liệu thực sự không (không chỉ là object rỗng {})
+        if (profile && Object.keys(profile).length > 0) {
+
+            // Hàm an toàn để xử lý ngày tháng
+            const safeFormatDate = (dateValue) => {
+                if (!dateValue) return '';
+                // Nếu backend trả về DateOnly "yyyy-MM-dd", ta dùng luôn
+                if (typeof dateValue === 'string') {
+                    // Nếu có chữ T (DateTime cũ) thì cắt, không thì giữ nguyên
+                    return dateValue.includes('T') ? dateValue.split('T')[0] : dateValue;
+                }
+                return '';
+            };
+
             setFormData({
-                tenTaiKhoan: profile.tenTaiKhoan || '',
-                email: profile.email || '',
-                phoneNumber: profile.phoneNumber || '',
-                gender: profile.gender || 'Nam',
-                birthday: profile.birthday ? profile.birthday.split('T')[0] : '',
-                address: profile.address || '',
+                // Dùng toán tử ?. để an toàn tuyệt đối nếu key không khớp (hoa/thường)
+                tenTaiKhoan: profile.tenTaiKhoan || profile.TenTaiKhoan || '',
+                email: profile.email || profile.Email || '',
+
+                // Map key: Backend (SoDienThoai) -> Frontend (phoneNumber)
+                phoneNumber: profile.soDienThoai || profile.SoDienThoai || '',
+
+                // Map key: Backend (GioiTinh) -> Frontend (gender)
+                gender: profile.gioiTinh || profile.GioiTinh || 'Nam',
+
+                // Xử lý ngày sinh an toàn cho cả DateOnly và DateTime
+                birthday: safeFormatDate(profile.ngaySinh || profile.NgaySinh),
+
+                address: profile.address || profile.Address || '',
             });
-            // Giả sử profile.avatar là một URL ảnh
-            setAvatarPreview(profile.avatar || null);
+
+            setAvatarPreview(profile.anh || profile.Anh || null);
         }
     }, [profile]);
 
@@ -60,32 +78,32 @@ function Profile() {
         }
     };
 
+    // Hàm convert ngày từ yyyy-MM-dd (HTML) sang dd/MM/yyyy (Backend C#)
+    const convertDateToBackendFormat = (dateString) => {
+        if (!dateString) return null;
+        const [year, month, day] = dateString.split('-');
+        return `${day}/${month}/${year}`;
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setSuccessMessage('');
 
-        // 1. Tạo FormData
-        const dataToSubmit = new FormData();
-        dataToSubmit.append("tenTaiKhoan", formData.tenTaiKhoan);
-        dataToSubmit.append("email", formData.email); // Dù disabled nhưng vẫn gửi
-        dataToSubmit.append("phoneNumber", formData.phoneNumber);
-        dataToSubmit.append("gender", formData.gender);
-        dataToSubmit.append("birthday", formData.birthday);
-        dataToSubmit.append("address", formData.address);
+        const payload = {
+            tenTaiKhoan: formData.tenTaiKhoan,
+            soDienThoai: formData.phoneNumber,
+            gioiTinh: formData.gender,
+            ngaySinh: convertDateToBackendFormat(formData.birthday),
+            address: formData.address
+        };
 
-        if (avatarFile) { // Nếu có file ảnh mới
-            dataToSubmit.append("AvatarFile", avatarFile); // Tên field này phải khớp API
-        }
-
-        // 2. Gọi hook cập nhật
         try {
-            await updateProfile(user.id, dataToSubmit);
-            setSuccessMessage('Cập nhật hồ sơ thành công!');
-            refetch(); // Tải lại dữ liệu mới
-            setAvatarFile(null); // Xóa file đã chọn
+            // Gọi API update với JSON payload
+            await updateProfile(payload);
+            toast.success("Cập nhật hồ sơ thành công!");
+            refetch();
         } catch (err) {
-            // Lỗi đã được in ra ở hook, ở đây chỉ cần thông báo
-            console.error(err);
+            console.error("Lỗi update:", err);
+            toast.error("Có lỗi xảy ra, vui lòng thử lại!");
         }
     };
 
@@ -103,7 +121,7 @@ function Profile() {
             {/* Breadcrumb */}
             <nav aria-label="breadcrumb">
                 <ol className="breadcrumb">
-                    <li className="breadcrumb-item"><Link to="/home">Trang chủ</Link></li>
+                    <li className="breadcrumb-item"><Link to={paths.HOMEPAGE}>Trang chủ</Link></li>
                     <li className="breadcrumb-item active" aria-current="page">Tài Khoản</li>
                 </ol>
             </nav>
@@ -137,12 +155,6 @@ function Profile() {
                 <div className="col-lg-9">
                     <div className="profile-content-box">
                         <h3 className="content-title">Sửa Hồ Sơ</h3>
-
-                        {/* Thông báo thành công hoặc thất bại */}
-                        {isUpdating && <div className="alert alert-info">Đang lưu...</div>}
-                        {successMessage && <div className="alert alert-success">{successMessage}</div>}
-                        {updateError && <div className="alert alert-danger">Lỗi: {updateError.message}</div>}
-
                         <form onSubmit={handleSubmit}>
                             <div className="row">
                                 {/* Họ và Tên */}
@@ -154,7 +166,6 @@ function Profile() {
                                         name="tenTaiKhoan"
                                         value={formData.tenTaiKhoan}
                                         onChange={handleChange}
-                                        placeholder="Mai Thanh Lâm"
                                     />
                                 </div>
 
@@ -170,10 +181,6 @@ function Profile() {
                                             <input className="form-check-input" type="radio" name="gender" id="genderNu" value="Nữ" checked={formData.gender === 'Nữ'} onChange={handleChange} />
                                             <label className="form-check-label" htmlFor="genderNu">Nữ</label>
                                         </div>
-                                        <div className="form-check form-check-inline">
-                                            <input className="form-check-input" type="radio" name="gender" id="genderKhac" value="Khác" checked={formData.gender === 'Khác'} onChange={handleChange} />
-                                            <label className="form-check-label" htmlFor="genderKhac">Khác</label>
-                                        </div>
                                     </div>
                                 </div>
 
@@ -185,9 +192,7 @@ function Profile() {
                                         className="form-control"
                                         name="email"
                                         value={formData.email}
-                                        onChange={handleChange}
-                                        placeholder="rimelll11@gmail.com"
-                                        disabled // Email thường không cho sửa
+                                        readOnly
                                     />
                                 </div>
 
@@ -200,7 +205,6 @@ function Profile() {
                                         name="phoneNumber"
                                         value={formData.phoneNumber}
                                         onChange={handleChange}
-                                        placeholder="0836688399"
                                     />
                                 </div>
 
@@ -213,7 +217,6 @@ function Profile() {
                                         name="birthday"
                                         value={formData.birthday}
                                         onChange={handleChange}
-                                        placeholder="DD/MM/YYYY"
                                     />
                                 </div>
 
@@ -250,7 +253,6 @@ function Profile() {
                                         name="address"
                                         value={formData.address}
                                         onChange={handleChange}
-                                        placeholder="Số 2, ngõ 233, tổ 13, Yên Hòa, Tp Hà Nội"
                                     />
                                 </div>
                             </div>

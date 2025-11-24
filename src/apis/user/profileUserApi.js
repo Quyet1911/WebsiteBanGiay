@@ -5,28 +5,15 @@ import axiosClient from "@apis/axiosClient";
 const PROFILE_API_ENDPOINT = import.meta.env.VITE_API_PROFILE;
 
 const profileUserApi = {
-    getProfileUser: (userId) => {
-        if (!userId) {
-            return Promise.reject(new Error("User ID is required."));
-        }
-        const url = `${PROFILE_API_ENDPOINT}/${userId}`;
+    getProfileUser: () => {
+        const url = `${PROFILE_API_ENDPOINT}`;
         return axiosClient.get(url);
     },
 
-    updateProfile: (userId, formData) => {
-        if (!userId) {
-            return Promise.reject(new Error("User ID is required."));
-        }
-        const url = `${PROFILE_API_ENDPOINT}/${userId}`;
+    updateProfile: (data) => {
+        const url = `${PROFILE_API_ENDPOINT}`;
         
-        // Khi gửi FormData, chúng ta cần ghi đè header 'Content-Type'
-        // mà axiosClient đã đặt cứng là 'application/json'
-        // (Giống với productAddApi.js)
-        return axiosClient.put(url, formData, {
-            headers: {
-                "Content-Type": "multipart/form-data",
-            },
-        });
+        return axiosClient.patch(url, data);
     }
 };
 

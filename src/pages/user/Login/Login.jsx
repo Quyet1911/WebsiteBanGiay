@@ -4,7 +4,7 @@ import './Login.css';
 import { useAuth } from '@contexts/AuthContext';
 import { paths } from '@routes/paths';
 
-import { detectInputType} from '@utils/validators';
+import { detectInputType } from '@utils/validators';
 
 const loginImageUrl = 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=1000&auto=format&fit=crop&q=60';
 
@@ -20,13 +20,17 @@ function Login() {
         e.preventDefault();
         setError('');
 
-        cleanIdentifier = identifier.trim();
+        let cleanIdentifier = identifier.trim();
 
         // 1. Validate Input (Email hoặc SĐT)
         const inputType = detectInputType(cleanIdentifier);
         if (inputType === 'invalid') {
             setError('Vui lòng nhập Email hoặc Số điện thoại hợp lệ.');
             return;
+        }
+
+        if (inputType === 'phone') { // Giả sử detectInputType trả về 'phone' hoặc bạn kiểm tra regex số
+            cleanIdentifier = cleanIdentifier.replace(/\s+/g, '');
         }
 
         // 2. Validate Mật khẩu
@@ -77,7 +81,7 @@ function Login() {
                             <div className="form-group mb-4">
                                 <input
                                     type="text"
-                                    className="form-control-custom" 
+                                    className="form-control-custom"
                                     placeholder='Email hoặc số điện thoại'
                                     value={identifier}
                                     onChange={(e) => setIdentifier(e.target.value)}

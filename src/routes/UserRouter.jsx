@@ -13,6 +13,8 @@ import Profile from "@pages/user/Profile/Profile";
 import ChangePassword from "@pages/user/ChangePassword/ChangePassword";
 import ProductUser from "@pages/user/ProductUser/ProductUser";
 import ProductFilter from "@pages/user/ProductFilter/ProductFilter";
+import AboutShop from "@pages/user/AboutShop/AboutShop";
+import ContactPage from "@pages/user/ContactPage/ContactPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -28,14 +30,16 @@ function UserRouter() {
                 <Route path={paths.FORGOT_PASSWORD} element={<ForgotPassword />} />
                 <Route path={paths.RESET_PASSWORD} element={<ResetPassword />} />
                 <Route path={paths.OTP_CODE} element={<OtpCode />} />
+                <Route path={paths.ABOUT} element={<AboutShop />} />
+                <Route path={paths.CONTACT} element={<ContactPage />} />
                 {/* Các route cần bảo vệ (chỉ cho user đã đăng nhập truy cập) */}
-                <Route path={paths.CART} element={<Cart />} />
                 <Route element={<ProtectedRoute />}>
-                </Route>
+                <Route path={paths.CART} element={<Cart />} />
                 <Route path={paths.WISHLIST} element={<WishList />} />
                 <Route path={paths.CHECKOUT} element={<Checkout />} />
                 <Route path={paths.PROFILE} element={<Profile />} />
                 <Route path={paths.CHANGE_PASSWORD} element={<ChangePassword />} />
+                </Route>
 
                 <Route path={paths.PRODUCT_USER} element={<ProductUser />} />
                 <Route path={paths.PRODUCT_FILTER} element={<ProductFilter />} />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { FaInfoCircle } from "react-icons/fa";
+import { FaCircleInfo, FaDongSign } from "@icons/index";
 
 
 function ProductFixInfo({ product, handleChange, updateError }) {
@@ -14,7 +14,7 @@ function ProductFixInfo({ product, handleChange, updateError }) {
         <div className="card shadow-sm border-0 rounded-4 h-100">
             <div className="card-body p-4">
                 <h5 className="card-title mb-4 d-flex align-items-center fw-bold">
-                    <FaInfoCircle className="me-2 text-dark" />
+                    <FaCircleInfo className="me-2 text-dark" />
                     Thông tin sản phẩm
                 </h5>
 
@@ -64,7 +64,7 @@ function ProductFixInfo({ product, handleChange, updateError }) {
                             min="0"
                             onKeyDown={preventNegativeInput} F
                         />
-                        <span className="input-group-text">$</span>
+                        <span className='input-group-text'><FaDongSign /></span>
                     </div>
                 </div>
 
@@ -85,7 +85,7 @@ function ProductFixInfo({ product, handleChange, updateError }) {
 
                 {/* Size và Sale */}
                 <div className="row mb-3">
-                    <div className="col-6">
+                    {/* <div className="col-6">
                         <label className="form-label text-muted">Size</label>
                         <select
                             className="form-select"
@@ -97,17 +97,19 @@ function ProductFixInfo({ product, handleChange, updateError }) {
                             <option value="41">41</option>
                             <option value="42">42</option>
                         </select>
-                    </div>
+                    </div> */}
                     <div className="col-6">
                         <label className="form-label text-muted">Sale</label>
-                        <input
-                            type="text"
-                            className="form-control"
-                            name="sale"
-                            value={product.sale || ""}
-                            onChange={handleChange}
-                            placeholder="Ví dụ: 10%"
-                        />
+                        <div className="input-group">
+                            <input
+                                type="text"
+                                className="form-control"
+                                name="sale"
+                                value={product.sale || ""}
+                                onChange={handleChange}
+                                placeholder="Ví dụ: 10"
+                            />
+                        </div>
                     </div>
                 </div>
 

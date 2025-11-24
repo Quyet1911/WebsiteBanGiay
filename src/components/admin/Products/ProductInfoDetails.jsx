@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from "react-router-dom";
 
-import { FaCircleInfo } from "@icons/index";
+import { FaCircleInfo, TbCurrencyDong } from "@icons/index";
 
 import { paths } from '@routes/paths';
 
 const formatCurrency = (num) => {
     if (typeof num !== 'number') return '---';
-    return num.toLocaleString('en-US') + '$';
+    return num.toLocaleString('vi-VN');
 };
 
 const ProductInfoDetails = ({ product }) => {
@@ -37,10 +37,10 @@ const ProductInfoDetails = ({ product }) => {
                     <dd className="col-sm-8">{product.brand || 'Puma'}</dd>
 
                     <dt className="col-sm-4 text-muted">Giá bán:</dt>
-                    <dd className="col-sm-8">{formatCurrency(product.price)}</dd>
+                    <dd className="col-sm-8">{formatCurrency(product.price)} <TbCurrencyDong/></dd>
 
                     <dt className="col-sm-4 text-muted">Giá nhập hàng:</dt>
-                    <dd className="col-sm-8">{product.price}</dd>
+                    <dd className="col-sm-8">{formatCurrency(product.price)} <TbCurrencyDong/></dd>
 
                     <dt className="col-sm-4 text-muted">Số lượng:</dt>
                     <dd className="col-sm-8">{product.quantitySell}</dd>

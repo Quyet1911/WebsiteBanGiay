@@ -8,47 +8,45 @@ export const useProductUpdate = () => {
         error: updateError
     } = useUpdate("/api/Products");
 
-    /**
-     * Hàm xử lý việc cập nhật sản phẩm.
-     * @param {object} params
-     * @param {string} params.id - ID của sản phẩm cần cập nhật.
-     * @param {object} params.product - Đối tượng state 'product' từ component.
-     * @param {File} params.selectedImageFile - File ảnh mới (nếu có).
-     * @param {string} params.initialProductImage - URL ảnh gốc (để kiểm tra xóa ảnh).
-     */
     const updateProduct = async ({ id, product, selectedImageFile, initialProductImage }) => {
-        // 1. Xây dựng FormData
-        const formData = new FormData();
-        formData.append("productId", product.productId);
-        formData.append("productName", product.productName);
-        formData.append("productKind", product.productKind);
-        formData.append("price", Number(product.price));
-        formData.append("quantitySell", Number(product.quantitySell));
-        formData.append("sale", product.sale || "");
-        formData.append("detail", product.detail || "");
-        formData.append("size", product.size);
+
+        // 1. Xử lý logic ảnh:
+        // Vì không thể upload file mới, nếu người dùng chọn file, ta phải bỏ qua và dùng lại ảnh cũ (URL)
+        let imageToKeep = product.image;
 
         if (selectedImageFile) {
-            // Nếu có file ảnh mới, thêm vào "ImageFile"
-            formData.append("ImageFile", selectedImageFile);
-        } else if (!product.image && initialProductImage) {
-            // Nếu ảnh hiện tại là null VÀ có ảnh ban đầu,
-            // nghĩa là người dùng đã xóa ảnh
-            formData.append("DeleteExistingImage", "true");
+            console.warn("Backend chưa hỗ trợ upload file. Hệ thống sẽ giữ lại ảnh cũ.");
+            // Quay về dùng ảnh ban đầu (URL) thay vì file blob vừa chọn
+            imageToKeep = initialProductImage;
         }
 
-        // 2. Gọi API
+        // 2. Tạo object JSON (Thay vì FormData)
+        // Các tên trường (key) phải khớp chính xác với Model C# (UpdateProductRequestModel)
+        const payload = {
+            productId: product.productId,
+            productName: product.productName,
+            price: Number(product.price),
+            sale: product.sale || "",
+            detail: product.detail || "",
+            productKind: product.productKind,
+            // Backend cần List<string>, ta gửi mảng chứa 1 URL ảnh
+            imageUrls: imageToKeep ? [imageToKeep] : [],
+
+            // Các trường dưới đây Backend chưa có trong Model UpdateProductRequestModel 
+            // nhưng gửi kèm cũng không sao (sẽ bị bỏ qua)
+            quantitySell: Number(product.quantitySell),
+            size: product.size
+        };
+
+        // 3. Gọi API
         try {
-            // updateData trả về từ useUpdate(id, payload, method)
-            await updateData(id, formData, "PUT");
-            // Không cần trả về gì, chỉ cần không ném lỗi là thành công
+            // Axios mặc định gửi JSON khi data là object
+            await updateData(id, payload, "PUT");
         } catch (err) {
-            // Ném lỗi ra ngoài để component cha (ProductFix) có thể bắt và xử lý
             console.error("Lỗi từ useProductUpdate:", err);
             throw err;
         }
     };
 
-    // Trả về hàm xử lý và trạng thái
     return { updateProduct, isSaving, updateError };
 };

@@ -7,24 +7,19 @@ export const useUpdateProfile = () => {
     // Dùng hook useUpdate chung
     const {
         updateData,
-        loading: isUpdating, // Đổi tên loading
-        error: updateError,   // Đổi tên error
+        loading: isUpdating,
+        error: updateError, 
         response
-    } = useUpdate(import.meta.env.VITE_API_PROFILE); // Endpoint gốc
+    } = useUpdate(import.meta.env.VITE_API_PROFILE);
 
-    /**
-     * Hàm xử lý việc cập nhật hồ sơ.
-     * @param {string} userId - ID của user
-     * @param {FormData} formData - Dữ liệu form (bao gồm ảnh)
-     */
-    const updateProfile = async (userId, formData) => {
+    const updateProfile = async (data) => {
         try {
             // Chúng ta không dùng `updateData` từ `useUpdate`
             // vì hàm API của chúng ta (profileUserApi.updateProfile)
             // đã xử lý logic 'multipart/form-data'
             // Nên chúng ta gọi thẳng hàm API
-            const res = await profileUserApi.updateProfile(userId, formData);
-            return res; // Trả về kết quả
+            const res = await profileUserApi.updateProfile(data);
+            return res;
 
         } catch (err) {
             console.error("Lỗi từ useUpdateProfile:", err);

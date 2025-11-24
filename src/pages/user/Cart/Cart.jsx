@@ -2,20 +2,25 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '@hooks/user/useCart'; // 1. Import hook
+import { useRemoveCartItem } from '@hooks/user/useRemoveCartItem';
 import ProductCart from '@components/user/ProductCart/ProductCart'; // 2. Import component mới
 import { paths } from '@routes/paths';
-import './Cart.css'; // 3. Import CSS của trang
+import { TbCurrencyDong } from '@icons/index';
+import './Cart.css';
+import Swal from 'sweetalert2';
 
 // Hàm format tiền tệ
 const formatCurrency = (num) => {
     if (typeof num !== 'number') return '---';
-    return '$' + num.toLocaleString('en-US');
+    return num.toLocaleString('vi-VN');
 };
 
 function Cart() {
     const navigate = useNavigate();
     // 4. Lấy dữ liệu từ hook
-    const { cart: initialCart, loading, error } = useCart();
+    const { cart: initialCart, loading, error, refetch } = useCart();
+
+    const { removeItems, loading: removing } = useRemoveCartItem(refetch);
 
     // 5. Tạo state cục bộ để quản lý giỏ hàng (cho phép xóa/cập nhật số lượng)
     // và state cho các mục đã chọn
@@ -31,18 +36,20 @@ function Cart() {
         }
     }, [initialCart]);
 
+    // Helper tạo unique key
+    const getUniqueKey = (id, size) => `${id}-${size}`;
+
     // 7. Tính toán các giá trị tổng (sử dụng useMemo để tối ưu)
     const [selectedCount, subtotal] = useMemo(() => {
         let count = 0;
         let total = 0;
-
         cartItems.forEach(item => {
-            if (selectedItems.has(item.productId)) {
+            const uniqueKey = getUniqueKey(item.productId, item.size);
+            if (selectedItems.has(uniqueKey)) {
                 count++;
                 total += (item.price * item.soLuong);
             }
         });
-
         return [count, total];
     }, [cartItems, selectedItems]);
 
@@ -51,14 +58,12 @@ function Cart() {
 
     // --- 8. Handlers cho các hành động ---
 
-    const handleToggleSelect = (productId, isSelected) => {
+    const handleToggleSelect = (productId, size, isSelected) => {
+        const uniqueKey = getUniqueKey(productId, size);
         setSelectedItems(prevSet => {
             const newSet = new Set(prevSet);
-            if (isSelected) {
-                newSet.add(productId);
-            } else {
-                newSet.delete(productId);
-            }
+            if (isSelected) newSet.add(uniqueKey);
+            else newSet.delete(uniqueKey);
             return newSet;
         });
     };
@@ -67,8 +72,8 @@ function Cart() {
         if (isAllSelected) {
             setSelectedItems(new Set());
         } else {
-            const allIds = new Set(cartItems.map(item => item.productId));
-            setSelectedItems(allIds);
+            const allKeys = new Set(cartItems.map(item => getUniqueKey(item.productId, item.size)));
+            setSelectedItems(allKeys);
         }
     };
 
@@ -83,47 +88,108 @@ function Cart() {
             )
         );
 
-        // TODO: Gọi API để cập nhật số lượng trên server
-        // (Hiện tại cartApi.js chưa có hàm này)
-        // Ví dụ: cartApi.updateItemQuantity(productId, newQuantity);
         console.log(`(Giả lập) Cập nhật SL: ${productId}, SL mới: ${newQuantity}`);
     };
 
-    const handleRemove = (productId) => {
-        setCartItems(prevItems => prevItems.filter(item => item.productId !== productId));
+    // Xóa 1 sản phẩm
+    const handleRemove = async (productId, size) => {
+        // 1. Chờ người dùng bấm nút trên Swal
+        const result = await Swal.fire({
+            title: 'Bạn có chắc chắn muốn xóa sản phẩm?',
+            text: "Hành động này không thể hoàn tác!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Xóa',
+            cancelButtonText: 'Hủy',
+        });
 
-        // Bỏ chọn item nếu nó đang được chọn
-        handleToggleSelect(productId, false);
+        // 2. Nếu người dùng chọn OK (Confirmed)
+        if (result.isConfirmed) {
+            try {
+                // Gọi API xóa
+                const success = await removeItems([{ productId, size }]);
 
-        // TODO: Gọi API để xóa item khỏi giỏ hàng
-        // (Hiện tại cartApi.js chưa có hàm này)
-        // Ví dụ: cartApi.removeItem(productId);
-        console.log(`(Giả lập) Xóa item: ${productId}`);
+                // 3. Nếu API trả về thành công thì mới cập nhật UI
+                if (success) {
+                    // Cập nhật State: Loại bỏ sản phẩm khỏi danh sách hiển thị
+                    setCartItems(prev => prev.filter(item =>
+                        !(item.productId === productId && item.size === size)
+                    ));
+
+                    // Bỏ chọn sản phẩm đó (nếu đang được tick chọn)
+                    handleToggleSelect(productId, size, false);
+
+                    // (Tùy chọn) Hiện thông báo thành công nhỏ
+                    Swal.fire(
+                        'Đã xóa!',
+                        'Sản phẩm đã được xóa khỏi giỏ hàng.',
+                        'success'
+                    );
+                }
+            } catch (error) {
+                console.error("Lỗi khi xóa:", error);
+                Swal.fire('Lỗi!', 'Không thể xóa sản phẩm.', 'error');
+            }
+        }
     };
 
-    const handleRemoveSelected = () => {
+
+    // Xóa nhiều sản phẩm đã chọn
+    const handleRemoveSelected = async () => {
         if (selectedCount === 0) return;
 
-        setCartItems(prevItems =>
-            prevItems.filter(item => !selectedItems.has(item.productId))
-        );
-        setSelectedItems(new Set());
+        // 1. Hiển thị hộp thoại xác nhận bằng SweetAlert2
+        const result = await Swal.fire({
+            title: `Bạn có chắc muốn xóa ${selectedCount} sản phẩm đã chọn?`,
+            text: "Hành động này không thể hoàn tác!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Xóa',
+            cancelButtonText: 'Hủy',
+        });
 
-        // TODO: Gọi API để xóa các item đã chọn
-        // Ví dụ: cartApi.removeItems(Array.from(selectedItems));
-        console.log(`(Giả lập) Xóa ${selectedCount} items đã chọn`);
+        // 2. Nếu người dùng chọn "Xóa"
+        if (result.isConfirmed) {
+            // Tạo danh sách các object cần xóa
+            const itemsToDelete = cartItems
+                .filter(item => selectedItems.has(getUniqueKey(item.productId, item.size)))
+                .map(item => ({ productId: item.productId, size: item.size }));
+
+            // Gọi hook xóa
+            const success = await removeItems(itemsToDelete);
+
+            if (success) {
+                // Cập nhật UI
+                setCartItems(prev => prev.filter(item =>
+                    !selectedItems.has(getUniqueKey(item.productId, item.size))
+                ));
+
+                // Reset danh sách đã chọn
+                setSelectedItems(new Set());
+
+                // Thông báo thành công
+                Swal.fire(
+                    'Đã xóa!',
+                    `Đã xóa thành công ${selectedCount} sản phẩm khỏi giỏ hàng.`,
+                    'success'
+                );
+            }
+        }
     };
 
     // 3. TẠO HÀM MỚI ĐỂ XỬ LÝ CHECKOUT
     const handleCheckout = () => {
         if (selectedCount === 0) return;
 
-        // Lọc ra các sản phẩm đã được chọn
+        // Phải dùng getUniqueKey để so sánh đúng với selectedItems
         const itemsToCheckout = cartItems.filter(item =>
-            selectedItems.has(item.productId)
+            selectedItems.has(getUniqueKey(item.productId, item.size))
         );
 
-        // Điều hướng đến trang checkout và truyền dữ liệu
         navigate(paths.CHECKOUT, {
             state: {
                 items: itemsToCheckout,
@@ -149,12 +215,12 @@ function Cart() {
 
         return cartItems.map(item => (
             <ProductCart
-                key={item.productId}
+                key={getUniqueKey(item.productId, item.size)}
                 item={item}
-                isSelected={selectedItems.has(item.productId)}
+                isSelected={selectedItems.has(getUniqueKey(item.productId, item.size))}
                 onQuantityChange={handleQuantityChange}
-                onRemove={handleRemove}
-                onToggleSelect={handleToggleSelect}
+                onRemove={() => handleRemove(item.productId, item.size)}
+                onToggleSelect={(checked) => handleToggleSelect(item.productId, item.size, checked)}
             />
         ));
     };
@@ -174,8 +240,9 @@ function Cart() {
                     <div className="col-lg">
                         {/* */}
                         <div className="cart-header row align-items-centerfw-bold rounded-4 mb-1">
-                            <div className="col-5">Sản phẩm</div>
+                            <div className="col-4">Sản phẩm</div>
                             <div className="col-2 text-center">Giá</div>
+                            <div className="col-1 text-center">Size</div>
                             <div className="col-2 text-center">Số lượng</div>
                             <div className="col-2 text-center">Số tiền</div>
                             <div className="col-1 text-center">Thao tác</div>
@@ -202,15 +269,15 @@ function Cart() {
                                         className="btn-back"
                                         style={{ border: 'none', background: 'none', color: '#dc3545' }}
                                         onClick={handleRemoveSelected}
-                                        disabled={selectedCount === 0}
+                                        disabled={selectedCount === 0 || removing} // Disable khi đang gọi API
                                     >
-                                        Xóa ({selectedCount})
+                                        {removing ? 'Đang xóa...' : `Xóa (${selectedCount})`}
                                     </button>
                                 </div>
                                 <div>
                                     <span className="text-muted">Tổng cộng ({selectedCount} sản phẩm):</span>
                                     <span className="price-text ms-3" id="selectedTotal">
-                                        {formatCurrency(subtotal)}
+                                        {formatCurrency(subtotal)} <TbCurrencyDong />
                                     </span>
                                     <button
                                         className="btn-checkout"

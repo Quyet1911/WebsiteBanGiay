@@ -31,7 +31,7 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     const login = async (identifier, password) => {
-        const response = await authApi.login({ email: identifier, matKhau: password });
+        const response = await authApi.login({ taiKhoan: identifier, matKhau: password });
         const { token, account } = response.data;
 
         // Lưu token vào localStorage
@@ -44,6 +44,21 @@ export const AuthProvider = ({ children }) => {
         return response.data; // Trả về data để component xử lý (vd: điều hướng)
     };
 
+    const loginAdmin = async (identifier, password) => {
+        // Gọi API login dành riêng cho Admin
+        const response = await authApi.loginAdmin({ taiKhoan: identifier, matKhau: password });
+        const { token, account } = response.data;
+
+        // Lưu token
+        localStorage.setItem('token', token);
+
+        // Cập nhật state
+        setUser(account);
+        setIsAuthenticated(true);
+
+        return response.data; 
+    };
+
     const register = async (userData) => {
         // API đăng ký không trả về token, chỉ đăng ký
         await authApi.register(userData);
@@ -51,7 +66,7 @@ export const AuthProvider = ({ children }) => {
 
     const logout = async () => {
         try {
-            await authApi.logout(); //
+            await authApi.logout();
         } catch (error) {
             console.error("Logout API failed, logging out client-side", error);
         }
@@ -68,7 +83,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     return (
-        <AuthContext.Provider value={{ user, isAuthenticated, login, register, logout, loading }}>
+        <AuthContext.Provider value={{ user, isAuthenticated, login, loginAdmin, register, logout, loading }}>
             {children}
         </AuthContext.Provider>
     );

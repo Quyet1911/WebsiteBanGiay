@@ -1,68 +1,89 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import './WishItem.css'; // CSS riêng cho component này
-import { FiTrash2, FiShoppingCart } from 'react-icons/fi'; // Icon từ react-icons
+import './WishItem.css';
+import { FiTrash2, FiShoppingCart } from 'react-icons/fi';
+import { TbCurrencyDong } from "@icons/index";
+import { paths } from '@routes/paths'; // Import paths để dùng link chuẩn
 
-/**
- * Component này được chuyên biệt hóa cho trang WishList.
- * Nó khác với ProductBox.jsx và có sẵn nút Xóa/Thêm vào giỏ.
- */
-const WishItem = ({ product }) => {
-    // Lấy thông tin sản phẩm từ prop
+const formatCurrency = (num) => {
+    try {
+        if (typeof num === 'number') {
+            return `${num.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+        }
+        return num || '---';
+    } catch {
+        return `${Number(num || 0).toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    }
+};
+
+const WishItem = ({ product, onRemove }) => {
     const {
-        id,
-        name,
-        imageUrl,
+        productId,
+        productName,
+        image,
         price,
         oldPrice,
-        discount, // ví dụ: 30 (chỉ là con số)
+        Sale,  
     } = product;
 
-    // --- Xử lý sự kiện (Tạm thời) ---
-    // Bạn sẽ thay thế các 'alert' bằng logic gọi API hoặc Context
-    
+    // Map sang biến cục bộ để dễ dùng
+    const id = productId;
+    const name = productName;
+    const imageUrl = image;
+    const discount = Sale && Sale !== "0" ? Sale : null;
+
+    // --- Xử lý sự kiện ---
+
     // Xử lý khi nhấn nút Xóa (thùng rác)
-    const handleRemove = (e) => {
-        e.preventDefault(); // Ngăn component Link (cha) điều hướng
-        e.stopPropagation(); // Ngăn sự kiện nổi bọt
-        alert(`Xóa ${name} khỏi WishList`);
-        // TODO: Gọi API/context để xóa sản phẩm khỏi danh sách yêu thích
+    const handleRemoveClick = (e) => {
+        e.preventDefault(); 
+        e.stopPropagation(); 
+        
+        // 2. Gọi hàm được truyền từ cha xuống
+        if (onRemove) {
+            onRemove();
+        }
     };
 
     // Xử lý khi nhấn "Thêm vào giỏ"
     const handleAddToCart = (e) => {
         e.preventDefault();
         e.stopPropagation();
-        alert(`Thêm ${name} vào giỏ hàng`);
-        // TODO: Gọi API/context để thêm sản phẩm vào giỏ hàng
+        // TODO: Kết nối với hook useCart hoặc useAddToCart tại đây
+        alert(`Đang thêm ${name} vào giỏ... (Cần tích hợp Cart API)`);
     };
-    // ---------------------------------
 
     return (
-        <div className="wish-item-box">
-            {/* === Phần trên (Hình ảnh và các nút) === */}
+        <div className="wish-item-card">
+            {/* === Phần trên (Ảnh + Actions) === */}
             <div className="wish-item-image-wrapper">
-                {/* Ảnh sản phẩm (bọc trong Link) */}
-                <Link to={`/product/${id}`} className="wish-item-image-link">
-                    <img src={imageUrl} alt={name} className="wish-item-image" />
+                {/* 5. Cập nhật đường dẫn Link chính xác */}
+                <Link to={paths.productUser(id)}>
+                    <img
+                        src={imageUrl}
+                        alt={name}
+                        className="wish-item-img"
+                        onError={(e) => e.target.src = "/image-not-found.png"} // Fallback ảnh lỗi
+                    />
                 </Link>
 
-                {/* Badge giảm giá (nếu có) */}
+                {/* Badge giảm giá */}
                 {discount && (
                     <span className="wish-item-discount-badge">-{discount}%</span>
                 )}
 
                 {/* Nút Xóa (thùng rác) */}
-                <button 
-                    className="wish-item-delete-btn" 
-                    onClick={handleRemove}
+                <button
+                    className="wish-item-delete-btn"
+                    onClick={handleRemoveClick}
                     aria-label="Xóa khỏi yêu thích"
+                    title="Xóa"
                 >
                     <FiTrash2 />
                 </button>
 
-                {/* Nút "Thêm vào giỏ" (chỉ hiện khi hover) */}
-                <button 
+                {/* Nút "Thêm vào giỏ" */}
+                <button
                     className="wish-item-add-cart-btn"
                     onClick={handleAddToCart}
                 >
@@ -74,12 +95,12 @@ const WishItem = ({ product }) => {
             {/* === Phần dưới (Thông tin) === */}
             <div className="wish-item-info">
                 <h3 className="wish-item-name">
-                    <Link to={`/product/${id}`}>{name}</Link>
+                    <Link to={paths.productUser(id)}>{name}</Link>
                 </h3>
                 <div className="wish-item-prices">
-                    <span className="wish-item-price">${price}</span>
+                    <span className="wish-item-price">{formatCurrency(price)}<TbCurrencyDong /></span>
                     {oldPrice && (
-                        <span className="wish-item-old-price">${oldPrice}</span>
+                        <span className="wish-item-old-price">{formatCurrency(oldPrice)}<TbCurrencyDong /></span>
                     )}
                 </div>
             </div>

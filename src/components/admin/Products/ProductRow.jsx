@@ -5,17 +5,16 @@ import { Link } from 'react-router-dom';
 // 1. Import file paths
 import { paths } from '@routes/paths';
 
-// --- Các hàm helper (giữ nguyên) ---
-//
+import { TbCurrencyDong } from '@icons/index';
 const formatCurrency = (num) => {
     try {
         if (typeof num === 'number') {
-            return `$${num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+            return `${num.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
         }
         return num || '---';
     } catch {
-        return `$${Number(num || 0).toLocaleString('en-US')}`;
-    }
+        return `${Number(num || 0).toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    }   
 };
 
 const isBlank = (v) => v === undefined || v === null || v === "" || v === "---";
@@ -33,7 +32,7 @@ const ProductRow = ({ id, name, category, price, quantity, onDelete }) => {
             <td className="product-row-id"><strong>{toDash(id)}</strong></td>
             <td className="product-row-name">{toDash(name)}</td>
             <td className="product-row-category">{toDash(category)}</td>
-            <td className="product-row-price">{formatCurrency(price)}</td>
+            <td className="product-row-price">{toDash(formatCurrency(price))} <TbCurrencyDong/></td>
             <td className="product-row-quantity">{toDash(quantity)}</td>
             <td className="product-row-actions">
                 <div className="product-row-buttons">

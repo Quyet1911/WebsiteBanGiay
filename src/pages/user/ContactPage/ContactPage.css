@@ -1,0 +1,41 @@
+.contact-page {
+    background-color: #fafafa;
+}
+
+.contact-header h1 {
+    font-size: 2.2rem;
+}
+
+.contact-card {
+    border-radius: 18px;
+    border: 1px solid #eee;
+    background: #fff;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+}
+
+.contact-icon {
+    color: #000;
+}
+
+.contact-social {
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #000;
+}
+
+.contact-social:hover {
+    opacity: 0.7;
+}
+
+.contact-map-placeholder {
+    border: 1px dashed #aaa;
+    padding: 60px 20px;
+    text-align: center;
+    border-radius: 12px;
+    color: #555;
+}
+
+.contact-map-embed {
+    border-radius: 12px;
+    overflow: hidden;
+}

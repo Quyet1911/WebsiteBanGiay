@@ -1,45 +1,60 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import WishItem from '@components/user/WishItem/WishItem'; // Import component WishItem
-import { useWishList } from '@hooks/user/useWishList'; // Import hook đã cập nhật
-import './WishList.css'; // CSS tùy chỉnh cho trang
+import WishItem from '@components/user/WishItem/WishItem';
+import { useWishList } from '@hooks/user/useWishList';
+import './WishList.css';
+import { paths } from '@routes/paths'; // Import paths nếu cần dùng link quay về
 
 function WishList() {
-    // 1. Gọi hook - Giờ đây nó sẽ tự động gọi API khi có user
-    const { wishList, loading, error } = useWishList();
+    // 1. SỬA LỖI: Lấy đúng tên biến 'wishListProducts' từ hook
+    // Hook của bạn không trả về 'error', nên ta bỏ nó đi để tránh warning
+    const { wishListProducts, loading, handleToggleWishList } = useWishList();
 
-    // 2. Dùng wishList.length thay vì MOCK_DATA
-    const wishListCount = wishList ? wishList.length : 0;
+    // 2. Gán lại tên biến hoặc dùng trực tiếp. 
+    // Ở đây mình gán sang 'wishList' để không phải sửa logic bên dưới quá nhiều.
+    const wishList = wishListProducts || [];
+
+    const wishListCount = wishList.length;
 
     const handleAddAllToCart = () => {
         alert('Tính năng "Thêm toàn bộ vào giỏ hàng" đang được phát triển.');
-        // TODO: Thêm logic gọi API để chuyển tất cả item vào giỏ hàng
     };
 
-    // 3. Hàm render nội dung dựa trên trạng thái từ hook
+    // 3. Render nội dung
     const renderContent = () => {
         if (loading) {
-            return <div className="wishlist-loading text-center p-5">Đang tải...</div>;
-        }
-
-        if (error) {
-            return <div className="alert alert-danger">Lỗi: {error.message || "Không thể tải danh sách yêu thích."}</div>;
-        }
-
-        if (!wishList || wishList.length === 0) {
             return (
-                <div className="wishlist-empty text-center p-5 text-muted">
-                    Danh sách của bạn đang trống.
+                <div className="wishlist-loading text-center p-5">
+                    <div className="spinner-border text-primary" role="status">
+                        <span className="visually-hidden">Loading...</span>
+                    </div>
+                    <div className="mt-2">Đang tải danh sách...</div>
                 </div>
             );
         }
 
-        // 4. Render mảng 'wishList' từ hook
+        // Logic check trống
+        if (!wishList || wishList.length === 0) {
+            return (
+                <div className="wishlist-empty text-center p-5 text-muted d-flex flex-column">
+                    <p>Danh sách yêu thích của bạn đang trống.</p>
+                    <Link to="/home" className="btn btn-primary mt-3">
+                        Tiếp tục mua sắm
+                    </Link>
+                </div>
+            );
+        }
+
+        // Render danh sách
         return (
             <div className="row g-3 g-md-4">
                 {wishList.map(product => (
+                    // Lưu ý: Key nên dùng productId hoặc id duy nhất
                     <div className="col-6 col-md-4 col-lg-3" key={product.productId || product.id}>
-                        <WishItem product={product} />
+                        <WishItem 
+                            product={product} 
+                            onRemove={() => handleToggleWishList(product.productId)}
+                        />
                     </div>
                 ))}
             </div>
@@ -48,8 +63,7 @@ function WishList() {
 
     return (
         <main className="wishlist-page-container container my-4 min-vh-100">
-
-            {/* === PHẦN YÊU THÍCH === */}
+            {/* === HEADER === */}
             <div className="wishlist-header d-flex justify-content-between align-items-center mb-4">
                 <h2 className="wishlist-title m-0">Yêu Thích ({wishListCount})</h2>
                 {wishListCount > 0 && (
@@ -62,10 +76,10 @@ function WishList() {
                 )}
             </div>
 
-            {/* Lưới sản phẩm yêu thích (được render bởi hàm) */}
+            {/* === CONTENT === */}
             {renderContent()}
         </main>
     );
-}
+};
 
 export default WishList;

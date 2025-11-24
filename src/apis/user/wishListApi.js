@@ -9,11 +9,16 @@ const wishListApi = {
         if (!userId) {
             return Promise.reject(new Error("User ID is required."));
         }
-        
+
         // Tạo URL đầy đủ
         const url = `${WISHLIST_API_ENDPOINT}/${userId}`;
-        
+
         return axiosClient.get(url);
+    },
+
+    toggleWishList: (userId, productId) => {
+        const url = `/api/products/toggle?userId=${userId}&productId=${productId}`;
+        return axiosClient.post(url);
     }
 };
 

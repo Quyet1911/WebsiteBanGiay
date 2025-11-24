@@ -2,12 +2,12 @@
 import React from 'react';
 import './ProductCart.css'; // File CSS cũng sẽ được cập nhật
 
-import { FaAngleUp, FaAngleDown } from '@icons/index';
+import { FaAngleUp, FaAngleDown, TbCurrencyDong } from '@icons/index';
 
 // Hàm format tiền tệ
 const formatCurrency = (num) => {
     if (typeof num !== 'number') return '---';
-    return '$' + num.toLocaleString('en-US');
+    return num.toLocaleString('vi-VN');
 };
 
 const ProductCart = ({
@@ -86,13 +86,13 @@ const ProductCart = ({
     return (
         <div className="cart-item row align-items-center rounded-4">
             {/* Cột 1: Sản phẩm (Checkbox, Ảnh, Tên) */}
-            <div className="col-5">
+            <div className="col-4">
                 <div className="product-info d-flex flex-row justify-content-around">
                     <input
                         type="checkbox"
                         className="product-checkbox"
                         checked={isSelected}
-                        onChange={handleSelect}
+                        onChange={(e) => onToggleSelect(e.target.checked)}
                     />
                     <img
                         src={anhSanPham || '@assets/logo.jpg'}
@@ -105,8 +105,11 @@ const ProductCart = ({
 
             {/* Cột 2: Giá */}
             <div className="col-2 text-center price-text">
-                {formatCurrency(price)}
+                {formatCurrency(price)} <TbCurrencyDong />
             </div>
+
+            {/* Hiển thị Size */}
+            <div className="col-1 text-center">Size: {item.size}</div>
 
             {/* Cột 3: Số lượng (HYBRID) */}
             <div className="col-2 text-center">
@@ -124,11 +127,11 @@ const ProductCart = ({
 
                     <div className="d-flex flex-column">
                         <button className="quantity-btn" onClick={handleIncrease}>
-                            <FaAngleUp/>
+                            <FaAngleUp />
                         </button>
 
                         <button className="quantity-btn" onClick={handleDecrease} disabled={disableDecrease}>
-                            <FaAngleDown/>
+                            <FaAngleDown />
                         </button>
                     </div>
                 </div>
@@ -136,10 +139,10 @@ const ProductCart = ({
 
             {/* Cột 4: Số tiền (Tổng) */}
             <div className="col-2 text-center price-text item-total">
-                {formatCurrency(itemTotal)}
+                {formatCurrency(itemTotal)} <TbCurrencyDong />
             </div>
 
-            {/* Cột 5: Thao tác (Giữ nguyên) */}
+            {/* Cột 5: Thao tác */}
             <div className="col-1 text-center d-flex">
                 <button className="action-btn" onClick={handleRemove}>
                     <span>Xóa</span>

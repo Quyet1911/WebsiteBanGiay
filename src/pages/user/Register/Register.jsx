@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import './Register.css';
 import { useAuth } from '@contexts/AuthContext';
 import { detectInputType, isValidPassword } from '@utils/validators';
+import { toast } from 'react-toastify';
 
 
 const registerImageUrl = 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=1000&auto=format&fit=crop&q=60';
@@ -72,9 +73,6 @@ function Register() {
                 matKhau: password,
                 email: email,
                 soDienThoai: soDienThoai, 
-                gioiTinh: null,         
-                ngaySinh: null,        
-                anh: "", 
             });
 
             navigate("/login");

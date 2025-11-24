@@ -88,7 +88,7 @@ function Product() {
                             </span>
                             <input
                                 type="text"
-                                className="form-control"
+                                className="form-control shadow-none"
                                 placeholder="Nhập tên hoặc ID sản phẩm"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}

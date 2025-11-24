@@ -9,8 +9,7 @@ export const useVouchers = (params) => {
     const { data, loading, error, refetch } = useFetch(fetcher, [params]);
 
     return {
-        // Dữ liệu trả về từ API (StatisticAdminVoucherModelPagedResult)
-        // items là mảng voucher, totalPages, v.v.
+        // Dữ liệu trả về từ API 
         vouchersData: data,
         loading,
         error,

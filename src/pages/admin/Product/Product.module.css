@@ -9,9 +9,9 @@
 .productCard {
   background: #fff;
   border-radius: 12px;
-  box-shadow: 0 0.75rem 1.875rem rgba(16, 24, 40, 0.06); /* tương đương 12px 30px */
-  min-height: 100vh; /* dùng min-height thay height để responsive */
-  padding: 1.5rem; /* có thể bỏ vì Bootstrap section đã có padding */
+  box-shadow: 0 0.75rem 1.875rem rgba(16, 24, 40, 0.06);
+  min-height: 100vh; 
+  padding: 1.5rem; 
 }
 
 /* Bảng sản phẩm */

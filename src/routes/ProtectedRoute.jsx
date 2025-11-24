@@ -1,27 +1,21 @@
-import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
+import { paths } from './paths';
 
-/**
- * Component này sẽ kiểm tra xem user đã đăng nhập chưa.
- * Nếu đã đăng nhập, cho phép render component con (Outlet).
- * Nếu chưa, điều hướng về trang /login.
- */
-const ProtectedRoute = ({ adminOnly = false }) => {
-    const { isAuthenticated, user } = useAuth();
+const ProtectedRoute = ({ allowedRoles }) => {
+    const { user, isAuthenticated, loading } = useAuth();
 
-    if (!isAuthenticated) {
-        // User chưa đăng nhập
-        return <Navigate to="/login" replace />;
+    // 1. Nếu đang load context, hiển thị Loading thay vì trang trắng
+    if (loading) return <div className="text-center mt-5">Đang kiểm tra quyền truy cập...</div>;
+
+    // 2. Nếu chưa đăng nhập -> Đá về login
+    if (!isAuthenticated) return <Navigate to={paths.ADMIN_LOGIN} replace />;
+
+    // 3. Nếu đăng nhập rồi nhưng không phải Admin -> Đá về trang 403 hoặc Home
+    if (allowedRoles && !allowedRoles.includes(user?.loaiTaiKhoan)) {
+        return <Navigate to="/unauthorized" replace />;
     }
 
-    if (adminOnly && user?.loaiTaiKhoan !== 'Admin') {
-        // User đã đăng nhập nhưng không phải Admin
-        // Điều hướng về trang chủ (hoặc trang "Không có quyền truy cập")
-        return <Navigate to="/" replace />;
-    }
-
-    // Đã đăng nhập và có quyền
     return <Outlet />;
 };
 

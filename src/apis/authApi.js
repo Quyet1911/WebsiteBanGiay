@@ -6,8 +6,13 @@ const authApi = {
         return axiosClient.post(url, data);
     },
 
+    loginAdmin: (data) => {
+        const url = "/api/Auth/login/admin";
+        return axiosClient.post(url, data);
+    },
+
     register: (data) => {
-        const url = "/api/Auth/register"; //
+        const url = "/api/Auth/register"; 
         return axiosClient.post(url, data);
     },
 
@@ -22,11 +27,10 @@ const authApi = {
     },
 
     changePassword: (data) => {
-        // Bạn cần thay thế bằng endpoint API đổi mật khẩu chính xác
-        const url = "/api/Auth/change-password"; 
+        const url = "/api/Auth/change-password";
         return axiosClient.post(url, data);
     },
-    
+
     forgotPassword: (email) => {
         const url = '/auth/forgot-password';
         return axiosClient.post(url, { email });

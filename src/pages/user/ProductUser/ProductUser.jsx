@@ -1,13 +1,20 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useProductUser } from '@hooks/user/useProductUser'; // 1. Tên hook là useProductUser
-import { FaTruck, FaRepeat } from '@icons/index';
+import { useAddToCart } from '@hooks/user/useAddToCart';
+import { FaTruck, FaRepeat, TbCurrencyDong } from '@icons/index';
 import './ProductUser.css';
 
 // Hàm helper format tiền tệ
 const formatCurrency = (num) => {
-    if (typeof num !== 'number') return '---';
-    return '$' + num.toLocaleString('en-US');
+    try {
+        if (typeof num === 'number') {
+            return `${num.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+        }
+        return num || '---';
+    } catch {
+        return `${Number(num || 0).toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    }
 };
 
 // 2. Sửa tên component cho thống nhất
@@ -17,6 +24,9 @@ function ProductUser() {
 
     // 3. Sửa tên hook ở đây
     const { productDetail, loading, error } = useProductUser(id);
+
+    const { addToCart, loading: addingToCart } = useAddToCart();
+
 
     // State cho UI
     const [selectedSize, setSelectedSize] = useState(null);
@@ -32,7 +42,7 @@ function ProductUser() {
 
         // Gộp lại và loại bỏ trùng lặp
         const combined = [mainImg, ...galleryImgs.filter(img => img !== mainImg && img)];
-        return combined.filter(Boolean); // Lọc ra các giá trị null/undefined
+        return combined.filter(Boolean);
     }, [productDetail]);
 
     // Effect để cập nhật state khi data từ hook về
@@ -64,25 +74,24 @@ function ProductUser() {
         setMainImage(imgUrl);
     };
 
-    const handleAddToCart = () => {
-        console.log('Add to cart:', {
-            id: productDetail.productId,
-            size: selectedSize,
-            quantity: quantity
-        });
-        // TODO: Gọi API hoặc Context để thêm vào giỏ hàng
-        alert('Đã thêm vào giỏ hàng (Giả lập)');
+    const handleAddToCart = async () => {
+        if (!productDetail || !productDetail.productId) return;
+
+        if (!selectedSize) {
+            alert('Vui lòng chọn size trước khi thêm vào giỏ hàng!');
+            return;
+        }
+
+        if (quantity < 1) {
+            alert('Số lượng phải lớn hơn 0!');
+            return;
+        }
+
+        const success = await addToCart(productDetail, selectedSize, quantity);
+
     };
 
-    const handleBuyNow = () => {
-        console.log('Buy now:', {
-            id: productDetail.productId,
-            size: selectedSize,
-            quantity: quantity
-        });
-        // TODO: Điều hướng đến trang checkout
-        navigate('/checkout');
-    };
+
 
     // --- Render Logic ---
     if (loading) {
@@ -135,7 +144,7 @@ function ProductUser() {
                 <div className="col-lg-5">
                     <div className="product-info-box">
                         <h1 className="product-title">{productDetail.productName}</h1>
-                        <span className="product-price">{formatCurrency(productDetail.price)}</span>
+                        <span className="product-price">{formatCurrency(productDetail.price)} <TbCurrencyDong/> </span>
 
                         <p className="product-description">
                             {productDetail.detail || 'Chưa có mô tả cho sản phẩm này.'}
@@ -179,15 +188,19 @@ function ProductUser() {
 
                         {/* Action Buttons */}
                         <div className="action-buttons">
-                            <button className="btn btn-danger btn-buy-now" onClick={handleBuyNow}>Mua Hàng</button>
-                            <button className="btn btn-outline-dark btn-add-cart" onClick={handleAddToCart}>
-                                Thêm vào giỏ
+                            <button
+                                className="btn btn-outline-dark btn-add-cart"
+                                onClick={handleAddToCart}
+                                disabled={addingToCart}
+                            >
+                                {addingToCart ? 'Đang thêm...' : 'Thêm vào giỏ'}
                             </button>
-                            {/* Nút wishlist trong hình là một icon nhỏ, tôi tách riêng ra */}
+
                             <button className="btn btn-outline-dark btn-wishlist">
                                 <i className="bi bi-heart"></i>
                             </button>
                         </div>
+
 
                         {/* Info Boxes (Giống trong hình) */}
                         <div className="info-box-wrapper">

@@ -1,7 +1,7 @@
 import axiosClient from "@apis/axiosClient";
 
-// Lấy endpoint từ file .env
-const VOUCHER_API_ENDPOINT = import.meta.env.VITE_API_VOUCHER_ADMIN; // (ví dụ: /api/Voucher)
+// Lấy endpoint từ file .env (Sau khi sửa .env, giá trị này là: /api/Voucher)
+const VOUCHER_API_ENDPOINT = import.meta.env.VITE_API_VOUCHER_ADMIN; 
 
 const voucherApi = {
     /**
@@ -9,7 +9,7 @@ const voucherApi = {
      * GET /api/Voucher/admin/vouchers
      */
     getVouchers: (params) => {
-        // params có thể là { Search: "...", Page: 1, PageSize: 10 }
+        // Cần thêm đuôi /admin/vouchers vào
         const url = `${VOUCHER_API_ENDPOINT}/admin/vouchers`;
         return axiosClient.get(url, { params });
     },
@@ -19,6 +19,7 @@ const voucherApi = {
      * POST /api/Voucher/admin/createVoucher
      */
     createVoucher: (data) => {
+        // URL kết quả: /api/Voucher/admin/createVoucher
         const url = `${VOUCHER_API_ENDPOINT}/admin/createVoucher`;
         return axiosClient.post(url, data);
     },
@@ -28,6 +29,7 @@ const voucherApi = {
      * PUT /api/Voucher/{id}
      */
     updateVoucher: (id, data) => {
+        // URL kết quả: /api/Voucher/{id}
         const url = `${VOUCHER_API_ENDPOINT}/${id}`;
         return axiosClient.put(url, data);
     },
@@ -37,6 +39,7 @@ const voucherApi = {
      * DELETE /api/Voucher/{id}
      */
     deleteVoucher: (id) => {
+        // URL kết quả: /api/Voucher/{id}
         const url = `${VOUCHER_API_ENDPOINT}/${id}`;
         return axiosClient.delete(url);
     }
