@@ -102,7 +102,7 @@ namespace WebsiteBanGiay.Controllers
 
         // Lấy chi tiết đơn hàng
         [HttpGet("my/{maDonHang}")]
-        [Authorize]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<StatisticOrderDetailModel>> GetMyOrderDetail(
             string maDonHang,
             CancellationToken ct = default)
@@ -166,7 +166,7 @@ namespace WebsiteBanGiay.Controllers
 
         // Thống kê danh sách tài khoản admin
         [HttpGet("list_admin")]
-        [Authorize]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<PagedResult<AccountModel>>> GetCustomers(
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
@@ -248,7 +248,7 @@ namespace WebsiteBanGiay.Controllers
 
         // Thống kê số lượng sản phẩm đã bán
         [HttpGet("quantitySell/count")]
-        [Authorize]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<TotalSoldResponseModel>> GetTotalSoldProducts(
             CancellationToken ct = default)
         {
@@ -301,7 +301,7 @@ namespace WebsiteBanGiay.Controllers
         // Thống kê đơn hàng đã bán
         // GET: api/statistics/orders-dashboard
         [HttpGet("statistics/orders-dashboard")]
-        [Authorize]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<StatisticOrdersDashboardModel>> GetOrdersDashboard(
             [FromQuery] DateTime? fromDate = null,
             [FromQuery] DateTime? toDate = null,
@@ -420,7 +420,7 @@ namespace WebsiteBanGiay.Controllers
         // Danh sách đơn hàng được lọc theo trạng thái
         // GET: api/orders/filter-by-status
         [HttpGet("filter-by-status")]
-        [Authorize]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<PagedResult<OrderListModel>>> FilterOrdersByStatus(
             [FromQuery] List<string>? statuses = null,
             [FromQuery] DateTime? fromDate = null,
@@ -505,7 +505,7 @@ namespace WebsiteBanGiay.Controllers
 
         //Admin lấy danh sách tất cả đơn hàng, sắp xếp theo ngày tạo đơn giảm dần
         [HttpGet]
-        [Authorize]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<IEnumerable<OrderListModel>>> GetAllOrders(
             [FromQuery] int limit = 20,  // ← Mặc định 20, có thể thay đổi
             CancellationToken ct = default)
