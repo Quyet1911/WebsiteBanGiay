@@ -164,8 +164,8 @@ namespace WebsiteBanGiay.Controllers
 
         //Thống kê tổng quan (dashboard)
 
-        // Thống kê danh sách tài khoản khách hàng
-        [HttpGet("list_customer")]
+        // Thống kê danh sách tài khoản admin
+        [HttpGet("list_admin")]
         [Authorize]
         public async Task<ActionResult<PagedResult<AccountModel>>> GetCustomers(
             [FromQuery] int page = 1,
@@ -183,7 +183,7 @@ namespace WebsiteBanGiay.Controllers
                 // Base query
                 var query = _context.AccountLists
                     .AsNoTracking()
-                    .Where(a => a.LoaiTaiKhoan == "User");
+                    .Where(a => a.LoaiTaiKhoan == "Admin");
 
                 // Search filter
                 if (!string.IsNullOrWhiteSpace(keyword))

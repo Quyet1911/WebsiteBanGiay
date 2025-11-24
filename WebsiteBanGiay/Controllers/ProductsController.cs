@@ -50,7 +50,10 @@ namespace WebsiteBanGiay.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductList>> GetProductList(string id)
         {
-            var productList = await _context.ProductLists.FindAsync(id);
+            var productList = await _context.ProductLists
+                .Include(p => p.Sizes)
+                .Include(p => p.ProductImages.OrderBy(i => i.DisplayOrder))
+                .FirstOrDefaultAsync(p => p.ProductId == id);
 
             if (productList == null)
             {

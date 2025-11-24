@@ -6,6 +6,7 @@ using System.Text;
 using WebsiteBanGiay.Services;
 using WebsiteBanGiay.Repositories;
 using WebsiteBanGiay.Repositories.Detail;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,14 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var key = Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!);
+
+
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    });
+
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
