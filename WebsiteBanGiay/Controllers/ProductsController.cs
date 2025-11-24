@@ -32,6 +32,20 @@ namespace WebsiteBanGiay.Controllers
             return await _context.ProductLists.ToListAsync();
         }
 
+        // Lọc sản phẩm theo loại (giày nam, giày nữ, dép)
+        [HttpGet("by-kind/{productKind}")]
+        public async Task<ActionResult<IEnumerable<ProductList>>> GetProductsByKind(string productKind)
+        {
+            var products = await _context.ProductLists
+                .Where(p => p.ProductKind.ToLower() == productKind.ToLower())
+                .ToListAsync();
+
+            if (products == null || products.Count == 0)
+                return NotFound(new { message = $"Không tìm thấy sản phẩm loại '{productKind}'" });
+
+            return Ok(products);
+        }
+
         // lấy thông tin chi tiết của sản phẩm theo id
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductList>> GetProductList(string id)
@@ -80,7 +94,7 @@ namespace WebsiteBanGiay.Controllers
                 // Ảnh có thay đổi → Xóa cũ, thêm mới
                 _context.ProductImage.RemoveRange(product.ProductImages);
 
-                product.ProductImages = dto.ImageUrls.Select((url, index) => new ProductImage
+                var newImages = dto.ImageUrls.Select((url, index) => new ProductImage
                 {
                     ProductId = product.ProductId,
                     ImageUrl = url,
@@ -88,6 +102,8 @@ namespace WebsiteBanGiay.Controllers
                     DisplayOrder = index,
                     CreatedAt = DateTime.Now
                 }).ToList();
+
+                await _context.ProductImage.AddRangeAsync(newImages);
             }
 
             try
@@ -96,7 +112,8 @@ namespace WebsiteBanGiay.Controllers
             }
             catch (DbUpdateException ex)
             {
-                return StatusCode(500, new { message = "Lỗi khi cập nhật sản phẩm", error = ex.Message });
+                var innerMessage = ex.InnerException?.Message ?? ex.Message;
+                return StatusCode(500, new { message = "Lỗi khi cập nhật sản phẩm", error = innerMessage });
             }
 
             return NoContent();

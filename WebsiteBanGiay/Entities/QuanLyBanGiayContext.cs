@@ -257,31 +257,31 @@ public partial class QuanLyBanGiayContext : DbContext
 
             // Columns
             entity.Property(e => e.Id)
-                .HasColumnName("id");
+                .HasColumnName("Id");
 
             entity.Property(e => e.ProductId)
                 .IsRequired()
                 .HasMaxLength(50)
-                .HasColumnName("product_id");
+                .HasColumnName("ProductId");
 
             entity.Property(e => e.ImageUrl)
                 .IsRequired()
                 .HasMaxLength(500)
-                .HasColumnName("image_url");
+                .HasColumnName("ImageUrl");
 
             entity.Property(e => e.IsPrimary)
                 .IsRequired()
-                .HasColumnName("is_primary")
-                .HasDefaultValue(false); // Thêm default value
+                .HasColumnName("IsPrimary")
+                .HasDefaultValue(false);
 
             entity.Property(e => e.DisplayOrder)
                 .IsRequired()
-                .HasColumnName("display_order")
+                .HasColumnName("DisplayOrder")
                 .HasDefaultValue(0);
 
             entity.Property(e => e.CreatedAt)
                 .IsRequired()
-                .HasColumnName("created_at")
+                .HasColumnName("CreatedAt")
                 .HasColumnType("datetime")
                 .HasDefaultValueSql("(getdate())");
 
