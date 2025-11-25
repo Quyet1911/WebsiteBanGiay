@@ -1,13 +1,18 @@
-﻿namespace WebsiteBanGiay.Models.Account
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace WebsiteBanGiay.Models.Account
 {
     public class ChangePasswordRequestModel
     {
-        public string CurrentPassword { get; set; } = "";
-        public string NewPassword { get; set; } = "";
-        public string ConfirmPassword { get; set; } = "";
+        [Required(ErrorMessage = "Vui lòng nhập mật khẩu hiện tại")]
+        public string CurrentPassword { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng nhập mật khẩu mới")]
+        [MinLength(6, ErrorMessage = "Mật khẩu mới phải có ít nhất 6 ký tự")]
+        public string NewPassword { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng xác nhận mật khẩu mới")]
+        [Compare("NewPassword", ErrorMessage = "Mật khẩu xác nhận không khớp")]
+        public string ConfirmPassword { get; set; }
     }
 }
-
-
-
-
