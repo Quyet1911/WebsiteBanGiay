@@ -21,7 +21,7 @@ public class JwtTokenService
             new(ClaimTypes.NameIdentifier, acc.Id.ToString()),
             new(ClaimTypes.Email, acc.Email ?? acc.SoDienThoai ?? ""),
             new(ClaimTypes.Name, string.IsNullOrWhiteSpace(acc.TenTaiKhoan) ? (acc.Email ?? acc.SoDienThoai ?? "") : acc.TenTaiKhoan),
-            new(ClaimTypes.Role, string.IsNullOrEmpty(acc.LoaiTaiKhoan) ? "User" : acc.LoaiTaiKhoan)
+            new(ClaimTypes.Role, string.IsNullOrEmpty(acc.LoaiTaiKhoan) ? "Admin" : acc.LoaiTaiKhoan)
 
         };
 

@@ -69,6 +69,7 @@ namespace WebsiteBanGiay.Controllers
         {
             var product = await _context.ProductLists
                 .Include(p => p.ProductImages)
+                .Include(p => p.Sizes)
                 .FirstOrDefaultAsync(p => p.ProductId == id);
 
             if (product == null)
@@ -107,6 +108,39 @@ namespace WebsiteBanGiay.Controllers
                 }).ToList();
 
                 await _context.ProductImage.AddRangeAsync(newImages);
+            }
+
+            // ✅ Smart size update - Chỉ xử lý nếu có thay đổi
+            if (dto.Sizes != null && dto.Sizes.Count > 0)
+            {
+                var currentSizes = product.Sizes
+                    .OrderBy(s => s.Sizes)
+                    .Select(s => new { s.Sizes, s.Inventory })
+                    .ToList();
+
+                var newSizes = dto.Sizes
+                    .OrderBy(s => s.Sizes)
+                    .Select(s => new { s.Sizes, s.Inventory })
+                    .ToList();
+
+                // So sánh sizes hiện tại với sizes mới
+                bool sizesChanged = !currentSizes.SequenceEqual(newSizes);
+
+                if (sizesChanged)
+                {
+                    // Sizes có thay đổi → Xóa cũ, thêm mới
+                    _context.Sizes.RemoveRange(product.Sizes);
+
+                    var newSizeEntities = dto.Sizes.Select(s => new Size
+                    {
+                        ProductId = product.ProductId,
+                        Sizes = s.Sizes,
+                        Inventory = s.Inventory,
+                        QuantitySell = 0 // Reset số lượng đã bán cho sizes mới
+                    }).ToList();
+
+                    await _context.Sizes .AddRangeAsync(newSizeEntities);
+                }
             }
 
             try
