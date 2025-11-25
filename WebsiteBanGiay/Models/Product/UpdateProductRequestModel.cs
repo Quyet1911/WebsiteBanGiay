@@ -9,5 +9,6 @@
         public string Detail { get; set; } = null!;
         public string ProductKind { get; set; } = null!;
         public List<string> ImageUrls { get; set; } = new();
+        public List<SizeDto> Sizes { get; set; } = new();
     }
 }
