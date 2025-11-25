@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using WebsiteBanGiay.Entities;
 using WebsiteBanGiay.Models;
 using WebsiteBanGiay.Models.Create;
@@ -29,7 +30,10 @@ namespace WebsiteBanGiay.Controllers
         public async Task<ActionResult<IEnumerable<ProductList>>> GetProductLists()
 
         {
-            return await _context.ProductLists.ToListAsync();
+            return await _context.ProductLists
+                .Include(p => p.Sizes) // <--- QUAN TRỌNG: Lấy kèm bảng Size
+                // .Include(p => p.ProductImages) // Có thể bỏ comment dòng này nếu muốn lấy cả danh sách ảnh chi tiết
+                .ToListAsync();
         }
 
         // Lọc sản phẩm theo loại (giày nam, giày nữ, dép)
@@ -179,27 +183,41 @@ namespace WebsiteBanGiay.Controllers
 
 
         // api chuyển trạng thái sản phẩm yêu thích
-        [HttpPost("toggle")]
-        public async Task<FavoriteProduct> PutFavoriteProduct(int userId, string productId)
+        [Authorize] 
+[HttpPost("toggle")]
+// Thêm [FromQuery] để nhận tham số từ URL
+public async Task<IActionResult> ToggleFavoriteProduct([FromQuery] int userId, [FromQuery] string productId)
+{
+    // Tốt nhất là lấy userId từ User.Identity thay vì tham số truyền vào,
+    // nhưng nếu giữ nguyên logic hiện tại thì phải Validate:
+    // if (userId != currentUserId) return Forbid();
+
+    var favoriteProduct = await _context.FavoriteProducts
+        .FirstOrDefaultAsync(fp => fp.UserId == userId && fp.ProductId == productId);
+
+    if (favoriteProduct != null)
+    {
+        // Logic Xóa
+        _context.FavoriteProducts.Remove(favoriteProduct);
+        await _context.SaveChangesAsync();
+        // Trả về thông báo đã xóa
+        return Ok(new { message = "Removed", productId = productId });
+    }
+    else
+    {
+        // Logic Thêm
+        favoriteProduct = new FavoriteProduct
         {
-            var favoriteProduct = await _context.FavoriteProducts
-                .FirstOrDefaultAsync(fp => fp.UserId == userId && fp.ProductId == productId);
-            if (favoriteProduct != null)
-            {
-                _context.FavoriteProducts.Remove(favoriteProduct);
-            }
-            else
-            {
-                favoriteProduct = new FavoriteProduct
-                {
-                    UserId = userId,
-                    ProductId = productId
-                };
-                _context.FavoriteProducts.Add(favoriteProduct);
-            }
-            await _context.SaveChangesAsync();
-            return favoriteProduct;
-        }
+            UserId = userId,
+            ProductId = productId,
+            CreatedAt = DateTime.Now // Nhớ gán thời gian tạo
+        };
+        _context.FavoriteProducts.Add(favoriteProduct);
+        await _context.SaveChangesAsync();
+        // Trả về object đã tạo
+        return Ok(new { message = "Added", data = favoriteProduct });
+    }
+}
 
 
         // Lấy danh sách sản phẩm yêu thích của người dùng

@@ -71,7 +71,7 @@ builder.Services.AddCors(option =>
 {
     option.AddPolicy("AllowFE", policy =>
     {
-        policy.WithOrigins("http://localhost:3000", "https://localhost:7290").AllowAnyHeader().AllowAnyMethod();   //thay domain thành domain c?a FE
+        policy.WithOrigins("http://localhost:5173", "https://localhost:5173").AllowAnyHeader().AllowAnyMethod();   //thay domain thành domain c?a FE
     });
 });
 

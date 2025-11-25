@@ -48,15 +48,23 @@ namespace WebsiteBanGiay.Controllers
 
             if (existingItem != null)
             {
-                // Nếu đã có, trả thông báo
+
+                // LOGIC MỚI: Cộng dồn số lượng thay vì báo lỗi
+                existingItem.SoLuong += req.SoLuong;
+        
+                // Cập nhật lại giá nếu cần (tuỳ logic của bạn)
+                // existingItem.Price = req.Price; 
+        
+                await _context.SaveChangesAsync(ct); // Lưu thay đổi
+
                 var totalItems = await _context.Carts
                     .Where(c => c.CustomerId == req.CustomerId)
                     .SumAsync(c => c.SoLuong, ct);
 
                 return Ok(new AddToCartResponseModel
                 {
-                    Success = false,
-                    Message = "Sản phẩm đã có trong giỏ hàng.",
+                    Success = true,
+                    Message = "Cập nhật giỏ hàng thành công.",
                     TotalItems = totalItems,
                     CustomerId = req.CustomerId
                 });
@@ -119,21 +127,42 @@ namespace WebsiteBanGiay.Controllers
         [HttpDelete("deleteItems")]
         public async Task<IActionResult> DeleteCartItems([FromBody] DeleteCartItemsModel req, CancellationToken ct = default)
         {
-            if (req.ProductIds == null || req.ProductIds.Count == 0)
+            if (req.Items == null || req.Items.Count == 0)
             {
                 return BadRequest(new { message = "Danh sách sản phẩm trống." });
             }
-            var itemsToDelete = await _context.Carts
-                .Where(c => c.CustomerId == req.customerId && req.ProductIds.Contains(c.ProductId))
+
+            // 1. Lấy toàn bộ giỏ hàng của user này lên trước (để tránh query DB nhiều lần trong vòng lặp)
+            var userCart = await _context.Carts
+                .Where(c => c.CustomerId == req.customerId)
                 .ToListAsync(ct);
+
+            var itemsToDelete = new List<Cart>();
+
+            // 2. Lọc các item cần xóa khớp cả ProductId VÀ Size
+            foreach (var reqItem in req.Items)
+    {
+        // So sánh chuỗi an toàn hơn
+        var match = userCart.FirstOrDefault(c => 
+            c.ProductId == reqItem.ProductId && 
+            (c.Size ?? "").Trim().ToLower() == (reqItem.Size ?? "").Trim().ToLower()); 
+
+        if (match != null)
+        {
+            itemsToDelete.Add(match);
+        }
+    }
+
             if (itemsToDelete.Count == 0)
             {
                 return NotFound(new { message = "Không tìm thấy sản phẩm trong giỏ." });
             }
+        
             _context.Carts.RemoveRange(itemsToDelete);
             await _context.SaveChangesAsync(ct);
+        
             return Ok(new { Message = "Xóa sản phẩm khỏi giỏ hàng thành công." });
-        }
+}
 
 
         // Update thông tin sản phẩm trong giỏ hàng (số lượng, size)
