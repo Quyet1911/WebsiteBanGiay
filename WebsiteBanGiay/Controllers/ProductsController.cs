@@ -50,6 +50,35 @@ namespace WebsiteBanGiay.Controllers
             return Ok(products);
         }
 
+        // Tìm kiếm sản phẩm theo từ khóa (tìm trong cả tên và loại)
+        [HttpGet("search")]
+        public async Task<ActionResult<IEnumerable<ProductList>>> SearchProducts(
+            [FromQuery] string? keyword)
+        {
+            // Nếu không có từ khóa, trả về tất cả sản phẩm
+            if (string.IsNullOrWhiteSpace(keyword))
+            {
+                var allProducts = await _context.ProductLists
+                    .Include(p => p.Sizes)
+                    .ToListAsync();
+                return Ok(allProducts);
+            }
+
+            var searchTerm = keyword.ToLower().Trim();
+
+            // Tìm kiếm trong CẢ ProductName VÀ ProductKind
+            var products = await _context.ProductLists
+                .Where(p => p.ProductName.ToLower().Contains(searchTerm)
+                         || p.ProductKind.ToLower().Contains(searchTerm))
+                .Include(p => p.Sizes)
+                .ToListAsync();
+
+            if (products.Count == 0)
+                return NotFound(new { message = $"Không tìm thấy sản phẩm với từ khóa '{keyword}'" });
+
+            return Ok(products);
+        }
+
         // lấy thông tin chi tiết của sản phẩm theo id
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductList>> GetProductList(string id)
@@ -232,6 +261,60 @@ public async Task<IActionResult> ToggleFavoriteProduct([FromQuery] int userId, [
         }
 
 
+        // API upload ảnh sản phẩm (tối đa 4 ảnh)
+        [HttpPost("upload-images")]
+        public async Task<IActionResult> UploadProductImages([FromForm] IFormFileCollection files)
+        {
+            if (files == null || files.Count == 0)
+                return BadRequest(new { message = "Chưa chọn ảnh" });
+
+            if (files.Count > 4)
+                return BadRequest(new { message = "Tối đa 4 ảnh cho mỗi sản phẩm" });
+
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+            var maxFileSize = 5 * 1024 * 1024; // 5MB
+            var uploadedUrls = new List<string>();
+
+            foreach (var file in files)
+            {
+                // Validate file size
+                if (file.Length > maxFileSize)
+                    return BadRequest(new { message = $"File {file.FileName} vượt quá 5MB" });
+
+                // Validate file extension
+                var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+                if (!allowedExtensions.Contains(ext))
+                    return BadRequest(new { message = $"File {file.FileName} không hợp lệ. Chỉ chấp nhận: jpg, jpeg, png, gif, webp" });
+
+                // Validate content type
+                if (!file.ContentType.StartsWith("image/"))
+                    return BadRequest(new { message = $"File {file.FileName} không phải là ảnh" });
+
+                // Tạo tên file unique
+                var fileName = $"{Guid.NewGuid():N}{ext}";
+                var today = DateTime.Now;
+                var folder = Path.Combine("wwwroot", "uploads", "products", today.ToString("yyyy"), today.ToString("MM"));
+                Directory.CreateDirectory(folder);
+
+                var filePath = Path.Combine(folder, fileName);
+
+                // Lưu file
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                // Tạo relative URL (để lưu vào DB)
+                var relativeUrl = $"/uploads/products/{today:yyyy}/{today:MM}/{fileName}";
+                uploadedUrls.Add(relativeUrl);
+            }
+
+            return Ok(new {
+                message = "Upload thành công",
+                imageUrls = uploadedUrls
+            });
+        }
+
         // Admin thêm sản phẩm mới
         [HttpPost("createProduct")]
         public async Task<ActionResult<ProductList>> PostProductList([FromBody] CreateProductRequestModel dto)
@@ -241,6 +324,12 @@ public async Task<IActionResult> ToggleFavoriteProduct([FromQuery] int userId, [
 
             if (dto.ImageUrls == null || dto.ImageUrls.Count == 0)
                 return BadRequest(new { message = "Phải có ít nhất 1 ảnh sản phẩm" });
+
+            if (dto.ImageUrls.Count > 4)
+                return BadRequest(new { message = "Tối đa 4 ảnh cho mỗi sản phẩm" });
+
+            if (dto.Sizes == null || dto.Sizes.Count == 0)
+                return BadRequest(new { message = "Phải có ít nhất 1 size" });
 
             var now = DateTime.Now;
 
@@ -262,6 +351,13 @@ public async Task<IActionResult> ToggleFavoriteProduct([FromQuery] int userId, [
                     IsPrimary = index == 0, // Ảnh đầu là primary
                     DisplayOrder = index,
                     CreatedAt = now
+                }).ToList(),
+                Sizes = dto.Sizes.Select(s => new Size
+                {
+                    ProductId = dto.ProductId,
+                    Sizes = s.Sizes,
+                    Inventory = s.Inventory,
+                    QuantitySell = 0 // Mặc định chưa bán
                 }).ToList()
             };
 
