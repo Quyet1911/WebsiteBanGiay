@@ -1,5 +1,7 @@
 import React, { useRef } from 'react';
 import { FaImage, FaUpload, FaTimes } from "react-icons/fa";
+// 1. Import BASE_URL
+import { BASE_URL } from "../../../constants/apiEndpoints";
 
 function ProductFixImageUpload({
     productImage,
@@ -8,8 +10,16 @@ function ProductFixImageUpload({
     isSaving,
     fileInputRef
 }) {
+    // 2. Hàm xử lý hiển thị ảnh
+    const getImageUrl = (imgUrl) => {
+        if (!imgUrl) return '';
+        if (imgUrl.startsWith('blob:') || imgUrl.startsWith('http')) return imgUrl;
 
-    // --- Logic Kéo thả và Chọn file ---
+        const cleanBase = BASE_URL.replace(/\/+$/, '');
+        const cleanPath = imgUrl.replace(/^\/+/, '');
+        return `${cleanBase}/${cleanPath}`;
+    };
+
     const handleAreaClick = () => fileInputRef.current.click();
     const handleDragOver = (e) => e.preventDefault();
     const handleDragLeave = (e) => e.preventDefault();
@@ -24,7 +34,6 @@ function ProductFixImageUpload({
         const file = e.target.files[0];
         handleFile(file);
     };
-    // ------------------------------------
 
     return (
         <div className="card shadow-sm border-0 rounded-4 h-100 d-flex flex-column">
@@ -33,8 +42,6 @@ function ProductFixImageUpload({
                     <FaImage className="me-2 text-dark" />
                     Hình ảnh sản phẩm
                 </h5>
-
-                {/* Khu vực tải ảnh */}
                 <div
                     className={`border border-2 rounded-4 p-3 text-center flex-grow-1 d-flex flex-column justify-content-center align-items-center position-relative ${productImage ? '' : 'border-dashed'}`}
                     style={{ backgroundColor: "#f9f9f9", cursor: "pointer" }}
@@ -43,16 +50,16 @@ function ProductFixImageUpload({
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
                 >
-                    {/* Hiển thị ảnh preview nếu có */}
                     {productImage ? (
                         <>
                             <img
-                                src={productImage}
+                                // 3. Sử dụng hàm getImageUrl ở đây
+                                src={getImageUrl(productImage)}
                                 alt="Preview"
                                 className="img-fluid rounded"
                                 style={{ maxHeight: '200px', objectFit: 'contain' }}
                             />
-                            {/* Nút xóa ảnh */}
+
                             <button
                                 type="button"
                                 className="btn btn-sm btn-danger rounded-circle position-absolute top-0 end-0 m-2"
@@ -70,7 +77,6 @@ function ProductFixImageUpload({
                         </>
                     )}
 
-                    {/* Input file ẩn */}
                     <input
                         type="file"
                         className="d-none"
@@ -80,8 +86,6 @@ function ProductFixImageUpload({
                     />
                 </div>
             </div>
-
-            {/* Nút Sửa Sản Phẩm (Nằm ở cuối thẻ) */}
             <div className="p-4 pt-0">
                 <button
                     type="submit"

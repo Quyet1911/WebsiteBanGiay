@@ -1,11 +1,7 @@
 import React from 'react';
-//
+
 import { FaImage, FaUpload, FaTimes } from "react-icons/fa";
 
-/**
- * Component render khu vực tải ảnh và nút Lưu (cho trang Thêm mới).
- * (Dựa trên ProductFixImageUpload.jsx)
- */
 function ProductAddImage({
     productImage,
     handleFile,
@@ -15,7 +11,6 @@ function ProductAddImage({
 }) {
 
     // --- Logic Kéo thả và Chọn file ---
-    //
     const handleAreaClick = () => fileInputRef.current.click();
     const handleDragOver = (e) => e.preventDefault();
     const handleDragLeave = (e) => e.preventDefault();
@@ -83,7 +78,7 @@ function ProductAddImage({
                         className="d-none"
                         ref={fileInputRef}
                         onChange={handleFileInputChange}
-                        accept="image/jpeg,image/png,image/gif"
+                    // accept=""
                     />
                 </div>
             </div>

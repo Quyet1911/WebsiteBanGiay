@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import './WishItem.css';
 import { FiTrash2, FiShoppingCart } from 'react-icons/fi';
 import { TbCurrencyDong } from "@icons/index";
-import { paths } from '@routes/paths'; // Import paths để dùng link chuẩn
+import { paths } from '@routes/paths'; 
+import { BASE_URL } from '@constants/apiEndpoints';
 
 const formatCurrency = (num) => {
     try {
@@ -16,6 +17,21 @@ const formatCurrency = (num) => {
     }
 };
 
+const getImageUrl = (imgUrl) => {
+    if (!imgUrl) return '';
+
+    if (imgUrl.startsWith('http')) return imgUrl;
+
+    if (imgUrl instanceof File || imgUrl instanceof Blob) {
+        return URL.createObjectURL(imgUrl);
+    }
+
+    const cleanBase = BASE_URL.replace(/\/+$/, '');
+    const cleanPath = imgUrl.replace(/^\/+/, '');
+
+    return `${cleanBase}/${cleanPath}`;
+};
+
 const WishItem = ({ product, onRemove }) => {
     const {
         productId,
@@ -23,22 +39,21 @@ const WishItem = ({ product, onRemove }) => {
         image,
         price,
         oldPrice,
-        Sale,  
+        Sale,
     } = product;
 
-    // Map sang biến cục bộ để dễ dùng
     const id = productId;
     const name = productName;
-    const imageUrl = image;
+    const imageUrl = getImageUrl(image);
     const discount = Sale && Sale !== "0" ? Sale : null;
 
     // --- Xử lý sự kiện ---
 
     // Xử lý khi nhấn nút Xóa (thùng rác)
     const handleRemoveClick = (e) => {
-        e.preventDefault(); 
-        e.stopPropagation(); 
-        
+        e.preventDefault();
+        e.stopPropagation();
+
         // 2. Gọi hàm được truyền từ cha xuống
         if (onRemove) {
             onRemove();

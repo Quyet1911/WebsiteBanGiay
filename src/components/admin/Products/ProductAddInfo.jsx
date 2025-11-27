@@ -1,10 +1,6 @@
 import React from 'react';
-import { FaCircleInfo,FaDongSign } from "@icons/index"; 
+import { FaCircleInfo, FaDongSign } from "@icons/index";
 
-/**
- * Component render các trường input cho thông tin sản phẩm MỚI.
- * (Dựa trên ProductFixInfo.jsx và hình ảnh)
- */
 function ProductAddInfo({ product, handleChange, addError }) {
 
     const preventNegativeInput = (e) => {
@@ -12,6 +8,8 @@ function ProductAddInfo({ product, handleChange, addError }) {
             e.preventDefault();
         }
     };
+
+    const sizeOptions = Array.from({ length: 11 }, (_, i) => 35 + i);
 
     return (
         <div className="card shadow-sm border-0 rounded-4 h-100">
@@ -21,79 +19,82 @@ function ProductAddInfo({ product, handleChange, addError }) {
                     Thêm thông tin sản phẩm
                 </h5>
 
-                {/* Hiển thị lỗi nếu có */}
                 {addError && (
                     <div className="alert alert-danger">
-                        <strong>Lỗi khi thêm:</strong> {addError.toString()}
+                        <strong>Lỗi:</strong> {addError.toString()}
                     </div>
                 )}
 
-                {/* Mã sản phẩm (Trường mới dựa trên hình) */}
+                {/* Mã sản phẩm (ProductId) */}
                 <div className="mb-3">
                     <label className="form-label text-muted">Mã sản phẩm</label>
                     <input
                         type="text"
                         className="form-control"
-                        name="productId" // Tên state là 'productId'
-                        value={product.productId || ""}
+                        name="ProductId"
+                        value={product.ProductId || ""}
                         onChange={handleChange}
                         placeholder="Ví dụ: NK001"
                         required
                     />
                 </div>
 
-                {/* Tên sản phẩm */}
+                {/* Tên sản phẩm (ProductName) */}
                 <div className="mb-3">
                     <label className="form-label text-muted">Tên sản phẩm</label>
                     <input
                         type="text"
                         className="form-control"
-                        name="productName"
-                        value={product.productName || ""}
+                        name="ProductName"
+                        value={product.ProductName || ""}
                         onChange={handleChange}
                         required
                     />
                 </div>
 
-                {/* Danh mục */}
+                {/* Danh mục (ProductKind) - HARDCODED OPTION */}
                 <div className="mb-3">
-                    <label className="form-label text-muted">Danh mục</label>
-                    <input
-                        type="text"
-                        className="form-control"
-                        name="productKind"
-                        value={product.productKind || ""}
+                    <label className="form-label text-muted">Danh mục / Loại</label>
+                    <select
+                        className="form-select"
+                        name="ProductKind"
+                        value={product.ProductKind || ""}
                         onChange={handleChange}
                         required
-                    />
+                    >
+                        <option value="">-- Chọn loại sản phẩm --</option>
+                        <option value="Giày nam">Giày nam</option>
+                        <option value="Giày nữ">Giày nữ</option>
+                        <option value="Dép/Sandal">Dép/Sandal</option>
+                    </select>
                 </div>
 
-                {/* Giá sản phẩm */}
+                {/* Giá sản phẩm (Price) */}
                 <div className="mb-3">
                     <label className="form-label text-muted">Giá sản phẩm</label>
                     <div className="input-group">
                         <input
                             type="number"
                             className="form-control"
-                            name="price"
-                            value={product.price || ""}
+                            name="Price"
+                            value={product.Price || ""}
                             onChange={handleChange}
                             required
                             min="0"
                             onKeyDown={preventNegativeInput}
                         />
-                        <span className="input-group-text"><FaDongSign/></span>
+                        <span className="input-group-text"><FaDongSign /></span>
                     </div>
                 </div>
 
-                {/* Tồn kho */}
+                {/* Tồn kho (Inventory) */}
                 <div className="mb-3">
                     <label className="form-label text-muted">Tồn kho</label>
                     <input
                         type="number"
                         className="form-control"
-                        name="quantitySell"
-                        value={product.quantitySell || ""}
+                        name="Inventory"
+                        value={product.Inventory || ""}
                         onChange={handleChange}
                         required
                         min="0"
@@ -107,13 +108,15 @@ function ProductAddInfo({ product, handleChange, addError }) {
                         <label className="form-label text-muted">Size</label>
                         <select
                             className="form-select"
-                            name="size"
-                            value={product.size || "40"} // Mặc định là 40
+                            name="Size"
+                            value={product.Size || "40"}
                             onChange={handleChange}
                         >
-                            <option value="40">40</option>
-                            <option value="41">41</option>
-                            <option value="42">42</option>
+                            {sizeOptions.map((size) => (
+                                <option key={size} value={size}>
+                                    {size}
+                                </option>
+                            ))}
                         </select>
                     </div>
                     <div className="col-6">
@@ -121,22 +124,22 @@ function ProductAddInfo({ product, handleChange, addError }) {
                         <input
                             type="text"
                             className="form-control"
-                            name="sale"
-                            value={product.sale || ""}
+                            name="Sale"
+                            value={product.Sale || ""}
                             onChange={handleChange}
                             placeholder="Ví dụ: 10%"
                         />
                     </div>
                 </div>
 
-                {/* Mô tả sản phẩm */}
+                {/* Mô tả (Detail) */}
                 <div className="mb-3">
                     <label className="form-label text-muted">Mô tả sản phẩm</label>
                     <textarea
                         className="form-control"
-                        name="detail"
+                        name="Detail"
                         rows="4"
-                        value={product.detail || ""}
+                        value={product.Detail || ""}
                         onChange={handleChange}
                     />
                 </div>

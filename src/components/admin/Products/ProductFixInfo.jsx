@@ -1,8 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
+// Import icon
 import { FaCircleInfo, FaDongSign } from "@icons/index";
+import { FaBoxOpen } from "react-icons/fa"; // Import trực tiếp để tránh lỗi icon
 
+function ProductFixInfo({ product, handleChange, handleSizeChange, updateError }) {
 
-function ProductFixInfo({ product, handleChange, updateError }) {
+    const STANDARD_SIZES = ["35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45"];
+
+    const [selectedViewSize, setSelectedViewSize] = useState("40");
+
+    const currentSizeData = product.sizes?.find(s => s.sizes === selectedViewSize);
+    const currentInventory = currentSizeData ? currentSizeData.inventory : 0;
 
     const preventNegativeInput = (e) => {
         if (["-", "e", "E", "+"].includes(e.key)) {
@@ -40,14 +48,18 @@ function ProductFixInfo({ product, handleChange, updateError }) {
                 {/* Danh mục */}
                 <div className="mb-3">
                     <label className="form-label text-muted">Danh mục</label>
-                    <input
-                        type="text"
-                        className="form-control"
+                    <select
+                        className="form-select"
                         name="productKind"
                         value={product.productKind || ""}
                         onChange={handleChange}
                         required
-                    />
+                    >
+                        <option value="">-- Chọn danh mục --</option>
+                        <option value="Giày nam">Giày nam</option>
+                        <option value="Giày nữ">Giày nữ</option>
+                        <option value="Dép/Sandal">Dép/Sandal</option>
+                    </select>
                 </div>
 
                 {/* Giá sản phẩm */}
@@ -62,54 +74,57 @@ function ProductFixInfo({ product, handleChange, updateError }) {
                             onChange={handleChange}
                             required
                             min="0"
-                            onKeyDown={preventNegativeInput} F
+                            onKeyDown={preventNegativeInput}
                         />
                         <span className='input-group-text'><FaDongSign /></span>
                     </div>
                 </div>
 
-                {/* Tồn kho */}
-                <div className="mb-3">
-                    <label className="form-label text-muted">Tồn kho</label>
-                    <input
-                        type="number"
-                        className="form-control"
-                        name="quantitySell"
-                        value={product.quantitySell || ""}
-                        onChange={handleChange}
-                        required
-                        min="0"
-                        onKeyDown={preventNegativeInput}
-                    />
-                </div>
-
-                {/* Size và Sale */}
+                {/* Quản lý Size và Tồn kho */}
                 <div className="row mb-3">
-                    {/* <div className="col-6">
-                        <label className="form-label text-muted">Size</label>
+                    {/* Chọn Size */}
+                    <div className="col-md-6">
+                        <label className="form-label small text-secondary">Chọn Size</label>
                         <select
                             className="form-select"
-                            name="size"
-                            value={product.size || ""}
-                            onChange={handleChange}
+                            value={selectedViewSize}
+                            onChange={(e) => setSelectedViewSize(e.target.value)}
                         >
-                            <option value="40">40</option>
-                            <option value="41">41</option>
-                            <option value="42">42</option>
+                            {STANDARD_SIZES.map(size => (
+                                <option key={size} value={size}>Size {size}</option>
+                            ))}
                         </select>
-                    </div> */}
-                    <div className="col-6">
-                        <label className="form-label text-muted">Sale</label>
+                    </div>
+
+                    {/* Nhập tồn kho cho size*/}
+                    <div className="col-md-6">
+                        <label className="form-label small text-secondary">Tồn kho (Size {selectedViewSize})</label>
                         <div className="input-group">
+                            <span className="input-group-text bg-light"><FaBoxOpen /></span>
                             <input
-                                type="text"
+                                type="number"
                                 className="form-control"
-                                name="sale"
-                                value={product.sale || ""}
-                                onChange={handleChange}
-                                placeholder="Ví dụ: 10"
+                                value={currentInventory}
+                                onChange={(e) => handleSizeChange(selectedViewSize, e.target.value)}
+                                min="0"
+                                onKeyDown={preventNegativeInput}
                             />
                         </div>
+                    </div>
+                </div>
+
+                {/* Sale */}
+                <div className="mb-3">
+                    <label className="form-label text-muted">Giảm giá (%)</label>
+                    <div className="input-group">
+                        <input
+                            type="text"
+                            className="form-control"
+                            name="sale"
+                            value={product.sale || ""}
+                            onChange={handleChange}
+                            placeholder="Ví dụ: 10%"
+                        />
                     </div>
                 </div>
 

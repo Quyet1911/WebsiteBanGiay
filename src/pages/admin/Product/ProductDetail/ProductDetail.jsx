@@ -10,7 +10,7 @@ import ProductInfoDetails from "@components/admin/Products/ProductInfoDetails";
 
 function ProductDetail() {
     const { id } = useParams();
-    const navigate = useNavigate(); // Dùng cho nút "Quay lại"
+    const navigate = useNavigate();
     
     const {
         productDetail,
@@ -59,7 +59,7 @@ function ProductDetail() {
                     </div>
                 </div>
 
-                {/* Nút Quay Lại (vẫn giữ ở component cha) */}
+                {/* Nút Quay Lại */}
                 <div className="d-flex justify-content-end mt-4">
                     <button className="btn btn-secondary rounded-5" onClick={() => navigate(-1)}>
                         Quay lại

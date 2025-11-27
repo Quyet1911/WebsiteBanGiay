@@ -33,20 +33,20 @@ const ProductInfoDetails = ({ product }) => {
                     <dt className="col-sm-4 text-muted">Danh mục:</dt>
                     <dd className="col-sm-8">{product.productKind || 'Giày Nam, Giày Thể Thao'}</dd>
 
-                    <dt className="col-sm-4 text-muted">Thương hiệu:</dt>
-                    <dd className="col-sm-8">{product.brand || 'Puma'}</dd>
-
                     <dt className="col-sm-4 text-muted">Giá bán:</dt>
                     <dd className="col-sm-8">{formatCurrency(product.price)} <TbCurrencyDong/></dd>
 
-                    <dt className="col-sm-4 text-muted">Giá nhập hàng:</dt>
-                    <dd className="col-sm-8">{formatCurrency(product.price)} <TbCurrencyDong/></dd>
+                    <dt className="col-sm-4 text-muted">Đã bán:</dt>
+                    <dd className="col-sm-8">{(product.sizes.reduce((total, item) => total + item.quantitySell, 0))} </dd>
 
-                    <dt className="col-sm-4 text-muted">Số lượng:</dt>
-                    <dd className="col-sm-8">{product.quantitySell}</dd>
+                    <dt className="col-sm-4 text-muted">Tồn kho:</dt>
+                    <dd className="col-sm-8">{product.sizes.reduce((total, item) => total + item.inventory, 0)}</dd>
 
-                    <dt className="col-sm-12 text-muted mt-2">Mô tả:</dt>
-                    <dd className="col-sm-12">{product.detail}</dd>
+                    <dt className="col-sm-4 text-muted">Sale:</dt>
+                    <dd className="col-sm-8">{product.sale || 'Không'}</dd>
+
+                    <dt className="col-sm-12 text-muted">Mô tả:</dt>
+                    <dd className="col-sm-12">{product.detail || 'Chưa có mô tả sản phẩm'}</dd>
                 </dl>
 
                 <div className="mt-auto pt-3">

@@ -5,6 +5,7 @@ import './ProductBox.css';
 import { TbCurrencyDong } from '@icons/index';
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { useWishList } from "@hooks/user/useWishList";
+import { BASE_URL } from "@constants/apiEndpoints";
 
 const formatCurrency = (num) => {
     try {
@@ -17,6 +18,21 @@ const formatCurrency = (num) => {
     }
 };
 
+const getImageUrl = (imgUrl) => {
+    if (!imgUrl) return '';
+
+    if (imgUrl.startsWith('http')) return imgUrl;
+
+    if (imgUrl instanceof File || imgUrl instanceof Blob) {
+        return URL.createObjectURL(imgUrl);
+    }
+
+    const cleanBase = BASE_URL.replace(/\/+$/, '');
+    const cleanPath = imgUrl.replace(/^\/+/, '');
+
+    return `${cleanBase}/${cleanPath}`;
+};
+
 // 3. Cập nhật: Thêm 'product' vào prop
 const ProductBox = ({ product }) => {
 
@@ -25,28 +41,26 @@ const ProductBox = ({ product }) => {
     const isLiked = isInWishList(product.productId);
 
     const navigate = useNavigate();
-    // 4. Lấy thêm thông tin từ 'product'
+    // 4. Lấy thông tin từ 'product'
     const {
         productName,
         image,
         price,
         oldPrice,
-        Sale,
-        productId,// Lấy productId (từ API)
+        sale,
+        productId,
     } = product;
 
     const name = productName;
-    const imageUrl = image;
-    const discount = Sale && Sale !== "0" ? Sale : null;
+    const imageUrl = getImageUrl(image);
+    const discount = sale && sale !== "0" ? sale : null;
 
     // 5. Lấy ID chính xác
     const effectiveId = productId;
 
     // 4. Hàm xử lý thêm vào giỏ
     const handleDetailClick = (e) => {
-        e.preventDefault(); // Ngăn chặn hành vi mặc định (nếu có)
-
-        // Điều hướng sang trang ProductUser với ID sản phẩm
+        e.preventDefault();
         navigate(paths.productUser(effectiveId));
     };
 
@@ -70,17 +84,15 @@ const ProductBox = ({ product }) => {
                     <span className="discount-badge">-{discount}%</span>
                 )}
 
-                {/* 6. THÊM NÚT MẮT (DÙNG <Link>) */}
-                {/* Nút này sẽ điều hướng đến trang ProductUser */}
+                {/* 6. NÚT MẮT  */}
                 <Link
                     to={paths.productUser(effectiveId)}
-                    className="btn product-icon-btn quick-view-btn" // Dùng class mới
+                    className="btn product-icon-btn quick-view-btn"
                 >
                     <i className="bi bi-eye"></i>
                 </Link>
 
                 {/* 7. CẬP NHẬT NÚT WISHLIST */}
-                {/* Dùng class mới và giữ nguyên logic (nếu có) */}
                 <button
                     className="btn-wishlist"
                     onClick={handleLikeClick}

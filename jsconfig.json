@@ -11,7 +11,8 @@
       "@layouts/*": ["layouts/*"],
       "@routes/*": ["routes/*"],
       "@contexts/*": ["contexts/*"],
-      "@utils/*": ["utils/*"]
+      "@utils/*": ["utils/*"],
+      "@constants/*": ["constants/*"]
     }
   },
   "include": ["src"]

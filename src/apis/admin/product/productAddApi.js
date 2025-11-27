@@ -2,17 +2,23 @@ import axiosClient from "@apis/axiosClient";
 
 const productAddApi = {
 
-    create: (formData) => {
-        const url = import.meta.env.VITE_API_CREATE_PRODUCT;
+    uploadImage: async (formData) => {
 
-        // Khi gửi FormData, chúng ta cần ghi đè header 'Content-Type'
-        // mà axiosClient đã đặt cứng là 'application/json'
-        return axiosClient.post(url, formData, {
+        const url = '/api/Products/upload-images';
+        const response = await axiosClient.post(url, formData, {
             headers: {
                 "Content-Type": "multipart/form-data",
             },
         });
+
+        return response;
+    },
+
+    create: (data) => {
+        const url = import.meta.env.VITE_API_CREATE_PRODUCT;
+        return axiosClient.post(url, data);
     }
+
 };
 
 export default productAddApi;

@@ -69,19 +69,12 @@ const Sidebar = () => {
                     {navItem(`/admin${paths.ADMIN_PRODUCTS}`, <FiBox />, "Sản phẩm")}
                     {navItem(`/admin${paths.ADMIN_ANALYST}`, <FiPieChart />, "Thống kê")}
                     {navItem(`/admin${paths.ADMIN_VOUCHERS}`, <FiTag />, "Voucher")}
-                    {navItem(`/admin${paths.ADMIN_ANALYST}`, <FiPhone />, "Liên hệ")}
                     {navItem(`/admin${paths.ADMIN_CUSTOMERS}`, <FiUsers />, "Người dùng")}
                 </ul>
             </nav>
 
             <div className="sidebar-bottom">
                 <ul>
-                    <li>
-                        <button href="#" className="sidebar-link d-flex align-items-center w-100 border-0 bg-white">
-                            <FiSettings />
-                            <span>Settings</span>
-                        </button>
-                    </li>
                     <li>
                         <button onClick={handleLogout} className="sidebar-link d-flex align-items-center w-100 border-0 bg-white">
                             <FiLogOut />
