@@ -1,12 +1,11 @@
-// src/hooks/user/useWishList.js
 import { useState, useEffect, useCallback } from 'react';
 import wishListApi from '@apis/user/wishListApi';
 import { useAuth } from '@contexts/AuthContext';
 import Swal from 'sweetalert2';
 
 export const useWishList = () => {
-    const [wishListProducts, setWishListProducts] = useState([]); // Danh sách full object
-    const [wishListIds, setWishListIds] = useState(new Set());    // Set ID để check nhanh
+    const [wishListProducts, setWishListProducts] = useState([]); 
+    const [wishListIds, setWishListIds] = useState(new Set());    
     const [loading, setLoading] = useState(false);
 
     const { user } = useAuth();
@@ -26,7 +25,6 @@ export const useWishList = () => {
 
             setWishListProducts(products);
 
-            // Tạo Set ID để tra cứu nhanh (productId trong DB là string)
             const ids = new Set(products.map(p => String(p.productId)));
             setWishListIds(ids);
 
@@ -61,7 +59,6 @@ export const useWishList = () => {
             // Gọi API
             await wishListApi.toggleWishList(user.id, strProductId);
 
-            // Cập nhật State tạm thời (Optimistic UI) để giao diện mượt hơn
             if (isCurrentlyLiked) {
                 // Đang thích -> Bỏ thích
                 const newSet = new Set(wishListIds);
@@ -70,7 +67,7 @@ export const useWishList = () => {
                 setWishListProducts(prev => prev.filter(p => p.productId !== strProductId));
 
                 Swal.fire({
-                    icon: 'success',
+                    icon: 'error',
                     title: 'Đã xóa khỏi yêu thích',
                     toast: true,
                     position: 'top-end',
@@ -83,8 +80,6 @@ export const useWishList = () => {
                 newSet.add(strProductId);
                 setWishListIds(newSet);
 
-                // Lưu ý: Để có full object product thêm vào list, ta nên gọi lại fetchWishList
-                // hoặc truyền full product vào hàm này. Ở đây ta chọn gọi lại fetch nhẹ nhàng.
                 fetchWishList();
 
                 Swal.fire({
@@ -100,7 +95,6 @@ export const useWishList = () => {
         } catch (error) {
             console.error("Lỗi toggle wishlist:", error);
             Swal.fire('Lỗi', 'Không thể cập nhật danh sách yêu thích.', 'error');
-            // Nếu lỗi, revert lại data gốc
             fetchWishList();
         }
     };
@@ -115,6 +109,6 @@ export const useWishList = () => {
         handleToggleWishList,
         isInWishList,
         loading,
-        fetchWishList // Export để component khác có thể gọi làm mới
+        fetchWishList
     };
 };

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom'; // 1. Import Link
-import { paths } from '@routes/paths'; // 2. Import paths
+import { Link, useNavigate } from 'react-router-dom';
+import { paths } from '@routes/paths';
 import './ProductBox.css';
 import { TbCurrencyDong } from '@icons/index';
-import { FaHeart, FaRegHeart } from "react-icons/fa";
+import { FaHeart, FaRegHeart, FaEye } from "@icons/index";
 import { useWishList } from "@hooks/user/useWishList";
 import { BASE_URL } from "@constants/apiEndpoints";
 
@@ -87,43 +87,26 @@ const ProductBox = ({ product }) => {
                 {/* 6. NÚT MẮT  */}
                 <Link
                     to={paths.productUser(effectiveId)}
-                    className="btn product-icon-btn quick-view-btn"
+                    className="product-icon-btn quick-view-btn"
                 >
-                    <i className="bi bi-eye"></i>
+                    <FaEye />
                 </Link>
 
-                {/* 7. CẬP NHẬT NÚT WISHLIST */}
+                {/* 7. NÚT WISHLIST */}
                 <button
                     className="btn-wishlist"
                     onClick={handleLikeClick}
                     title={isLiked ? "Bỏ thích" : "Yêu thích"}
-                    style={{
-                        position: 'absolute',
-                        top: '10px',
-                        right: '10px',
-                        background: 'rgba(255, 255, 255, 0.8)',
-                        border: 'none',
-                        borderRadius: '50%',
-                        width: '35px',
-                        height: '35px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        zIndex: 10,
-                        boxShadow: '0 2px 5px rgba(0,0,0,0.1)',
-                        transition: 'transform 0.2s'
-                    }}
                 >
                     {isLiked ? (
-                        <FaHeart size={18} color="#ff4d4f" /> // Tim đỏ
+                        <FaHeart size={18} color="#ff4d4f" />
                     ) : (
-                        <FaRegHeart size={18} color="#595959" /> // Tim rỗng
+                        <FaRegHeart size={18} color="#595959" />
                     )}
                 </button>
 
-                {/* Nút Add To Cart (giữ nguyên) */}
-                <button className="btn add-to-cart-btn" onClick={handleDetailClick}>
+                {/* Nút Add To Cart */}
+                <button className="add-to-cart-btn" onClick={handleDetailClick}>
                     Chi tiết
                 </button>
             </div>

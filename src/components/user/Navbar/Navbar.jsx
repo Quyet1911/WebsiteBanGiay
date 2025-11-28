@@ -1,16 +1,37 @@
-import React, { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom"; // 1. Import useNavigate
+import React, { useState, useEffect } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import "./Navbar.css";
 import logo from "../../../assets/logo.jpg";
-import { useAuth } from "@contexts/AuthContext"; // 2. Import useAuth
+import { useAuth } from "@contexts/AuthContext";
 import { paths } from "@routes/paths";
 import Swal from "sweetalert2";
+import { useCart } from '@hooks/user/useCart';
 
 const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
-    // 3. Lấy trạng thái xác thực và hàm logout
+    const { cart, refetch } = useCart();
+
+    useEffect(() => {
+        // Hàm này sẽ chạy khi nhận được tín hiệu
+        const handleCartUpdate = () => {
+            console.log("Navbar nhận tín hiệu update, đang refetch...");
+            refetch();
+        };
+
+        // Đăng ký lắng nghe sự kiện "cart-updated"
+        window.addEventListener('cart-updated', handleCartUpdate);
+
+        // Dọn dẹp khi component bị hủy
+        return () => {
+            window.removeEventListener('cart-updated', handleCartUpdate);
+        };
+    }, [refetch]);
+
+    const totalItems = cart?.reduce((total, item) => total + (item.quantity || item.soLuong || 0), 0);
+
+    // Lấy trạng thái xác thực và hàm logout
     const { isAuthenticated, logout } = useAuth();
     const navigate = useNavigate();
 
@@ -20,7 +41,7 @@ const Navbar = () => {
     const handleUserMenuToggle = () => setIsUserMenuOpen((prev) => !prev);
     const handleUserMenuClose = () => setIsUserMenuOpen(false);
 
-    // 4. Tạo hàm xử lý đăng xuất
+    // Tạo hàm xử lý đăng xuất
     const handleLogout = async () => {
         handleClose();
         handleUserMenuClose();
@@ -78,7 +99,6 @@ const Navbar = () => {
                         </NavLink>
                     </li>
 
-                    {/* Dùng toán tử 3 ngôi để render có điều kiện */}
                     {!isAuthenticated && (
                         // --- KHI CHƯA ĐĂNG NHẬP ---
                         <>
@@ -96,7 +116,7 @@ const Navbar = () => {
                     )}
                 </ul>
 
-                {/* Search Box (Giữ nguyên) */}
+                {/* Search Box */}
                 <div className="search-section">
                     <div className="search-box">
                         <input
@@ -119,7 +139,7 @@ const Navbar = () => {
 
                             <Link to={paths.CART} className="icon-btn position-relative" aria-label="Giỏ hàng">
                                 <i className="bi bi-cart3"></i>
-                                <span className="cartItem-count">0</span> {/* Bạn sẽ cần logic để cập nhật số này */}
+                                <span className="cartItem-count">{totalItems}</span>
                             </Link>
 
                             <div className="user-menu-wrapper">

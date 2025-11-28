@@ -40,8 +40,7 @@ function LoginAdmin() {
 
         try {
             await loginAdmin(cleanIdentifier, password);
-            // Đăng nhập thành công, điều hướng về trang dashboard Admin
-            navigate('/admin' + paths.ADMIN_DASHBOARD);
+            navigate(`/admin${paths.ADMIN_DASHBOARD}`);
         } catch (err) {
             console.error('Đăng nhập Admin thất bại:', err);
             setError('Bạn không có quyền truy cập hoặc sai thông tin.');
@@ -100,7 +99,6 @@ function LoginAdmin() {
                             </div>
                         </form>
 
-                        {/* Đã bỏ phần Link Đăng ký vì Admin thường không tự đăng ký */}
                     </div>
                 </div>
             </div>

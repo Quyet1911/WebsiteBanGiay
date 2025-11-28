@@ -1,7 +1,8 @@
-*{
+* {
     margin: 0;
     padding: 0;
 }
+
 /* Container chính của card sản phẩm */
 .product-image-wrapper {
     position: relative;
@@ -28,46 +29,57 @@
     font-weight: 500;
 }
 
-/* --- (CẬP NHẬT) --- */
-/* Style CHUNG cho các nút icon (Heart và Eye) */
-.product-icon-btn {
+/* Nút */
+
+.quick-view-btn {
     position: absolute;
-    background-color: white;
+    top: 50px;
+    right: 5px;
+    background: rgba(255, 255, 255, 0.8);
+    color: rgba(0, 0, 0, 0.5);
+    border: none;
     border-radius: 50%;
-    width: 32px;
-    height: 32px;
+    width: 35px;
+    height: 35px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
-    border: none;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    color: #000; /* Đảm bảo icon có màu */
-    text-decoration: none; /* Áp dụng cho <Link> */
-    transition: all 0.2s ease;
+    cursor: pointer;
     z-index: 10;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease;
 }
 
-.product-icon-btn:hover {
+.btn-wishlist {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: rgba(255, 255, 255, 0.8);
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease;
+}
+
+
+.btn-wishlist:hover {
     transform: scale(1.1);
-    color: #dc3545; /* Đổi màu khi hover */
+    color: #dc3545;
+    /* Đổi màu khi hover */
 }
 
-/* Vị trí nút Yêu thích (Heart) */
-.wishlist-btn {
-    top: 8px;
-    right: 8px;
+.quick-view-btn:hover {
+    transform: scale(1.1);
 }
 
-/* (THÊM MỚI) Vị trí nút Xem nhanh (Eye) */
-.quick-view-btn {
-    top: 48px; /* 32px (height) + 8px (gap) + 8px (top) */
-    right: 8px;
-}
-/* --- (HẾT CẬP NHẬT) --- */
-
-
-/* Nút Add To Cart (bị ẩn) */
+/* Nút Add To Cart */
 .add-to-cart-btn {
     position: absolute;
     bottom: 0;
@@ -85,13 +97,17 @@
     transition: all 0.3s ease;
 }
 
+.add-to-cart-btn:hover {
+    background-color: #262a2e;
+}
+
 /* Khi hover vào card, hiện nút Add To Cart */
 .product-card:hover .add-to-cart-btn {
     opacity: 1;
     transform: translateY(0);
 }
 
-/* Thông tin sản phẩm (giữ nguyên) */
+/* Thông tin sản phẩm */
 .product-info {
     padding: 1rem 0.5rem;
 }

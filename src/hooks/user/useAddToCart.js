@@ -22,10 +22,9 @@ export const useAddToCart = () => {
 
         setLoading(true);
         try {
-            // --- SỬA ĐỔI TẠI ĐÂY ---
             // Kiểm tra cả 2 trường hợp tên biến để tránh null/undefined
             const payload = {
-                CustomerId: user.id, // Đảm bảo user.id đúng với claim token
+                CustomerId: user.id,
                 TenKhachHang: user.name || user.fullName || "Khách hàng",
 
                 // Lấy productId hoặc id
@@ -41,7 +40,6 @@ export const useAddToCart = () => {
                 SoLuong: quantity,
                 Price: product.price
             };
-            // -----------------------
 
             const response = await cartApi.addToCart(payload);
 
@@ -49,6 +47,7 @@ export const useAddToCart = () => {
 
             if (data && data.success) {
                 toast.success("Thêm vào giỏ hàng thành công!");
+                window.dispatchEvent(new Event('cart-updated'));
                 refetch();
                 return true;
             } else {

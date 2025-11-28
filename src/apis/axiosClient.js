@@ -7,7 +7,7 @@ const axiosClient = axios.create({
     },
 });
 
-// Interceptor (nếu có token)
+// Interceptor
 axiosClient.interceptors.request.use((config) => {
     const token = localStorage.getItem("token");
     if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -18,17 +18,17 @@ axiosClient.interceptors.request.use((config) => {
 axiosClient.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response && error.response.status === 401) {
-            // 1. Xóa token cũ
-            localStorage.removeItem("token");
-            localStorage.removeItem("user"); // Hoặc các key khác bạn lưu
+        const { status } = error.response || {};
+        const originalRequest = error.config;
 
-            // 2. Chuyển hướng về trang đăng nhập
-            // Lưu ý: Dùng window.location để reload lại app cho sạch state
-            window.location.href = "/login";
+        if (status === 401) {
+            if (originalRequest.url.includes('/login') || originalRequest.url.includes('auth/admin-login')) {
+                return Promise.reject(error);
+            }
+
+            localStorage.removeItem('access_token');
+            window.location.href = '/login';
         }
-
-        console.error("API Error:", error.response?.data || error.message);
         return Promise.reject(error);
     }
 );

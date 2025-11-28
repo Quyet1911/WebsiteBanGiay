@@ -21,6 +21,11 @@ const cartApi = {
     removeItems: (payload) => {
         const url = `${CART_API_ENDPOINT}/deleteItems`;
         return axiosClient.delete(url, { data: payload });
+    },
+
+    updateItem: (data) => {
+        const url = `${CART_API_ENDPOINT}/updateItem`;
+        return axiosClient.patch(url, data);
     }
 
 

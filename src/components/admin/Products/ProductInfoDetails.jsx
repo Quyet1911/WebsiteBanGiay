@@ -44,7 +44,7 @@ const ProductInfoDetails = ({ product, onDelete }) => {
                     <dd className="col-sm-8">{product.sizes.reduce((total, item) => total + item.inventory, 0)}</dd>
 
                     <dt className="col-sm-4 text-muted">Sale:</dt>
-                    <dd className="col-sm-8">{product.sale || 'Không'}</dd>
+                    <dd className="col-sm-8">{product.sale ? `${product.sale}%` : 'Không'}</dd>
 
                     <dt className="col-sm-12 text-muted">Mô tả:</dt>
                     <dd className="col-sm-12">{product.detail || 'Chưa có mô tả sản phẩm'}</dd>

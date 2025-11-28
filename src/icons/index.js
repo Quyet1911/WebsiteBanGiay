@@ -34,5 +34,9 @@ export { FaDongSign } from "react-icons/fa6";
 
 export { TbCurrencyDong } from "react-icons/tb";
 
-export {FaBoxOpen} from "react-icons/fa"
+export {FaBoxOpen} from "react-icons/fa";
+
+export { FaEye } from "react-icons/fa6";
+
+export { FaHeart, FaRegHeart } from "react-icons/fa";
 

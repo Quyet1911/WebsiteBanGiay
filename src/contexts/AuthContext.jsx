@@ -45,14 +45,11 @@ export const AuthProvider = ({ children }) => {
     };
 
     const loginAdmin = async (identifier, password) => {
-        // Gọi API login dành riêng cho Admin
         const response = await authApi.loginAdmin({ taiKhoan: identifier, matKhau: password });
         const { token, account } = response.data;
 
-        // Lưu token
         localStorage.setItem('token', token);
 
-        // Cập nhật state
         setUser(account);
         setIsAuthenticated(true);
 
@@ -78,7 +75,7 @@ export const AuthProvider = ({ children }) => {
 
     // Nếu đang loading, không render children
     if (loading) {
-        return <div>Loading application...</div>; // Hoặc một spinner toàn trang
+        return <div>Loading application...</div>;
     }
 
     return (

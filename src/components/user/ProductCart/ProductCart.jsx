@@ -19,18 +19,18 @@ const ProductCart = ({
     isSelected
 }) => {
 
-    const { productId, tenSanPham, anhSanPham, soLuong, price } = item;
+    const { productId, tenSanPham, anhSanPham, soLuong, price, size } = item;
 
     // ---handleIncrease và handleDecrease ---
     const handleIncrease = () => {
         const currentQuantity = parseInt(soLuong, 10) || 0;
-        onQuantityChange(productId, currentQuantity + 1);
+        onQuantityChange(productId, size, currentQuantity + 1);
     };
 
     const handleDecrease = () => {
         const currentQuantity = parseInt(soLuong, 10) || 1;
         if (currentQuantity > 1) {
-            onQuantityChange(productId, currentQuantity - 1);
+            onQuantityChange(productId, size, currentQuantity - 1);
         }
     };
 
@@ -39,17 +39,17 @@ const ProductCart = ({
         const value = e.target.value;
 
         if (value === "") {
-            onQuantityChange(productId, "");
+            onQuantityChange(productId, size, "");
             return;
         }
 
         let newValue = parseInt(value, 10);
 
         if (!isNaN(newValue) && newValue >= 1) {
-            onQuantityChange(productId, newValue);
+            onQuantityChange(productId, size, newValue);
         }
         else if (!isNaN(newValue) && newValue < 1) {
-            onQuantityChange(productId, 1);
+            onQuantityChange(productId, size, 1);
         }
     };
 
@@ -57,16 +57,16 @@ const ProductCart = ({
     const handleBlur = (e) => {
         const quantity = parseInt(soLuong, 10) || 0;
         if (quantity < 1) {
-            onQuantityChange(productId, 1);
+            onQuantityChange(productId, size, 1);
         }
     };
 
     const handleRemove = () => {
-        onRemove(productId);
+        onRemove(productId, size);
     };
 
     const handleSelect = (e) => {
-        onToggleSelect(productId, e.target.checked);
+        onToggleSelect(productId, size, e.target.checked);
     };
 
     const quantityForCalc = parseInt(soLuong, 10) || 0;
@@ -125,8 +125,8 @@ const ProductCart = ({
                     {/* THAY THẾ SPAN BẰNG INPUT */}
                     <input
                         type="number"
-                        className="quantity-input-hybrid" // Class mới
-                        value={soLuong} // Giá trị có thể là ""
+                        className="quantity-input-hybrid"
+                        value={soLuong}
                         onChange={handleQuantityInputChange}
                         onBlur={handleBlur}
                         min="1"
@@ -150,15 +150,9 @@ const ProductCart = ({
             </div>
 
             {/* Cột 6: Thao tác */}
-            <div className="col-1 text-center d-flex">
+            <div className="col-1 d-flex justify-content-center">
                 <button className="action-btn" onClick={handleRemove}>
                     <span>Xóa</span>
-                </button>
-                <button
-                    className="action-btn ms-2"
-                    onClick={() => alert('Chức năng Sửa đang được phát triển.')}
-                >
-                    <span>Sửa</span>
                 </button>
             </div>
         </div>

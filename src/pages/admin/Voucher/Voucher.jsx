@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './Voucher.css';
 
-// Import component Row
 import VoucherRow from '@components/admin/Vouchers/VoucherRow';
 
 // Import các hooks
@@ -71,7 +70,6 @@ function Voucher() {
         setIsEditing(true);
         setCurrentVoucher({
             ...voucher,
-            // Format lại ngày tháng cho input type="date"
             startDate: formatDateForInput(voucher.startDate),
             endDate: formatDateForInput(voucher.endDate),
         });
@@ -105,7 +103,6 @@ function Voucher() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        // Gắn T00:00:00 và T23:59:59 vào ngày
         const payload = {
             ...currentVoucher,
             valueVoucher: Number(currentVoucher.valueVoucher),
@@ -170,11 +167,11 @@ function Voucher() {
                                 {loading && (
                                     <tr><td colSpan="6" className="text-center p-3">Đang tải...</td></tr>
                                 )}
-                                
+
                                 {error && (
                                     <tr>
                                         <td colSpan="6" className="text-center text-danger p-3">
-                                            {error}
+                                            Hệ thống đang bảo trì
                                         </td>
                                     </tr>
                                 )}
@@ -182,19 +179,35 @@ function Voucher() {
                                 {!loading && vouchers.length === 0 && (
                                     <tr><td colSpan="6" className="text-center p-3">Không tìm thấy voucher nào.</td></tr>
                                 )}
-                                {vouchers.map(v => (
-                                    <VoucherRow
-                                        key={v.voucherId}
-                                        id={v.voucherId}
-                                        discount={v.valueVoucher}
-                                        startDate={v.startDate}
-                                        endDate={v.endDate}
-                                        status={v.isActive ? "Còn hạn" : "Hết hạn"}
-                                        quantity={v.soLuong}
-                                        onEdit={() => handleEdit(v)}
-                                        onDelete={() => handleDelete(v.voucherId)}
-                                    />
-                                ))}
+                                {vouchers.map(v => {
+                                    let statusText = "Vô hiệu hóa";
+                                    if (v.isActive) {
+                                        const now = new Date();
+                                        const end = new Date(v.endDate);
+                                        if (v.soLuong <= 0) {
+                                            statusText = "Hết số lượng";
+                                        } else if (end < now) {
+                                            statusText = "Hết hạn";
+                                        } else {
+                                            statusText = "Còn hạn";
+                                        }
+                                    }
+
+                                    return (
+                                        <VoucherRow
+                                            key={v.voucherId}
+                                            id={v.voucherId}
+                                            discount={v.valueVoucher}
+                                            type={v.typeVoucher}
+                                            startDate={v.startDate}
+                                            endDate={v.endDate}
+                                            status={statusText}
+                                            quantity={v.soLuong}
+                                            onEdit={() => handleEdit(v)}
+                                            onDelete={() => handleDelete(v.voucherId)}
+                                        />
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>
@@ -214,7 +227,7 @@ function Voucher() {
                                 value={currentVoucher.voucherId}
                                 onChange={handleChange}
                                 required
-                                disabled={isEditing} // Không cho sửa ID khi đang edit
+                                disabled={isEditing}
                             />
                         </div>
 
@@ -227,7 +240,7 @@ function Voucher() {
                                 onChange={handleChange}
                             >
                                 <option value="percent">Giảm theo %</option>
-                                <option value="fixed">Giảm tiền cố định</option>
+                                <option value="amount">Giảm tiền cố định</option>
                             </select>
                         </div>
 

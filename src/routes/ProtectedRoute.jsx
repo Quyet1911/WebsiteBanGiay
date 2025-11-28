@@ -11,7 +11,6 @@ const ProtectedRoute = ({ allowedRoles }) => {
     // 2. Nếu chưa đăng nhập -> Đá về login
     if (!isAuthenticated) return <Navigate to={"/admin" + paths.ADMIN_LOGIN} replace />;
 
-    // 3. Nếu đăng nhập rồi nhưng không phải Admin -> Đá về trang 403 hoặc Home
     if (allowedRoles && !allowedRoles.includes(user?.loaiTaiKhoan)) {
         return <Navigate to="/unauthorized" replace />;
     }

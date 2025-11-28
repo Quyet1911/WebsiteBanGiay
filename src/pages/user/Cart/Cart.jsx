@@ -1,15 +1,16 @@
-// src/pages/user/Cart/Cart.jsx
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useCart } from '@hooks/user/useCart'; // 1. Import hook
+import { useCart } from '@hooks/user/useCart';
 import { useRemoveCartItem } from '@hooks/user/useRemoveCartItem';
-import ProductCart from '@components/user/ProductCart/ProductCart'; // 2. Import component mới
+import ProductCart from '@components/user/ProductCart/ProductCart';
 import { paths } from '@routes/paths';
 import { TbCurrencyDong } from '@icons/index';
 import './Cart.css';
 import Swal from 'sweetalert2';
 
-// Hàm format tiền tệ
+import { useAuth } from '@contexts/AuthContext';
+import cartApi from '@apis/user/cartApi';
+
 const formatCurrency = (num) => {
     if (typeof num !== 'number') return '---';
     return num.toLocaleString('vi-VN');
@@ -22,24 +23,23 @@ function Cart() {
 
     const { removeItems, loading: removing } = useRemoveCartItem(refetch);
 
-    // 5. Tạo state cục bộ để quản lý giỏ hàng (cho phép xóa/cập nhật số lượng)
-    // và state cho các mục đã chọn
+    const { user } = useAuth();
+    const customerId = user?.id ?? user?.customerId;
+
+    // 5. Tạo state cục bộ để quản lý giỏ hàng 
     const [cartItems, setCartItems] = useState([]);
     const [selectedItems, setSelectedItems] = useState(new Set());
 
     // 6. Đồng bộ state cục bộ khi dữ liệu từ hook thay đổi
     useEffect(() => {
-        // Giả định initialCart là một mảng các sản phẩm
-        // Ví dụ: [{ productId: '1', name: '...', price: 100, quantity: 2, image: '...' }]
         if (Array.isArray(initialCart)) {
             setCartItems(initialCart);
         }
     }, [initialCart]);
 
-    // Helper tạo unique key
     const getUniqueKey = (id, size) => `${id}-${size}`;
 
-    // 7. Tính toán các giá trị tổng (sử dụng useMemo để tối ưu)
+    // 7. Tính toán các giá trị tổng
     const [selectedCount, subtotal] = useMemo(() => {
         let count = 0;
         let total = 0;
@@ -77,23 +77,55 @@ function Cart() {
         }
     };
 
-    const handleQuantityChange = (productId, newQuantity) => {
-        const isValidQuantity = newQuantity === "" || (Number(newQuantity) >= 1);
+    const handleQuantityChange = async (productId, size, newQuantity) => {
+        const isValidQuantity = newQuantity === "" || (Number(newQuantity) >= 1 && Number.isFinite(Number(newQuantity)));
 
         if (!isValidQuantity) return;
 
+        // 1️⃣ Update UI trước
         setCartItems(prevItems =>
             prevItems.map(item =>
-                item.productId === productId ? { ...item, soLuong: newQuantity } : item
+                item.productId === productId && item.size === size
+                    ? { ...item, soLuong: newQuantity }
+                    : item
             )
         );
 
-        console.log(`(Giả lập) Cập nhật SL: ${productId}, SL mới: ${newQuantity}`);
+        // Nếu user đang xóa hết input, chỉ update UI tạm, chưa gọi API
+        if (newQuantity === "") return;
+
+        // 2️⃣ Gọi API update "thật"
+        try {
+            if (!customerId) {
+                console.warn("Không tìm thấy customerId, không thể cập nhật giỏ hàng.");
+                return;
+            }
+
+            const payload = {
+                customerId,
+                productId,
+                currentSize: size,
+                targetSize: size,
+                newQuantity: Number(newQuantity),
+            };
+
+            await cartApi.updateItem(payload);
+            window.dispatchEvent(new Event('cart-updated'));
+            // 3️refetch để đồng bộ với backend
+            await refetch?.();
+
+        } catch (err) {
+            console.error("Lỗi khi cập nhật số lượng:", err);
+
+            // Nếu lỗi, rollback về số lượng cũ 
+            await refetch?.();
+
+            Swal.fire('Lỗi!', 'Không thể cập nhật số lượng sản phẩm.', 'error');
+        }
     };
 
     // Xóa 1 sản phẩm
     const handleRemove = async (productId, size) => {
-        // 1. Chờ người dùng bấm nút trên Swal
         const result = await Swal.fire({
             title: 'Bạn có chắc chắn muốn xóa sản phẩm?',
             text: "Hành động này không thể hoàn tác!",
@@ -105,28 +137,25 @@ function Cart() {
             cancelButtonText: 'Hủy',
         });
 
-        // 2. Nếu người dùng chọn OK (Confirmed)
+        // 2. Nếu người dùng chọn OK
         if (result.isConfirmed) {
             try {
                 // Gọi API xóa
                 const success = await removeItems([{ productId, size }]);
 
-                // 3. Nếu API trả về thành công thì mới cập nhật UI
                 if (success) {
-                    // Cập nhật State: Loại bỏ sản phẩm khỏi danh sách hiển thị
                     setCartItems(prev => prev.filter(item =>
                         !(item.productId === productId && item.size === size)
                     ));
 
-                    // Bỏ chọn sản phẩm đó (nếu đang được tick chọn)
                     handleToggleSelect(productId, size, false);
 
-                    // (Tùy chọn) Hiện thông báo thành công nhỏ
                     Swal.fire(
                         'Đã xóa!',
                         'Sản phẩm đã được xóa khỏi giỏ hàng.',
                         'success'
                     );
+                    window.dispatchEvent(new Event('cart-updated'));
                 }
             } catch (error) {
                 console.error("Lỗi khi xóa:", error);
@@ -140,7 +169,7 @@ function Cart() {
     const handleRemoveSelected = async () => {
         if (selectedCount === 0) return;
 
-        // 1. Hiển thị hộp thoại xác nhận bằng SweetAlert2
+        // 1. Hiển thị hộp thoại
         const result = await Swal.fire({
             title: `Bạn có chắc muốn xóa ${selectedCount} sản phẩm đã chọn?`,
             text: "Hành động này không thể hoàn tác!",
@@ -154,7 +183,6 @@ function Cart() {
 
         // 2. Nếu người dùng chọn "Xóa"
         if (result.isConfirmed) {
-            // Tạo danh sách các object cần xóa
             const itemsToDelete = cartItems
                 .filter(item => selectedItems.has(getUniqueKey(item.productId, item.size)))
                 .map(item => ({ productId: item.productId, size: item.size }));
@@ -185,7 +213,7 @@ function Cart() {
     const handleCheckout = () => {
         if (selectedCount === 0) return;
 
-        // Phải dùng getUniqueKey để so sánh đúng với selectedItems
+        // GetUniqueKey so sánh đúng với selectedItems
         const itemsToCheckout = cartItems.filter(item =>
             selectedItems.has(getUniqueKey(item.productId, item.size))
         );
@@ -269,7 +297,7 @@ function Cart() {
                                         className="btn-back"
                                         style={{ border: 'none', background: 'none', color: '#dc3545' }}
                                         onClick={handleRemoveSelected}
-                                        disabled={selectedCount === 0 || removing} // Disable khi đang gọi API
+                                        disabled={selectedCount === 0 || removing}
                                     >
                                         {removing ? 'Đang xóa...' : `Xóa (${selectedCount})`}
                                     </button>

@@ -6,9 +6,8 @@ import "./Analyst.css";
 
 // --- Import các hook cho phần Orders ---
 import { useFilterOrders } from "@hooks/admin/analyst/useFilterOrders";
-import { useUpdate } from "@hooks/useUpdate"; // Hook để cập nhật trạng thái
+import { useUpdate } from "@hooks/useUpdate";
 
-// --- Biến môi trường cho API endpoint ---
 const ORDERS_API_ENDPOINT = import.meta.env.VITE_API_ORDERS || "/api/Statistics";
 
 // --- Danh sách trạng thái từ hình ảnh (image_431022.png) ---
@@ -17,7 +16,7 @@ const STATUS_OPTIONS = {
     'approved': 'Đã duyệt',
     'rejected': 'Không duyệt',
     'pending_confirmation': 'Chờ xác nhận',
-    'confirmed': 'Xác nhận',
+    'confirmed': 'Đã xác nhận',
     'processing': 'Đang xử lý',
     'shipping': 'Đang giao hàng',
     'completed': 'Hoàn thành',
