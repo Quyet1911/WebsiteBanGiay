@@ -88,7 +88,6 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors("AllowFE");
 
-// Serve static files từ wwwroot
 app.UseStaticFiles();
 
 app.UseAuthentication();

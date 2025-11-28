@@ -508,58 +508,87 @@ namespace WebsiteBanGiay.Controllers
             return Ok(new { success = true, message = "Đặt lại mật khẩu thành công. Vui lòng đăng nhập với mật khẩu mới." });
         }
 
+        // [Authorize] // Yêu cầu phải có Token hợp lệ
+        // [HttpPost("change-password")]
+        // public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequestModel model)
+        // {
+        //     if (!ModelState.IsValid)
+        //         return BadRequest(ModelState);
+
+        //     // 1. Lấy User ID từ Token của người dùng đang đăng nhập
+        //     var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) 
+        //                  ?? User.FindFirstValue("UserId"); // Kiểm tra cả 2 loại claim thường dùng
+
+        //     if (string.IsNullOrEmpty(userId))
+        //     {
+        //         return Unauthorized(new { message = "Không xác định được người dùng." });
+        //     }
+        //     var result = await _authRepo.ChangePasswordAsync(userId, model.CurrentPassword, model.NewPassword);
+
+        //     if (result.Success)
+        //     {
+        //         return Ok(new { message = "Đổi mật khẩu thành công!" });
+        //     }
+        //     else
+        //     {
+        //         return BadRequest(new { message = result.Message ?? "Đổi mật khẩu thất bại. Kiểm tra lại mật khẩu cũ." });
+        //     }
+
+
+        // }
+
         [HttpPost("change-password")]
-        [Authorize]
-        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequestModel req, CancellationToken ct)
-        {
-            if (string.IsNullOrWhiteSpace(req.CurrentPassword) ||
-            string.IsNullOrWhiteSpace(req.NewPassword) ||
-            string.IsNullOrWhiteSpace(req.ConfirmPassword))
-                return BadRequest(new { message = "Vui lòng nhập đầy đủ thông tin." });
+[Authorize]
+public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequestModel req, CancellationToken ct)
+{
+    if (string.IsNullOrWhiteSpace(req.CurrentPassword) ||
+    string.IsNullOrWhiteSpace(req.NewPassword) ||
+    string.IsNullOrWhiteSpace(req.ConfirmPassword))
+        return BadRequest(new { message = "Vui lòng nhập đầy đủ thông tin." });
 
-            if (req.NewPassword != req.ConfirmPassword)
-                return BadRequest(new { field = "ConfirmPassword", message = "Xác nhận mật khẩu không khớp." });
+    if (req.NewPassword != req.ConfirmPassword)
+        return BadRequest(new { field = "ConfirmPassword", message = "Xác nhận mật khẩu không khớp." });
 
-            var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!int.TryParse(idClaim, out var userId))
-                return Unauthorized(new { message = "Không xác định người dùng." });
+    var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    if (!int.TryParse(idClaim, out var userId))
+        return Unauthorized(new { message = "Không xác định người dùng." });
 
-            var acc = await _context.AccountLists.FirstOrDefaultAsync(x => x.Id == userId, ct);
-            if (acc == null) return NotFound(new { message = "Tài khoản không tồn tại." });
+    var acc = await _context.AccountLists.FirstOrDefaultAsync(x => x.Id == userId, ct);
+    if (acc == null) return NotFound(new { message = "Tài khoản không tồn tại." });
 
-            // 3) Xác thực mật khẩu hiện tại (MatKhau đang lưu BCrypt hash)
-            //    Nếu hệ thống cũ vẫn lưu plain-text, cần migrate sang hash trước khi dùng Verify.
-            bool currentOk;
-            try
-            {
-                currentOk = BCrypt.Net.BCrypt.Verify(req.CurrentPassword, acc.MatKhau);
-            }
-            catch
-            {
-                // Trường hợp MatKhau không phải là hash hợp lệ
-                return StatusCode(500, new { message = "Dữ liệu mật khẩu không hợp lệ. Cần migrate sang lưu dạng hash." });
-            }
+    // 3) Xác thực mật khẩu hiện tại (MatKhau đang lưu BCrypt hash)
+    //    Nếu hệ thống cũ vẫn lưu plain-text, cần migrate sang hash trước khi dùng Verify.
+    bool currentOk;
+    try
+    {
+        currentOk = BCrypt.Net.BCrypt.Verify(req.CurrentPassword, acc.MatKhau);
+    }
+    catch
+    {
+        // Trường hợp MatKhau không phải là hash hợp lệ
+        return StatusCode(500, new { message = "Dữ liệu mật khẩu không hợp lệ. Cần migrate sang lưu dạng hash." });
+    }
 
-            if (!currentOk)
-                return BadRequest(new { field = "CurrentPassword", message = "Mật khẩu hiện tại không đúng." });
+    if (!currentOk)
+        return BadRequest(new { field = "CurrentPassword", message = "Mật khẩu hiện tại không đúng." });
 
-            // 4) Chặn trùng mật khẩu cũ
-            if (BCrypt.Net.BCrypt.Verify(req.NewPassword, acc.MatKhau))
-                return BadRequest(new { field = "NewPassword", message = "Mật khẩu mới không được trùng mật khẩu hiện tại." });
+    // 4) Chặn trùng mật khẩu cũ
+    if (BCrypt.Net.BCrypt.Verify(req.NewPassword, acc.MatKhau))
+        return BadRequest(new { field = "NewPassword", message = "Mật khẩu mới không được trùng mật khẩu hiện tại." });
 
-            // 5) Validate độ mạnh mật khẩu mới
-            var weakReason = ValidatePasswordStrength(req.NewPassword, acc.Email, acc.SoDienThoai, acc.TenTaiKhoan);
-            if (weakReason != null)
-                return BadRequest(new { field = "NewPassword", message = weakReason });
+    // 5) Validate độ mạnh mật khẩu mới
+    var weakReason = ValidatePasswordStrength(req.NewPassword, acc.Email, acc.SoDienThoai, acc.TenTaiKhoan);
+    if (weakReason != null)
+        return BadRequest(new { field = "NewPassword", message = weakReason });
 
-            // 6) Hash mật khẩu mới + lưu DB
-            //    WorkFactor 10–12 là hợp lý. Có thể tăng nếu server khoẻ.
-            acc.MatKhau = BCrypt.Net.BCrypt.HashPassword(req.NewPassword, workFactor: 11);
-            acc.UpdatedAt = DateTime.UtcNow;
+    // 6) Hash mật khẩu mới + lưu DB
+    //    WorkFactor 10–12 là hợp lý. Có thể tăng nếu server khoẻ.
+    acc.MatKhau = BCrypt.Net.BCrypt.HashPassword(req.NewPassword, workFactor: 11);
+    acc.UpdatedAt = DateTime.UtcNow;
 
-            await _context.SaveChangesAsync(ct);
-            return Ok(new { message = "Đổi mật khẩu thành công." });
-        }
+    await _context.SaveChangesAsync(ct);
+    return Ok(new { message = "Đổi mật khẩu thành công." });
+}
     }
 }
 
