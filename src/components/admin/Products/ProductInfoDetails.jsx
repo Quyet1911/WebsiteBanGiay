@@ -10,7 +10,8 @@ const formatCurrency = (num) => {
     return num.toLocaleString('vi-VN');
 };
 
-const ProductInfoDetails = ({ product }) => {
+const ProductInfoDetails = ({ product, onDelete }) => {
+
     if (!product) return null;
 
     return (
@@ -34,7 +35,7 @@ const ProductInfoDetails = ({ product }) => {
                     <dd className="col-sm-8">{product.productKind || 'Giày Nam, Giày Thể Thao'}</dd>
 
                     <dt className="col-sm-4 text-muted">Giá bán:</dt>
-                    <dd className="col-sm-8">{formatCurrency(product.price)} <TbCurrencyDong/></dd>
+                    <dd className="col-sm-8">{formatCurrency(product.price)} <TbCurrencyDong /></dd>
 
                     <dt className="col-sm-4 text-muted">Đã bán:</dt>
                     <dd className="col-sm-8">{(product.sizes.reduce((total, item) => total + item.quantitySell, 0))} </dd>
@@ -51,7 +52,12 @@ const ProductInfoDetails = ({ product }) => {
 
                 <div className="mt-auto pt-3">
                     <Link className="btn btn-warning me-2 rounded-5" to={paths.productFix(product.productId)}>Sửa</Link>
-                    <button className="btn btn-danger rounded-5">Xóa</button>
+                    <button
+                        className="btn btn-danger rounded-5"
+                        onClick={() => onDelete(product.productId)}
+                    >
+                        Xóa
+                    </button>
                 </div>
             </div>
         </div>

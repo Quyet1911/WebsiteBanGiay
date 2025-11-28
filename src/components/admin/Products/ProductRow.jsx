@@ -37,13 +37,13 @@ const ProductRow = ({ id, name, productKind, price, inventory, onDelete }) => {
                         Sửa
                     </Link>
 
-                    <Link
+                    <button
+                        type='button'
                         className="product-row-btn product-row-btn-delete"
                         onClick={() => onDelete(id)}
-                        style={{textDecoration: "none"}}
                     >
                         Xóa
-                    </Link>
+                    </button>
 
                     <Link
                         className="product-row-btn product-row-btn-view"
