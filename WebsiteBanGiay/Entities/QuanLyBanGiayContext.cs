@@ -319,7 +319,9 @@ public partial class QuanLyBanGiayContext : DbContext
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime")
                 .HasColumnName("created_at");
-            entity.Property(e => e.Detail).HasColumnType("text");
+            entity.Property(e => e.Detail)
+                .HasColumnType("nvarchar(max)");
+
             entity.Property(e => e.Image).HasMaxLength(255);
             entity.Property(e => e.ProductKind).HasMaxLength(255);
             entity.Property(e => e.ProductName).HasMaxLength(255);

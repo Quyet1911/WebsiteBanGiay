@@ -159,11 +159,11 @@ namespace WebsiteBanGiay.Controllers
             var usedQuery = _context.Set<OrderVoucher>()
                 .AsNoTracking()
                 .GroupBy(x => x.VoucherId)
-                .Select(g => new { g.Key, Used = g.Count() });
+                .Select(g => new { VoucherId = g.Key, Used = (int?)g.Count() });
 
             var query =
                 from v in vouchers
-                join u in usedQuery on v.VoucherId equals u.Key into gj
+                join u in usedQuery on v.VoucherId equals u.VoucherId into gj
                 from u in gj.DefaultIfEmpty()
                 select new StatisticAdminVoucherModel
                 {
@@ -177,7 +177,7 @@ namespace WebsiteBanGiay.Controllers
 
                     // SoLuong trong entity của Anh là "số lượng còn lại"
                     SoLuong = v.SoLuong,
-                    Used = u != null ? u.Used : 0
+                    Used = u.Used ?? 0
                 };
 
             // Sắp xếp
