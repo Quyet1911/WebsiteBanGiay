@@ -173,6 +173,69 @@ namespace WebsiteBanGiay.Controllers
             }
         }
 
+        // API hủy đơn hàng (từ "Chờ xác nhận" hoặc "Xác nhận" sang "Đã hủy")
+        [HttpPatch("{orderId}/cancel")]
+        public async Task<IActionResult> CancelOrder(string orderId, CancellationToken ct = default)
+        {
+            var order = await _context.Set<OrderList>()
+                .FirstOrDefaultAsync(o => o.MaDonHang == orderId, ct);
+
+            if (order == null)
+            {
+                return NotFound(new
+                {
+                    success = false,
+                    message = "Không tìm thấy đơn hàng"
+                });
+            }
+
+            // Kiểm tra trạng thái hiện tại - chỉ cho phép hủy từ 2 trạng thái này
+            var allowedStatuses = new[]
+            {
+                OrderStatusCode.Pending.ToLabel(),      // Chờ xác nhận
+                OrderStatusCode.Confirmed.ToLabel()     // Xác nhận
+            };
+
+            if (!allowedStatuses.Contains(order.TrangThaiDonHang))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = $"Không thể hủy đơn hàng ở trạng thái hiện tại: {order.TrangThaiDonHang}",
+                    currentStatus = order.TrangThaiDonHang,
+                    note = "Chỉ có thể hủy đơn hàng ở trạng thái: Chờ xác nhận hoặc Xác nhận"
+                });
+            }
+
+            // Lưu trạng thái cũ để trả về thông tin
+            var oldStatus = order.TrangThaiDonHang;
+
+            // Cập nhật trạng thái
+            order.TrangThaiDonHang = OrderStatusCode.Cancelled.ToLabel();
+
+            try
+            {
+                await _context.SaveChangesAsync(ct);
+                return Ok(new
+                {
+                    success = true,
+                    message = "Đã hủy đơn hàng thành công",
+                    orderId = order.MaDonHang,
+                    oldStatus = oldStatus,
+                    newStatus = order.TrangThaiDonHang
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Lỗi khi hủy đơn hàng",
+                    error = ex.Message
+                });
+            }
+        }
+
         // API lấy thông tin trạng thái đơn hàng
         [HttpGet("{orderId}/status")]
         public async Task<IActionResult> GetOrderStatus(string orderId, CancellationToken ct = default)
