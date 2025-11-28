@@ -4,6 +4,7 @@ import styles from "./ProductAdd.module.css";
 import { useProductAdd } from "@hooks/admin/products/useProductAdd";
 import ProductAddInfo from "@components/admin/Products/ProductAddInfo";
 import ProductAddImage from "@components/admin/Products/ProductAddImage";
+import { paths } from "@routes/paths";
 
 function ProductAdd() {
     const navigate = useNavigate();
@@ -47,7 +48,7 @@ function ProductAdd() {
             <div className="d-flex justify-content-end mt-4">
                 <button
                     className="btn btn-secondary rounded-5"
-                    onClick={() => navigate(-1)}
+                    onClick={() => navigate(`/admin${paths.ADMIN_PRODUCTS}`)}
                     disabled={isSaving}
                 >
                     Quay lại

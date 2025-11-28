@@ -53,7 +53,6 @@ function ProductFixImageUpload({
                     {productImage ? (
                         <>
                             <img
-                                // 3. Sử dụng hàm getImageUrl ở đây
                                 src={getImageUrl(productImage)}
                                 alt="Preview"
                                 className="img-fluid rounded"
@@ -84,7 +83,7 @@ function ProductFixImageUpload({
                         onChange={handleFileInputChange}
                         accept="image/jpeg,image/png,image/gif"
                     />
-                </div>
+                </div> 
             </div>
             <div className="p-4 pt-0">
                 <button

@@ -24,7 +24,7 @@ function ProductFixInfo({ product, handleChange, handleSizeChange, updateError }
                 <h5 className="card-title mb-4 d-flex align-items-center fw-bold">
                     <FaCircleInfo className="me-2 text-dark" />
                     Thông tin sản phẩm
-                </h5>
+                </h5> 
 
                 {updateError && (
                     <div className="alert alert-danger">
@@ -118,13 +118,15 @@ function ProductFixInfo({ product, handleChange, handleSizeChange, updateError }
                     <label className="form-label text-muted">Giảm giá (%)</label>
                     <div className="input-group">
                         <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             name="sale"
                             value={product.sale || ""}
                             onChange={handleChange}
-                            placeholder="Ví dụ: 10%"
+                            placeholder="Ví dụ: 10"
+                            min={0}
                         />
+                        <span className="input-group-text">%</span>
                     </div>
                 </div>
 

@@ -32,6 +32,6 @@ export const paths = {
     ADMIN_VOUCHERS: "/vouchers",
     ADMIN_CUSTOMERS: "/customers",
     
-    productDetail: (id) => `/products/${id}`,
-    productFix: (id) => `/products/fix/${id}`,
+    productDetail: (id) => `/admin/products/${id}`,
+    productFix: (id) => `/admin/products/fix/${id}`,
 };

@@ -11,6 +11,8 @@ import { useProductInfo } from "@hooks/admin/products/useProductInfo";
 
 import { paths } from "@routes/paths";
 
+import { useProductDelete } from "@hooks/admin/products/useProductDelete";
+
 function Product() {
     // Gọi hook lấy dữ liệu
     const {
@@ -21,9 +23,7 @@ function Product() {
 
     const [searchTerm, setSearchTerm] = useState("");
 
-    const handleDelete = (id) => {
-        console.log("Xóa sản phẩm:", id);
-    };
+    const { handleDeleteProduct, isDeleting } = useProductDelete();
 
     const renderTableBody = () => {
         if (productInfoLoading) {
@@ -65,10 +65,10 @@ function Product() {
                 key={p.productId}
                 id={p.productId}
                 name={p.productName}
-                category={p.productKind}
+                productKind={p.productKind}
                 price={p.price}
-                quantity={p.quantitySell}
-                onDelete={() => handleDelete(p.productId)}
+                inventory={p.sizes.reduce((total, item) => total + item.inventory, 0)}
+                onDelete={() => handleDeleteProduct(p.productId)}
             />
         ));
     };

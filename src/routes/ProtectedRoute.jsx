@@ -9,7 +9,7 @@ const ProtectedRoute = ({ allowedRoles }) => {
     if (loading) return <div className="text-center mt-5">Đang kiểm tra quyền truy cập...</div>;
 
     // 2. Nếu chưa đăng nhập -> Đá về login
-    if (!isAuthenticated) return <Navigate to={paths.ADMIN_LOGIN} replace />;
+    if (!isAuthenticated) return <Navigate to={"/admin" + paths.ADMIN_LOGIN} replace />;
 
     // 3. Nếu đăng nhập rồi nhưng không phải Admin -> Đá về trang 403 hoặc Home
     if (allowedRoles && !allowedRoles.includes(user?.loaiTaiKhoan)) {

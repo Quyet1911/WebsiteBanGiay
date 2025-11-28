@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import productFixApi from "@apis/admin/product/productFixApi";
-import axiosClient from "@apis/axiosClient";
 
 export const useProductUpdate = () => {
     const [isProcessing, setIsProcessing] = useState(false);
@@ -13,37 +12,45 @@ export const useProductUpdate = () => {
         try {
             let finalImageUrl = productData.image;
 
-            // BƯỚC 1: Upload ảnh mới 
+            // Upload ảnh mới 
             if (imageFile) {
                 const formData = new FormData();
                 formData.append("files", imageFile);
 
-                const uploadRes = await axiosClient.post('/api/Products/upload-images', formData, {
-                    headers: { 'Content-Type': 'multipart/form-data' }
-                });
+                const uploadRes = await productFixApi.uploadImage(formData);
 
-                if (uploadRes && uploadRes.imageUrls && uploadRes.imageUrls.length > 0) {
-                    finalImageUrl = uploadRes.imageUrls[0];
+                if (uploadRes && uploadRes.data.imageUrls && uploadRes.data.imageUrls.length > 0) {
+                    finalImageUrl = uploadRes.data.imageUrls[0];
                 }
             }
 
-            // BƯỚC 2: Chuẩn bị dữ liệu JSON đúng format Backend yêu cầu
+            const toSaleString = (rawSale) => {
+                if (rawSale === null || rawSale === undefined) return "";
+                const trimmed = String(rawSale).replace("%", "").trim();
+                if (trimmed === "") return "";
+                return `${trimmed}%`;
+            };
+
+            const saleString = toSaleString(productData.sale);
+
+            // Chuẩn bị dữ liệu JSON
             const payload = {
                 productId: id,
                 productName: productData.productName,
-                price: parseFloat(productData.price),
-                sale: parseInt(productData.sale) || 0,
-                detail: productData.detail,
                 productKind: productData.productKind,
+                price: Number(productData.price),
+                sale: saleString,
+                detail: productData.detail,
                 imageUrls: finalImageUrl ? [finalImageUrl] : [],
-                sizes: productData.sizes || []
+                sizes: productData.sizes || [],
+                inventory: productData.sizes.inventory
             };
 
-            // BƯỚC 3: Gọi API Update
+            // Gọi API Update
             const response = await productFixApi.update({ id, data: payload });
 
             setIsProcessing(false);
-            return response; 
+            return response;
 
         } catch (error) {
             console.error("Lỗi trong useProductUpdate:", error);

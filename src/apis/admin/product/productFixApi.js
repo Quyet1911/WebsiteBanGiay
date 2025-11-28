@@ -6,6 +6,15 @@ const productFixApi = {
         return axiosClient.get(url);
     },
 
+    uploadImage: async (formData) => {
+        const url = '/api/Products/upload-images';
+        return axiosClient.post(url, formData, {
+            headers: {
+                "Content-Type": "multipart/form-data",
+            },
+        });
+    },
+
     update: ({ id, data }) => {
         const url = `/api/Products/${id}`;
         return axiosClient.put(url, data);

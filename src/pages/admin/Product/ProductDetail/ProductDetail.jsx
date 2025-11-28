@@ -7,6 +7,8 @@ import { useProductDetail } from "@hooks/admin/products/useProductDetail";
 import ProductImageGallery from "@components/admin/Products/ProductImageGallery";
 import ProductInfoDetails from "@components/admin/Products/ProductInfoDetails";
 
+import { paths } from "@routes/paths";
+
 
 function ProductDetail() {
     const { id } = useParams();
@@ -61,7 +63,7 @@ function ProductDetail() {
 
                 {/* Nút Quay Lại */}
                 <div className="d-flex justify-content-end mt-4">
-                    <button className="btn btn-secondary rounded-5" onClick={() => navigate(-1)}>
+                    <button className="btn btn-secondary rounded-5" onClick={() => navigate(`/admin${paths.ADMIN_PRODUCTS}`)}>
                         Quay lại
                     </button>
                 </div>

@@ -32,6 +32,7 @@ function UserRouter() {
                 <Route path={paths.OTP_CODE} element={<OtpCode />} />
                 <Route path={paths.ABOUT} element={<AboutShop />} />
                 <Route path={paths.CONTACT} element={<ContactPage />} />
+                
                 {/* Các route cần bảo vệ (chỉ cho user đã đăng nhập truy cập) */}
                 <Route element={<ProtectedRoute />}>
                 <Route path={paths.CART} element={<Cart />} />

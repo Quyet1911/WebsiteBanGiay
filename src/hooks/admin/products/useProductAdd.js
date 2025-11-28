@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import productAddApi from "@apis/admin/product/productAddApi";
 import { isPositiveNumber } from "@utils/validators";
+import { paths } from "@routes/paths";
 
 // --- STATE ---
 const INITIAL_STATE = {
@@ -116,7 +117,7 @@ export const useProductAdd = () => {
             await productAddApi.create(createProductDto);
 
             toast.success("Thêm sản phẩm thành công!");
-            setTimeout(() => navigate("/admin/products"), 1500);
+            setTimeout(() => navigate(`/admin${paths.ADMIN_PRODUCTS}`), 1500);
 
         } catch (err) {
             console.error("Lỗi:", err);

@@ -50,7 +50,7 @@ const ProductInfoDetails = ({ product }) => {
                 </dl>
 
                 <div className="mt-auto pt-3">
-                    <Link className="btn btn-warning me-2 rounded-5" to={`/admin${paths.productFix(product.productId)}`}>Sửa</Link>
+                    <Link className="btn btn-warning me-2 rounded-5" to={paths.productFix(product.productId)}>Sửa</Link>
                     <button className="btn btn-danger rounded-5">Xóa</button>
                 </div>
             </div>

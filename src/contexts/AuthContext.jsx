@@ -60,7 +60,6 @@ export const AuthProvider = ({ children }) => {
     };
 
     const register = async (userData) => {
-        // API đăng ký không trả về token, chỉ đăng ký
         await authApi.register(userData);
     };
 

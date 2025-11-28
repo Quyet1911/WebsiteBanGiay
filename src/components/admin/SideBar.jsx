@@ -35,7 +35,6 @@ const Sidebar = () => {
             if (result.isConfirmed) {
                 try {
                     await logout();
-                    navigate('/admin' + paths.ADMIN_LOGIN);
                 } catch (error) {
                     console.error("Lỗi khi đăng xuất:", error);
                 }
