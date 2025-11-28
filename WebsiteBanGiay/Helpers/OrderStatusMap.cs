@@ -8,14 +8,14 @@ namespace WebsiteBanGiay.Helpers
         {
             [OrderStatusCode.Pending] = "Chờ xác nhận",
             [OrderStatusCode.Confirmed] = "Xác nhận",
-            //[OrderStatusCode.Processing] = "Đang xử lý",
+            [OrderStatusCode.Processing] = "Đang xử lý",
             [OrderStatusCode.Shipping] = "Đang giao hàng",
-            //[OrderStatusCode.Delivered] = "Đã giao hàng",
+            [OrderStatusCode.Delivered] = "Đã giao hàng",
             [OrderStatusCode.Completed] = "Hoàn tất",
-            //[OrderStatusCode.Refund] = "Hoàn tiền",
-            //[OrderStatusCode.Refunded] = "Đã hoàn tiền",
-            //[OrderStatusCode.Unpaid] = "Chưa thanh toán",
-            //[OrderStatusCode.Paid] = "Đã thanh toán",
+            [OrderStatusCode.Refund] = "Hoàn tiền",
+            [OrderStatusCode.Refunded] = "Đã hoàn tiền",
+            [OrderStatusCode.Unpaid] = "Chưa thanh toán",
+            [OrderStatusCode.Paid] = "Đã thanh toán",
             [OrderStatusCode.Cancelled] = "Đã hủy"
         };
 
