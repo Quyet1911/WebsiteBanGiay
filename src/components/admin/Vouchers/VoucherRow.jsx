@@ -68,13 +68,13 @@ const VoucherRow = ({
             </td>
 
             {/* Số lượng */}
-            <td className="voucher-cell voucher-quantity">
+            <td className="voucher-cell voucher-quantity d-flex justify-content-start">
                 {quantity ?? '---'}
             </td>
 
             {/* Hành động */}
             <td className="voucher-cell voucher-actions">
-                <div className="action-buttons">
+                <div className="actions-buttons d-flex gap-2">
                     <button className="voucher-btn btn-edit" onClick={onEdit}>
                         Sửa
                     </button>

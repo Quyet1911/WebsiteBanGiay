@@ -156,7 +156,7 @@ function Voucher() {
                             <thead>
                                 <tr>
                                     <th>ID</th>
-                                    <th>Giảm (%)</th>
+                                    <th>Giảm</th>
                                     <th>Thời gian</th>
                                     <th>Trạng thái</th>
                                     <th>Số lượng</th>
@@ -179,6 +179,7 @@ function Voucher() {
                                 {!loading && vouchers.length === 0 && (
                                     <tr><td colSpan="6" className="text-center p-3">Không tìm thấy voucher nào.</td></tr>
                                 )}
+                                
                                 {vouchers.map(v => {
                                     let statusText = "Vô hiệu hóa";
                                     if (v.isActive) {
@@ -213,7 +214,7 @@ function Voucher() {
                     </div>
                 </div>
 
-                {/* === CỘT BÊN PHẢI (FORM) === */}
+                {/* === CỘT BÊN PHẢI === */}
                 <div className="voucher-form-container">
                     <h3>{isEditing ? "Sửa Voucher" : "Thêm Voucher"}</h3>
                     <form className="voucher-form row g-3" onSubmit={handleSubmit}>
@@ -245,7 +246,7 @@ function Voucher() {
                         </div>
 
                         <div className="col-12">
-                            <label className="form-label">Giảm (%)</label>
+                            <label className="form-label">{currentVoucher.typeVoucher === 'amount' ? "Giảm cố định" : "Giảm theo %"}</label>
                             <input
                                 type="number"
                                 className="form-control"

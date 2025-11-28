@@ -14,7 +14,7 @@ export const useProductFilter = () => {
     const [filterState, setFilterState] = useState({
         category: 'Tất cả',
         priceRange: [0, MAX_PRICE_DEFAULT],
-        selectedSizes: new Set(), // Dùng Set để thao tác nhanh hơn
+        selectedSizes: new Set(),
         sortConfig: { key: null, order: 'desc' }
     });
 
@@ -23,9 +23,7 @@ export const useProductFilter = () => {
         const fetchProducts = async () => {
             setLoading(true);
             try {
-                // Gọi API lấy toàn bộ sản phẩm về để lọc client
                 const response = await productFilterApi.getAllForFilter();
-                // Kiểm tra cấu trúc response (phòng trường hợp trả về { data: [...] } hoặc [...])
                 const data = Array.isArray(response) ? response : (response.data || []);
                 setAllProducts(data);
             } catch (err) {
@@ -39,7 +37,7 @@ export const useProductFilter = () => {
         fetchProducts();
     }, []);
 
-    // --- 2. Tính toán danh sách Option (Category, Size) từ dữ liệu thực tế ---
+    // --- 2. Tính toán danh sách Option ---
     const availableOptions = useMemo(() => {
         if (!allProducts.length) return { categories: ['Tất cả'], sizes: [] };
 
@@ -67,7 +65,7 @@ export const useProductFilter = () => {
         });
 
         return {
-            categories: Array.from(categorySet), // Không sort category để "Tất cả" luôn ở đầu
+            categories: Array.from(categorySet),
             sizes: sortedSizes
         };
     }, [allProducts]);
@@ -108,7 +106,6 @@ export const useProductFilter = () => {
                 if (key === 'price') {
                     return (a.price - b.price) * multiplier;
                 }
-                // Logic sắp xếp khác nếu cần (ví dụ theo tên)
                 return 0;
             });
         }
@@ -146,9 +143,9 @@ export const useProductFilter = () => {
         allProductsCount: allProducts.length,
         loading,
         error,
-        filterState,     // Trạng thái hiện tại (để UI hiển thị active/checked)
-        availableOptions, // Danh sách Categories/Sizes có sẵn để render menu
-        handlers,        // Các hàm xử lý sự kiện
+        filterState,   
+        availableOptions, 
+        handlers,        
         constants: { MAX_PRICE: MAX_PRICE_DEFAULT }
     };
 };

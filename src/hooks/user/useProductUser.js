@@ -2,7 +2,7 @@ import { useFetch } from "@hooks/useFetch";
 import productUserApi from "@apis/user/productUserApi";
 import { useMemo } from "react";
 
-const EMPTY_PRODUCT_DETAIL = {}; // Dùng object rỗng
+const EMPTY_PRODUCT_DETAIL = {};
 
 export const useProductUser = (productId) => {
     const fetcher = useMemo(() => {

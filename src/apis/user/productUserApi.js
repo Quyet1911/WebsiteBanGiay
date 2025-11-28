@@ -13,7 +13,6 @@ const productUserApi = {
             return Promise.reject(new Error("Product ID is required."));
         }
         
-        // Tạo URL đầy đủ
         const url = `${PRODUCT_ENDPOINT}/${productId}`;
         
         return axiosClient.get(url);

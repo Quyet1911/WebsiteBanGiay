@@ -1,5 +1,3 @@
-// src/apis/user/profileUserApi.js
-
 import axiosClient from "@apis/axiosClient";
 
 const PROFILE_API_ENDPOINT = import.meta.env.VITE_API_PROFILE;

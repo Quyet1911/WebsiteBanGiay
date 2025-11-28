@@ -1,9 +1,9 @@
-// src/pages/user/ForgotPassword/ForgotPassword.jsx
+
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './ForgotPassword.css';
-import authApi from '../../../apis/authApi'; // Import API
-import { isValidEmail } from '../../../utils/validators';
+import authApi from '@apis/authApi';
+import { isValidEmail } from '@utils/validators';
 
 // Ảnh minh họa
 const forgotPasswordImageUrl = 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=1000&auto=format&fit=crop&q=60';
