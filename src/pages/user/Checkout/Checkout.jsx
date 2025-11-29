@@ -4,6 +4,7 @@ import Toast from '@components/Toast';
 import './Checkout.css';
 import payMachineIcon from '@assets/paymachine.png';
 import { TbCurrencyDong } from '@icons/index';
+import { BASE_URL } from '@constants/apiEndpoints';
 
 
 const formatCurrency = (num) => {
@@ -63,6 +64,20 @@ function Checkout() {
 
     // ----------------------------
 
+    const getImageUrl = (imgUrl) => {
+            if (!imgUrl) return '';
+    
+            if (imgUrl.startsWith('http')) return imgUrl;
+    
+            if (imgUrl instanceof File || imgUrl instanceof Blob) {
+                return URL.createObjectURL(imgUrl);
+            }
+    
+            const cleanBase = BASE_URL.replace(/\/+$/, '');
+            const cleanPath = imgUrl.replace(/^\/+/, '');
+    
+            return `${cleanBase}/${cleanPath}`;
+        };
 
     return (
         <div className="container checkout-container my-4 min-vh-100">
@@ -89,7 +104,7 @@ function Checkout() {
                 {items.map(item => (
                     <div className="row checkout-item align-items-center" key={item.productId}>
                         <div className="col-md-5 d-flex align-items-center">
-                            <img src={item.anhSanPham} alt={item.tenSanPham} className="checkout-item-image" />
+                            <img src={getImageUrl(item.anhSanPham)} alt={item.tenSanPham} className="checkout-item-image" />
                             <span className="ms-3">{item.tenSanPham}</span>
                         </div>
                         <div className="col-md-2 text-center price-text">

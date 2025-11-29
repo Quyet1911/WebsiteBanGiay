@@ -21,12 +21,11 @@ export const isValidPhone = (phone) => {
  * Kiểm tra độ dài mật khẩu (tối thiểu 6 ký tự)
  */
 export const isValidPassword = (password) => {
-    return password && password.length >= 6;
+    return password && password.length >= 8;
 };
 
 /**
- * Hàm nhận diện loại đầu vào (Dùng cho ô nhập chung)
- * Trả về: 'email' | 'phone' | 'invalid'
+ * Hàm nhận diện loại đầu vào
  */
 export const detectInputType = (input) => {
     if (!input) return 'invalid';

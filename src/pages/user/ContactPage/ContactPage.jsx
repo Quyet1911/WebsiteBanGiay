@@ -121,18 +121,6 @@ const ContactPage = () => {
                         </div>
                     </div>
                 </div>
-
-                {/* Map */}
-                <div className="contact-map mt-5">
-                    <h4 className="mb-3 text-center">Bản đồ cửa hàng</h4>
-
-                    <div className="contact-map-embed">
-                        {/* Bạn có thể thay iframe này bằng Google Maps thật */}
-                        <div className="contact-map-placeholder">
-                            Google Maps sẽ được nhúng ở đây (theo yêu cầu).
-                        </div>
-                    </div>
-                </div>
             </section>
         </div>
     );

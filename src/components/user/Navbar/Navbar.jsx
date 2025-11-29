@@ -7,6 +7,32 @@ import { paths } from "@routes/paths";
 import Swal from "sweetalert2";
 import { useCart } from '@hooks/user/useCart';
 
+import useSearchProduct from '@hooks/user/useSearchProduct';
+import useDebounce from '@hooks/useDebounce';
+import { BASE_URL } from "@constants/apiEndpoints";
+import { TbCurrencyDong } from "react-icons/tb";
+
+const formatCurrency = (num) => {
+    if (typeof num !== 'number') return '---';
+    return num.toLocaleString('vi-VN');
+};
+
+
+const getImageUrl = (imgUrl) => {
+    if (!imgUrl) return '';
+
+    if (imgUrl.startsWith('http')) return imgUrl;
+
+    if (imgUrl instanceof File || imgUrl instanceof Blob) {
+        return URL.createObjectURL(imgUrl);
+    }
+
+    const cleanBase = BASE_URL.replace(/\/+$/, '');
+    const cleanPath = imgUrl.replace(/^\/+/, '');
+
+    return `${cleanBase}/${cleanPath}`;
+};
+
 const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -67,6 +93,28 @@ const Navbar = () => {
         });
     };
 
+    const getNavLinkClass = ({ isActive }) =>
+        isActive ? "nav-link active" : "nav-link";
+
+    // ----- TImf kieems -----
+    const [searchValue, setSearchValue] = useState("");
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+    const debouncedValue = useDebounce(searchValue, 500);
+    const { searchResult, loading } = useSearchProduct(debouncedValue);
+
+    const handleSearchChange = (e) => {
+        const value = e.target.value;
+        setSearchValue(value);
+        setIsSearchOpen(!!value.trim());
+    };
+
+    const handleSelectProduct = (product) => {
+        setSearchValue("");
+        setIsSearchOpen(false);
+        navigate(paths.productUser(product.productId));
+    };
+
     return (
         <nav id="navbar" className="navbar sticky-top bg-white shadow-sm">
             <div className="container">
@@ -84,18 +132,26 @@ const Navbar = () => {
                 <ul className={`nav-menu ${isMenuOpen ? "active" : ""}`} id="navMenu">
                     {/* Các link luôn hiển thị */}
                     <li className="nav-item">
-                        <NavLink to={paths.HOMEPAGE} className="nav-link" onClick={handleClose}>
+                        <NavLink to={paths.HOMEPAGE} className={getNavLinkClass} onClick={handleClose}>
                             Trang chủ
                         </NavLink>
                     </li>
+
                     <li className="nav-item">
-                        <NavLink to={paths.CONTACT} className="nav-link" onClick={handleClose}>
+                        <NavLink to={paths.CONTACT} className={getNavLinkClass} onClick={handleClose}>
                             Liên hệ
                         </NavLink>
                     </li>
+
                     <li className="nav-item">
-                        <NavLink to={paths.ABOUT} className="nav-link" onClick={handleClose}>
+                        <NavLink to={paths.ABOUT} className={getNavLinkClass} onClick={handleClose}>
                             Giới thiệu
+                        </NavLink>
+                    </li>
+
+                    <li className="nav-item">
+                        <NavLink to={paths.PRODUCT_FILTER} className={getNavLinkClass} onClick={handleClose}>
+                            Danh mục
                         </NavLink>
                     </li>
 
@@ -103,12 +159,12 @@ const Navbar = () => {
                         // --- KHI CHƯA ĐĂNG NHẬP ---
                         <>
                             <li className="nav-item">
-                                <NavLink to={paths.REGISTER} className="nav-link" onClick={handleClose}>
+                                <NavLink to={paths.REGISTER} className={getNavLinkClass} onClick={handleClose}>
                                     Đăng ký
                                 </NavLink>
                             </li>
                             <li className="nav-item">
-                                <NavLink to={paths.LOGIN} className="nav-link" onClick={handleClose}>
+                                <NavLink to={paths.LOGIN} className={getNavLinkClass} onClick={handleClose}>
                                     Đăng nhập
                                 </NavLink>
                             </li>
@@ -118,19 +174,69 @@ const Navbar = () => {
 
                 {/* Search Box */}
                 <div className="search-section">
-                    <div className="search-box">
+                    <div className="search-box position-relative">
                         <input
                             type="text"
                             className="search-input"
                             placeholder="Tìm kiếm sản phẩm..."
+                            value={searchValue}
+                            onChange={handleSearchChange}
+                            onFocus={() => {
+                                if (searchValue.trim()) setIsSearchOpen(true);
+                            }}
+                            onBlur={() => {
+                                // delay để click được item
+                                setTimeout(() => setIsSearchOpen(false), 150);
+                            }}
                         />
                         <i className="bi bi-search search-icon"></i>
+
+                        {/* Dropdown kết quả */}
+                        {isSearchOpen && (loading || (searchResult && searchResult.length > 0)) && (
+                            <div className="search-result-dropdown">
+                                {loading && <div className="search-result-item">Đang tìm kiếm...</div>}
+
+                                {!loading && searchResult && searchResult.length === 0 && (
+                                    <div className="search-result-item">Không tìm thấy sản phẩm</div>
+                                )}
+
+                                {!loading &&
+                                    searchResult &&
+                                    searchResult.map((product) => (
+                                        <div
+                                            key={product.idSanPham || product.id}
+                                            className="search-result-item"
+                                            onMouseDown={(e) => e.preventDefault()} 
+                                            onClick={() => handleSelectProduct(product)}
+                                        >
+                                            <div className="search-result-image-wrapper">
+                                                <img
+                                                    src={getImageUrl(product.image)}
+                                                    alt={product.productName || product.name}
+                                                    className="search-result-image"
+                                                />
+                                            </div>
+
+                                            <div className="search-result-info d-flex flex-column align-items-start">
+                                                <div className="search-result-name">
+                                                    {product.productName || product.name}
+                                                </div>
+
+                                                <div className="search-result-price">
+                                                    {formatCurrency(product.price)}<TbCurrencyDong/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                            </div>
+                        )}
                     </div>
                 </div>
 
-                {/* === 6. CẬP NHẬT RIGHT ICONS === */}
+
+                {/* === RIGHT ICONS === */}
                 <div className="right-icons">
-                    {/* Các icon này chỉ hiển thị khi đã đăng nhập */}
+                    {/* chỉ hiển thị khi đã đăng nhập */}
                     {isAuthenticated && (
                         <>
                             <Link to={paths.WISHLIST} className="icon-btn" aria-label="Danh sách yêu thích">

@@ -12,14 +12,11 @@ const ORDERS_API_ENDPOINT = import.meta.env.VITE_API_ORDERS || "/api/Statistics"
 
 // --- Danh sách trạng thái từ hình ảnh (image_431022.png) ---
 const STATUS_OPTIONS = {
-    'pending': 'Chưa duyệt',
-    'approved': 'Đã duyệt',
-    'rejected': 'Không duyệt',
-    'pending_confirmation': 'Chờ xác nhận',
-    'confirmed': 'Đã xác nhận',
-    'processing': 'Đang xử lý',
+    'all': 'Tất cả',
+    'pending': 'Chưa xác nhận',
     'shipping': 'Đang giao hàng',
     'completed': 'Hoàn thành',
+    'rejected': 'Đã hủy',
 };
 
 
@@ -61,17 +58,15 @@ const Analyst = () => {
     const [searchTerm, setSearchTerm] = useState("");
 
     const [selectedStatus, setSelectedStatus] = useState("pending");
-    const [statusLabel, setStatusLabel] = useState("Chưa duyệt");
+    const [statusLabel, setStatusLabel] = useState("Tất cả");
     const [actionLoading, setActionLoading] = useState({});
 
-    // Cập nhật filterParams: Bỏ 'search' ra khỏi đây
     const [filterParams, setFilterParams] = useState({
-        statuses: ["pending"], // Chỉ lọc theo trạng thái
+        statuses: ["pending"],
     });
 
-    // --- Hooks lấy dữ liệu Orders (CẬP NHẬT) ---
+    // --- Hooks lấy dữ liệu Orders ---
 
-    // Đổi tên 'orders' thành 'allOrders' để chứa danh sách đầy đủ
     const {
         orders: allOrders,
         loading: ordersLoading,
@@ -79,7 +74,7 @@ const Analyst = () => {
         refetch: refetchOrders
     } = useFilterOrders(filterParams);
 
-    // Hook để cập nhật (Giữ nguyên)
+    // Hook để cập nhật
     const { updateData: updateOrderStatus } = useUpdate(ORDERS_API_ENDPOINT);
 
     // --- Handlers cho Orders ---
@@ -87,8 +82,8 @@ const Analyst = () => {
     const handleStatusChange = (statusKey, label) => {
         setSelectedStatus(statusKey);
         setStatusLabel(label);
-        setFilterParams({ statuses: [statusKey] }); // Chỉ cập nhật trạng thái
-        setSearchTerm(""); // Reset tìm kiếm khi đổi tab
+        setFilterParams({ statuses: [statusKey] });
+        setSearchTerm(""); 
     };
 
     // Hàm cập nhật trạng thái
@@ -99,7 +94,6 @@ const Analyst = () => {
             refetchOrders();
         } catch (err) {
             console.error(`Lỗi khi ${status} đơn hàng ${id}:`, err);
-            // alert(`Lỗi: ${err.response?.data?.message || err.message}`);
             console.warn("Giả lập cập nhật thành công (do API không hỗ trợ)");
             refetchOrders();
         } finally {
@@ -111,11 +105,9 @@ const Analyst = () => {
     const handleReject = (id) => handleUpdateStatus(id, 'rejected');
 
     // --- LOGIC LỌC ---
-    // Lọc client-side dựa trên 'allOrders' và 'searchTerm'
     const filteredOrders = (Array.isArray(allOrders) ? allOrders : []).filter((o) => {
         const term = searchTerm.toLowerCase();
 
-        // Giống Product.jsx, tìm theo ID (maDonHang) và Tên (hoTenKhachHang)
         const idMatch = o.maDonHang?.toLowerCase().includes(term);
         const nameMatch = o.hoTenKhachHang?.toLowerCase().includes(term);
 
@@ -198,21 +190,21 @@ const Analyst = () => {
                     loading={totalOrdersLoading}
                 />
                 <Stats
-                    title="Đang xử lý"
+                    title="Chưa xác nhận"
                     icon={<FaClockRotateLeft />}
                     value={totalOrders}
                     color="orange"
                     loading={totalOrdersLoading}
                 />
                 <Stats
-                    title="Đã duyệt"
+                    title="Đã hoàn tất"
                     icon={<FaChartLine />}
                     value={totalOrders}
                     color="green"
                     loading={totalOrdersLoading}
                 />
                 <Stats
-                    title="Chưa duyệt"
+                    title="Đã hủy"
                     icon={<FaX />}
                     value={totalOrders}
                     color="purple"
