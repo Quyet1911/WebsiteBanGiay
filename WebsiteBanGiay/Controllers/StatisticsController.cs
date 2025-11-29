@@ -273,7 +273,7 @@ namespace WebsiteBanGiay.Controllers
 
 
         // Thống kê số lượng đã bán cho từng sản phẩm
-        [HttpGet("statistics/products-sold")]
+        [HttpGet("products-sold")]
         public async Task<ActionResult<IEnumerable<StatisticProductSoldModel>>> GetProductsSoldStatistics()
         {
             var statistics = await _context.Sizes
@@ -300,7 +300,7 @@ namespace WebsiteBanGiay.Controllers
 
         // Thống kê đơn hàng đã bán
         // GET: api/statistics/orders-dashboard
-        [HttpGet("statistics/orders-dashboard")]
+        [HttpGet("orders-dashboard")]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<StatisticOrdersDashboardModel>> GetOrdersDashboard(
             [FromQuery] DateTime? fromDate = null,
