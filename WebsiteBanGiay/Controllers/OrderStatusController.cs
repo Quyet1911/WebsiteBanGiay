@@ -21,7 +21,7 @@ namespace WebsiteBanGiay.Controllers
         [HttpPatch("{orderId}/confirm")]
         public async Task<IActionResult> ConfirmOrder(string orderId, CancellationToken ct = default)
         {
-            var order = await _context.Set<OrderList>()
+            var order = await _context.OrderLists
                 .FirstOrDefaultAsync(o => o.MaDonHang == orderId, ct);
 
             if (order == null)
@@ -46,6 +46,7 @@ namespace WebsiteBanGiay.Controllers
 
             // Cập nhật trạng thái
             order.TrangThaiDonHang = OrderStatusCode.Confirmed.ToLabel();
+            _context.Entry(order).State = EntityState.Modified;
 
             try
             {
@@ -58,13 +59,24 @@ namespace WebsiteBanGiay.Controllers
                     newStatus = order.TrangThaiDonHang
                 });
             }
+            catch (DbUpdateException dbEx)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Lỗi khi cập nhật trạng thái đơn hàng",
+                    error = dbEx.Message,
+                    innerError = dbEx.InnerException?.Message
+                });
+            }
             catch (Exception ex)
             {
                 return StatusCode(500, new
                 {
                     success = false,
                     message = "Lỗi khi cập nhật trạng thái đơn hàng",
-                    error = ex.Message
+                    error = ex.Message,
+                    innerError = ex.InnerException?.Message
                 });
             }
         }
@@ -73,7 +85,7 @@ namespace WebsiteBanGiay.Controllers
         [HttpPatch("{orderId}/ship")]
         public async Task<IActionResult> ShipOrder(string orderId, CancellationToken ct = default)
         {
-            var order = await _context.Set<OrderList>()
+            var order = await _context.OrderLists
                 .FirstOrDefaultAsync(o => o.MaDonHang == orderId, ct);
 
             if (order == null)
@@ -98,6 +110,7 @@ namespace WebsiteBanGiay.Controllers
 
             // Cập nhật trạng thái
             order.TrangThaiDonHang = OrderStatusCode.Shipping.ToLabel();
+            _context.Entry(order).State = EntityState.Modified;
 
             try
             {
@@ -110,13 +123,24 @@ namespace WebsiteBanGiay.Controllers
                     newStatus = order.TrangThaiDonHang
                 });
             }
+            catch (DbUpdateException dbEx)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Lỗi khi cập nhật trạng thái đơn hàng",
+                    error = dbEx.Message,
+                    innerError = dbEx.InnerException?.Message
+                });
+            }
             catch (Exception ex)
             {
                 return StatusCode(500, new
                 {
                     success = false,
                     message = "Lỗi khi cập nhật trạng thái đơn hàng",
-                    error = ex.Message
+                    error = ex.Message,
+                    innerError = ex.InnerException?.Message
                 });
             }
         }
