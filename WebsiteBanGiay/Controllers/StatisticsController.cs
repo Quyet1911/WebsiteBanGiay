@@ -246,6 +246,49 @@ namespace WebsiteBanGiay.Controllers
         }
 
 
+        // Thống kê số lượng đơn hàng theo trạng thái
+        [HttpGet("orders/count-by-status")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<OrderCountStatisticsModel>> GetOrderCountByStatus(CancellationToken ct = default)
+        {
+            try
+            {
+                // Lấy label từ enum
+                var pendingLabel = OrderStatusCode.Pending.ToLabel();      // "Chờ xác nhận"
+                var completedLabel = OrderStatusCode.Completed.ToLabel();  // "Hoàn tất"
+                var cancelledLabel = OrderStatusCode.Cancelled.ToLabel();  // "Đã hủy"
+
+                // Đếm tổng số đơn hàng
+                var totalOrders = await _context.OrderLists.CountAsync(ct);
+
+                // Đếm số đơn chờ xác nhận
+                var pendingOrders = await _context.OrderLists
+                    .CountAsync(o => o.TrangThaiDonHang == pendingLabel, ct);
+
+                // Đếm số đơn đã hoàn thành
+                var completedOrders = await _context.OrderLists
+                    .CountAsync(o => o.TrangThaiDonHang == completedLabel, ct);
+
+                // Đếm số đơn đã hủy
+                var cancelledOrders = await _context.OrderLists
+                    .CountAsync(o => o.TrangThaiDonHang == cancelledLabel, ct);
+
+                return Ok(new OrderCountStatisticsModel
+                {
+                    TotalOrders = totalOrders,
+                    PendingOrders = pendingOrders,
+                    CompletedOrders = completedOrders,
+                    CancelledOrders = cancelledOrders
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting order count statistics");
+                return StatusCode(500, new { error = "Failed to get order count statistics" });
+            }
+        }
+
+
         // Thống kê số lượng sản phẩm đã bán
         [HttpGet("quantitySell/count")]
         [Authorize(Roles = "Admin")]
