@@ -210,6 +210,9 @@ public partial class QuanLyBanGiayContext : DbContext
             entity.Property(e => e.TrangThaiDonHang)
                 .HasMaxLength(255)
                 .HasColumnName("trang_thai_don_hang");
+            entity.Property(e => e.RefundReason)
+                .HasMaxLength(500)
+                .HasColumnName("refund_reason");
 
             entity.HasOne(d => d.IdKhachHangNavigation).WithMany(p => p.OrderLists)
                 .HasForeignKey(d => d.IdKhachHang)

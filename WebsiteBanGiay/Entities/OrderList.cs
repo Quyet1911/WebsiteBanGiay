@@ -17,6 +17,8 @@ public partial class OrderList
 
     public int TongTien { get; set; }
 
+    public string? RefundReason { get; set; }  // Lý do hoàn trả (nullable)
+
     public virtual AccountList IdKhachHangNavigation { get; set; } = null!;
 
     public virtual ICollection<PurchaseList> PurchaseLists { get; set; } = new List<PurchaseList>();

@@ -273,12 +273,18 @@ namespace WebsiteBanGiay.Controllers
                 var cancelledOrders = await _context.OrderLists
                     .CountAsync(o => o.TrangThaiDonHang == cancelledLabel, ct);
 
+                // Tính tổng doanh thu (chỉ từ đơn đã hoàn thành)
+                var totalRevenue = await _context.OrderLists
+                    .Where(o => o.TrangThaiDonHang == completedLabel)
+                    .SumAsync(o => (int?)o.TongTien, ct) ?? 0;
+
                 return Ok(new OrderCountStatisticsModel
                 {
                     TotalOrders = totalOrders,
                     PendingOrders = pendingOrders,
                     CompletedOrders = completedOrders,
-                    CancelledOrders = cancelledOrders
+                    CancelledOrders = cancelledOrders,
+                    TotalRevenue = totalRevenue
                 });
             }
             catch (Exception ex)

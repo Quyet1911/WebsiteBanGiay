@@ -12,8 +12,9 @@ namespace WebsiteBanGiay.Helpers
             [OrderStatusCode.Shipping] = "Đang giao hàng",
             [OrderStatusCode.Delivered] = "Đã giao hàng",
             [OrderStatusCode.Completed] = "Hoàn tất",
-            [OrderStatusCode.Refund] = "Hoàn tiền",
-            [OrderStatusCode.Refunded] = "Đã hoàn tiền",
+            [OrderStatusCode.PendingRefund] = "Chờ xác nhận hoàn trả",
+            [OrderStatusCode.Refund] = "Hoàn trả",
+            [OrderStatusCode.Refunded] = "Đã hoàn trả",
             [OrderStatusCode.Unpaid] = "Chưa thanh toán",
             [OrderStatusCode.Paid] = "Đã thanh toán",
             [OrderStatusCode.Cancelled] = "Đã hủy"
