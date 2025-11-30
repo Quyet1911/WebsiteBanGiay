@@ -49,6 +49,9 @@ builder.Services.AddSingleton<JwtTokenService>();
 // Đăng ký EmailService để gửi OTP
 builder.Services.AddScoped<IEmailService, EmailService>();
 
+// Đăng ký OrderService để xử lý đơn hàng
+builder.Services.AddScoped<IOrderService, OrderService>();
+
 // Đăng ký CheckoutService để xử lý thanh toán
 builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 
