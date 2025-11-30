@@ -599,6 +599,8 @@ namespace WebsiteBanGiay.Controllers
                     MaDonHang = o.MaDonHang,
                     IdKhachHang = o.IdKhachHang,
                     HoTenKhachHang = o.HoTenKhachHang,
+                    SoDienThoai = o.IdKhachHangNavigation.SoDienThoai,
+                    Address = o.IdKhachHangNavigation.Address,
                     NgayTaoDon = o.NgayTaoDon,
                     TrangThaiDonHang = o.TrangThaiDonHang,
                     TongTien = o.TongTien,
