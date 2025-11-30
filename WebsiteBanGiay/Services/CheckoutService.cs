@@ -52,6 +52,8 @@ namespace WebsiteBanGiay.Services
 
                 // ===== VOUCHER (giữ nguyên logic cũ) =====
                 decimal discount = 0m;
+                OrderVoucher? orderVoucher = null;
+
                 if (!string.IsNullOrWhiteSpace(req.DiscountCode))
                 {
                     var now = DateTime.UtcNow;
@@ -70,12 +72,24 @@ namespace WebsiteBanGiay.Services
 
                         discount = Math.Clamp(discount, 0m, subtotal);
                         voucher.SoLuong -= 1;
+                        _db.Update(voucher);
                     }
                 }
 
                 int tongTien = (int)Math.Clamp(subtotal - discount, 0m, int.MaxValue);
                 string hoTenKhach = cartItems.FirstOrDefault()?.TenKhachHang ?? string.Empty;
                 var maDon = TaoMaDonHang();
+
+                // Tạo OrderVoucher nếu có voucher
+                if (!string.IsNullOrWhiteSpace(req.DiscountCode))
+                {
+                    orderVoucher = new OrderVoucher
+                    {
+                        MaDonHang = maDon,
+                        VoucherId = req.DiscountCode
+                    };
+                    await _db.AddAsync(orderVoucher, ct);
+                }
 
                 var order = new OrderList
                 {
@@ -87,12 +101,15 @@ namespace WebsiteBanGiay.Services
                     TongTien = tongTien,
                     PurchaseLists = cartItems.Select(ci => new PurchaseList
                     {
+                        MaDonHang = maDon,
+                        TenKhachHang = hoTenKhach,
                         MaSanPham = ci.ProductId,
+                        TenSanPham = ci.TenSanPham,
+                        AnhSanPham = ci.AnhSanPham,
                         Size = ci.Size,
                         SoLuong = ci.SoLuong,
-                        Price = (int)Math.Clamp((decimal)ci.Price, 0m, int.MaxValue),
-                        TenSanPham = ci.TenSanPham,
-                        AnhSanPham = ci.AnhSanPham
+                        Price = ci.Price,
+                        ThoiGianMua = DateTime.Now
                     }).ToList()
                 };
 
@@ -101,11 +118,10 @@ namespace WebsiteBanGiay.Services
                 // ====== CẬP NHẬT TỒN KHO & ĐÃ BÁN ======
                 // 1) Lấy trước toàn bộ size rows cần dùng
                 var productIds = cartGroups.Select(g => g.ProductId).Distinct().ToList();
-                var sizePairs = cartGroups.Select(g => new { g.ProductId, Size = g.Size }).ToList();
+                var sizes = cartGroups.Select(g => g.Size).Distinct().ToList();
 
                 var sizeRows = await _db.Sizes
-                    .Where(s => productIds.Contains(s.ProductId) &&
-                                sizePairs.Select(p => p.Size).Contains(s.Sizes))
+                    .Where(s => productIds.Contains(s.ProductId) && sizes.Contains(s.Sizes))
                     .ToListAsync(ct);
 
                 // 2) Kiểm tra tồn kho cho tất cả items
