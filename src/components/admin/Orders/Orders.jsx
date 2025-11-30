@@ -1,52 +1,80 @@
-import React from 'react';
-import './Orders.css'; 
+import React, { useState } from 'react';
+// Import các hook và component vừa tạo
+import useOrderDetail from '@hooks/admin/analyst/useOrderDetail';
+import OrderDetail from "@pages/admin/Analyst/OrderDetail/OrderDetail";
+import { Button } from 'react-bootstrap'; // Hoặc icon Eye từ thư viện icon
 
-const Orders = ({ item }) => {
-  // Bóc tách dữ liệu từ prop 'item' cho dễ đọc
-  const { iconUrl, title, address, timestamp, id, price } = item;
+const OrdersTableComponent = ({ orders }) => { // Component chứa bảng orders
+  // 1. Khai báo hook
+  const { orderDetail, loadingDetail, getOrderDetail, clearOrderDetail } = useOrderDetail();
+  const [showModal, setShowModal] = useState(false);
 
-  // Hàm xử lý khi nhấn nút (bạn có thể truyền hàm này qua props)
-  const handleDeliverClick = () => {
-    console.log(`Đang xử lý item: ${id} - ${title}`);
-    // Thêm logic xử lý của bạn ở đây (ví dụ: gọi API)
+  // 2. Hàm xử lý khi nhấn nút xem
+  const handleViewDetail = (orderId) => {
+    setShowModal(true);
+    getOrderDetail(orderId);
+  };
+
+  // 3. Hàm đóng modal
+  const handleCloseModal = () => {
+    setShowModal(false);
+    clearOrderDetail();
   };
 
   return (
-    <div className="delivery-item-container">
-      {/* Cột 1: Icon và Tên sản phẩm */}
-      <div className="item-column item-details">
-        <img src={iconUrl} alt={title} className="item-icon" />
-        <span className="item-title">{title}</span>
+    <>
+      <div className="table-responsive">
+        <table className="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Mã ĐH</th>
+              <th>Khách hàng</th>
+              <th>Ngày đặt</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              {/* THÊM CỘT NÀY */}
+              <th className="text-center">Chi tiết</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.map((order) => (
+              <tr key={order.id}>
+                <td>#{order.id}</td>
+                <td>{order.fullName}</td>
+                <td>{new Date(order.orderDate).toLocaleDateString('vi-VN')}</td>
+                <td>{order.totalAmount.toLocaleString()} đ</td>
+                <td>
+                  <span className={`badge bg-${order.status === 'Completed' ? 'success' : 'warning'}`}>
+                    {order.status}
+                  </span>
+                </td>
+
+                {/* THÊM NÚT XEM CHI TIẾT */}
+                <td className="text-center">
+                  <Button
+                    variant="outline-primary"
+                    size="sm"
+                    onClick={() => handleViewDetail(order.id)}
+                    title="Xem chi tiết"
+                  >
+                    <i className="fa-regular fa-eye"></i> Xem
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
-      {/* Cột 2: Địa chỉ */}
-      <div className="item-column item-address">
-        {address}
-      </div>
-
-      {/* Cột 3: Thời gian */}
-      <div className="item-column item-timestamp">
-        {timestamp}
-      </div>
-
-      {/* Cột 4: ID */}
-      <div className="item-column item-id">
-        {id}
-      </div>
-
-      {/* Cột 5: Giá */}
-      <div className="item-column item-price">
-        {price}
-      </div>
-
-      {/* Cột 6: Nút Bấm */}
-      <div className="item-column item-action">
-        <button className="deliver-button" onClick={handleDeliverClick}>
-          Delive
-        </button>
-      </div>
-    </div>
+      {/* 4. Nhúng Modal OrderDetail vào cuối component */}
+      <OrderDetail
+        show={showModal}
+        handleClose={handleCloseModal}
+        order={orderDetail}
+        loading={loadingDetail}
+      />
+    </>
   );
 };
 
-export default Orders;
+export default OrdersTableComponent;

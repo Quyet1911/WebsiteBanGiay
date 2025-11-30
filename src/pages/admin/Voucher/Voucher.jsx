@@ -9,6 +9,8 @@ import { useCreateVoucher } from '@hooks/admin/vouchers/useCreateVoucher';
 import { useUpdateVoucher } from '@hooks/admin/vouchers/useUpdateVoucher';
 import { useDeleteVoucher } from '@hooks/admin/vouchers/useDeleteVoucher';
 
+import Swal from 'sweetalert2';
+
 // State ban đầu cho form
 const INITIAL_STATE = {
     voucherId: "",
@@ -77,15 +79,33 @@ function Voucher() {
 
     // Khi nhấn nút "Xóa" trên 1 hàng
     const handleDelete = async (id) => {
-        if (window.confirm(`Bạn có chắc muốn xóa voucher ${id}?`)) {
-            try {
-                await deleteVoucher(id);
-                alert("Xóa thành công!");
-                refetch();
-            } catch (err) {
-                alert("Lỗi khi xóa: " + (err.response?.data?.message || err.message));
+        Swal.fire({
+            title: `Bạn có chắc chắn muốn xóa voucher ${id}?`,
+            text: "Hành động không thể hoàn tác!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Xóa',
+            cancelButtonText: 'Hủy',
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    await deleteVoucher(id);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Đã xóa voucher',
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 1500
+                    });
+                    refetch();
+                } catch (error) {
+                    console.error("Lỗi khi xóa:", error);
+                }
             }
-        }
+        });
     };
 
     // Khi nhấn nút "Tìm kiếm"
@@ -114,10 +134,24 @@ function Voucher() {
         try {
             if (isEditing) {
                 await updateVoucher(payload.voucherId, payload);
-                alert("Cập nhật thành công!");
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Cập nhật thành công',
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 1500
+                });
             } else {
                 await createVoucher(payload);
-                alert("Thêm mới thành công!");
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Thêm mới thành công',
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 1500
+                });
             }
             clearForm();
             refetch();
@@ -179,7 +213,7 @@ function Voucher() {
                                 {!loading && vouchers.length === 0 && (
                                     <tr><td colSpan="6" className="text-center p-3">Không tìm thấy voucher nào.</td></tr>
                                 )}
-                                
+
                                 {vouchers.map(v => {
                                     let statusText = "Vô hiệu hóa";
                                     if (v.isActive) {
@@ -308,9 +342,10 @@ function Voucher() {
                             <button type="submit" className="btn btn-primary btn-submit" disabled={creating || updating}>
                                 {isEditing ? (updating ? 'Đang lưu...' : 'Lưu thông tin') : (creating ? 'Đang thêm...' : 'Lưu thông tin')}
                             </button>
+
                             {isEditing && (
                                 <button type="button" className="btn btn-secondary btn-clear" onClick={clearForm}>
-                                    Hủy (Thêm mới)
+                                    Hủy
                                 </button>
                             )}
                         </div>

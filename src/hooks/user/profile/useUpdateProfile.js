@@ -1,35 +1,32 @@
-// src/hooks/user/useUpdateProfile.js (TẠO FILE MỚI)
+// src/hooks/user/profile/useUpdateProfile.js
 
-import { useUpdate } from "@hooks/useUpdate";
+import { useState } from "react";
 import profileUserApi from "@apis/user/profileUserApi";
 
 export const useUpdateProfile = () => {
-    // Dùng hook useUpdate chung
-    const {
-        updateData,
-        loading: isUpdating,
-        error: updateError, 
-        response
-    } = useUpdate(import.meta.env.VITE_API_PROFILE);
+    const [isUpdating, setIsUpdating] = useState(false);
+    const [updateError, setUpdateError] = useState(null);
 
     const updateProfile = async (data) => {
+        setIsUpdating(true);
+        setUpdateError(null);
+
         try {
-            // Chúng ta không dùng `updateData` từ `useUpdate`
-            // vì hàm API của chúng ta (profileUserApi.updateProfile)
-            // đã xử lý logic 'multipart/form-data'
-            // Nên chúng ta gọi thẳng hàm API
             const res = await profileUserApi.updateProfile(data);
             return res;
-
         } catch (err) {
-            console.error("Lỗi từ useUpdateProfile:", err);
-            throw err; // Ném lỗi ra để component xử lý
+            // Lấy message rõ ràng từ backend nếu có
+            const backendError = err?.response?.data || err;
+            setUpdateError(backendError);
+            throw backendError;
+        } finally {
+            setIsUpdating(false);
         }
     };
 
     return {
         updateProfile,
         isUpdating,
-        updateError
+        updateError,
     };
 };

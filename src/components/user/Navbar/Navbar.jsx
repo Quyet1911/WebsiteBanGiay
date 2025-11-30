@@ -128,7 +128,7 @@ const Navbar = () => {
                     <i className="bi bi-list"></i>
                 </button>
 
-                {/* === 5. CẬP NHẬT NAVIGATION MENU === */}
+                {/* === 5. NAVIGATION MENU === */}
                 <ul className={`nav-menu ${isMenuOpen ? "active" : ""}`} id="navMenu">
                     {/* Các link luôn hiển thị */}
                     <li className="nav-item">
@@ -204,7 +204,7 @@ const Navbar = () => {
                                     searchResult &&
                                     searchResult.map((product) => (
                                         <div
-                                            key={product.idSanPham || product.id}
+                                            key={product.productId || product.id}
                                             className="search-result-item"
                                             onMouseDown={(e) => e.preventDefault()} 
                                             onClick={() => handleSelectProduct(product)}

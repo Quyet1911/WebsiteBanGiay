@@ -1,7 +1,7 @@
 import axiosClient from "@apis/axiosClient";
 
-const totalOrdersApi = {
+const statisticOrdersApi = {
     getAll: () => axiosClient.get(import.meta.env.VITE_API_TOTAL_ORDERS)
 };
 
-export default totalOrdersApi;
+export default statisticOrdersApi;

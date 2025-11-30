@@ -2,18 +2,29 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 import { paths } from './paths';
 
-const ProtectedRoute = ({ allowedRoles }) => {
+// 1. Thêm prop 'adminOnly' vào đây để phân biệt route
+const ProtectedRoute = ({ allowedRoles, adminOnly = false }) => {
     const { user, isAuthenticated, loading } = useAuth();
 
-    // 1. Nếu đang load context, hiển thị Loading thay vì trang trắng
     if (loading) return <div className="text-center mt-5">Đang kiểm tra quyền truy cập...</div>;
 
-    // 2. Nếu chưa đăng nhập -> Đá về login
-    if (!isAuthenticated) return <Navigate to={"/admin" + paths.ADMIN_LOGIN} replace />;
+    // 2. LOGIC ĐIỀU HƯỚNG ĐÚNG
+    if (!isAuthenticated) {
+        // Nếu route này dành riêng cho Admin (adminOnly=true) -> Về trang Login Admin
+        if (adminOnly) {
+            return <Navigate to={"/admin" + paths.ADMIN_LOGIN} replace />;
+        }
+        
+        // Ngược lại (User thường) -> Về trang Login User
+        return <Navigate to={paths.LOGIN} replace />;
+    }
 
+    // 3. Kiểm tra quyền (Roles)
     if (allowedRoles && !allowedRoles.includes(user?.loaiTaiKhoan)) {
         return <Navigate to="/unauthorized" replace />;
     }
+
+   
 
     return <Outlet />;
 };

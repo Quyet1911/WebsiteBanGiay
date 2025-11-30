@@ -213,7 +213,6 @@ function Cart() {
     const handleCheckout = () => {
         if (selectedCount === 0) return;
 
-        // GetUniqueKey so sánh đúng với selectedItems
         const itemsToCheckout = cartItems.filter(item =>
             selectedItems.has(getUniqueKey(item.productId, item.size))
         );

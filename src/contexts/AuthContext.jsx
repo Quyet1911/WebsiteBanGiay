@@ -73,7 +73,6 @@ export const AuthProvider = ({ children }) => {
         setIsAuthenticated(false);
     };
 
-    // Nếu đang loading, không render children
     if (loading) {
         return <div>Loading application...</div>;
     }

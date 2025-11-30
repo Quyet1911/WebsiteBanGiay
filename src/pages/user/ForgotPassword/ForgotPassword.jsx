@@ -1,11 +1,10 @@
-
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './ForgotPassword.css';
-import authApi from '@apis/authApi';
+import forgotPasswordApi from '@apis/user/forgotPasswordApi'; // Import đúng file api bạn vừa sửa
 import { isValidEmail } from '@utils/validators';
+import { paths } from '@routes/paths';
 
-// Ảnh minh họa
 const forgotPasswordImageUrl = 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=1000&auto=format&fit=crop&q=60';
 
 function ForgotPassword() {
@@ -24,7 +23,6 @@ function ForgotPassword() {
             return;
         }
 
-        // 1. Validate Email
         if (!isValidEmail(email)) {
             setError("Vui lòng nhập địa chỉ email hợp lệ.");
             return;
@@ -32,16 +30,16 @@ function ForgotPassword() {
 
         try {
             setIsLoading(true);
+            // Gọi API
+            await forgotPasswordApi.forgotPassword(email);
 
-            // 2. Gọi API gửi OTP
-            await authApi.forgotPassword(email);
-
-            // 3. Thành công -> Chuyển hướng sang trang OTP
-            navigate('/otp-code', { state: { email: email } });
+            // Thành công -> Chuyển hướng sang trang OTP, truyền theo email
+            navigate(paths.OTP_CODE, { state: { email: email } });
 
         } catch (err) {
             console.error(err);
-            setError(err.response?.data?.message || "Có lỗi xảy ra, vui lòng thử lại.");
+            const mess = err.response?.data?.message || "Có lỗi xảy ra, vui lòng thử lại.";
+            setError(mess);
         } finally {
             setIsLoading(false);
         }
@@ -50,21 +48,16 @@ function ForgotPassword() {
     return (
         <div className="forgot-password-container container-fluid vh-100 p-0">
             <div className="row h-100 g-0">
-                {/* Cột trái: Hình ảnh */}
                 <div className="col-lg-7 d-none d-lg-flex justify-content-center align-items-center forgot-password-image-col">
                     <img src={forgotPasswordImageUrl} alt="Sneaker" className="forgot-password-image" />
                 </div>
-
-                {/* Cột phải: Form */}
                 <div className="col-lg-5 d-flex justify-content-center align-items-center bg-white">
                     <div className="forgot-password-form-container">
                         <h2 className="forgot-password-title">Quên mật khẩu?</h2>
                         <p className="forgot-password-subtitle mb-4">
                             Nhập email bạn đã đăng ký để nhận mã OTP.
                         </p>
-
                         {error && <div className="alert alert-danger">{error}</div>}
-
                         <form onSubmit={handleSubmit}>
                             <div className="form-group mb-4">
                                 <input
@@ -77,7 +70,6 @@ function ForgotPassword() {
                                     disabled={isLoading}
                                 />
                             </div>
-
                             <button
                                 type="submit"
                                 className="btn btn-danger btn-submit w-100 mb-4"
@@ -86,7 +78,6 @@ function ForgotPassword() {
                                 {isLoading ? 'Đang gửi...' : 'Gửi mã OTP'}
                             </button>
                         </form>
-
                         <div className="text-center">
                             <Link to="/login" className="back-to-login-link">
                                 <i className="bi bi-arrow-left me-1"></i> Quay lại đăng nhập

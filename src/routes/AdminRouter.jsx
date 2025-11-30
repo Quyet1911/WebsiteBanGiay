@@ -7,7 +7,6 @@ import ProductDetail from "@pages/admin/Product/ProductDetail/ProductDetail";
 import ProductFix from "@pages/admin/Product/ProductFix/ProductFix";
 import ProductAdd from "@pages/admin/Product/ProductAdd/ProductAdd";
 import Voucher from "@pages/admin/Voucher/Voucher";
-import Customer from "@pages/admin/Customer/Customer";
 import LoginAdmin from "@pages/admin/Login/LoginAdmin";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -26,7 +25,6 @@ function AdminRouter() {
           <Route path={paths.ADMIN_PRODUCT_ADD} element={<ProductAdd />} />
           <Route path={paths.ADMIN_ANALYST} element={<Analyst />} />
           <Route path={paths.ADMIN_VOUCHERS} element={<Voucher />} />
-          <Route path={paths.ADMIN_CUSTOMERS} element={<Customer />} />
         </Route>
       </Route>
     </Routes>

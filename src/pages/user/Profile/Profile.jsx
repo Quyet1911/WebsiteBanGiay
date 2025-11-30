@@ -6,10 +6,14 @@ import { useUpdateProfile } from '@hooks/user/profile/useUpdateProfile';
 import './Profile.css';
 import { FiUser, FiLock, FiShoppingBag } from 'react-icons/fi';
 import { toast } from 'react-toastify';
-
+import { useLocation, useNavigate } from 'react-router-dom';
 import { paths } from '@routes/paths';
 
 function Profile() {
+
+    const location = useLocation();
+    const navigate = useNavigate();
+
     // 1. Hooks
     const { profile, loading, error, refetch } = useProfileUser();
     const { updateProfile, isUpdating } = useUpdateProfile();
@@ -27,34 +31,30 @@ function Profile() {
     const [avatarPreview, setAvatarPreview] = useState(null);
     const fileInputRef = useRef(null);
 
+    const fromCheckout = location.state?.from === 'checkout';
+    const checkoutState = location.state?.checkoutState;
+
     // 3. Effect: Tải dữ liệu từ hook vào form
     useEffect(() => {
-        // Kiểm tra profile có dữ liệu thực sự không (không chỉ là object rỗng {})
         if (profile && Object.keys(profile).length > 0) {
 
             // Hàm an toàn để xử lý ngày tháng
             const safeFormatDate = (dateValue) => {
                 if (!dateValue) return '';
-                // Nếu backend trả về DateOnly "yyyy-MM-dd", ta dùng luôn
                 if (typeof dateValue === 'string') {
-                    // Nếu có chữ T (DateTime cũ) thì cắt, không thì giữ nguyên
                     return dateValue.includes('T') ? dateValue.split('T')[0] : dateValue;
                 }
                 return '';
             };
 
             setFormData({
-                // Dùng toán tử ?. để an toàn tuyệt đối nếu key không khớp (hoa/thường)
                 tenTaiKhoan: profile.tenTaiKhoan || profile.TenTaiKhoan || '',
                 email: profile.email || profile.Email || '',
 
-                // Map key: Backend (SoDienThoai) -> Frontend (phoneNumber)
                 phoneNumber: profile.soDienThoai || profile.SoDienThoai || '',
 
-                // Map key: Backend (GioiTinh) -> Frontend (gender)
                 gender: profile.gioiTinh || profile.GioiTinh || 'Nam',
 
-                // Xử lý ngày sinh an toàn cho cả DateOnly và DateTime
                 birthday: safeFormatDate(profile.ngaySinh || profile.NgaySinh),
 
                 address: profile.address || profile.Address || '',
@@ -70,15 +70,7 @@ function Profile() {
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleFileChange = (e) => {
-        const file = e.target.files[0];
-        if (file && file.type.startsWith("image/")) {
-            setAvatarFile(file); // Lưu file
-            setAvatarPreview(URL.createObjectURL(file)); // Tạo link xem trước
-        }
-    };
 
-    // Hàm convert ngày từ yyyy-MM-dd (HTML) sang dd/MM/yyyy (Backend C#)
     const convertDateToBackendFormat = (dateString) => {
         if (!dateString) return null;
         const [year, month, day] = dateString.split('-');
@@ -97,15 +89,31 @@ function Profile() {
         };
 
         try {
-            // Gọi API update với JSON payload
-            await updateProfile(payload);
+            const res = await updateProfile(payload);
             toast.success("Cập nhật hồ sơ thành công!");
-            refetch();
+
+            await refetch(); 
+
+            if (fromCheckout && checkoutState) {
+                navigate(paths.CHECKOUT, { state: checkoutState });
+            }
+
         } catch (err) {
             console.error("Lỗi update:", err);
-            toast.error("Có lỗi xảy ra, vui lòng thử lại!");
+
+            const msg =
+                err?.message ||
+                err?.Message ||
+                err?.error ||
+                (typeof err === 'string' ? err : null);
+
+            const fieldMsg = err?.message || err?.Message;
+
+            toast.error(fieldMsg || msg || "Có lỗi xảy ra, vui lòng thử lại!");
         }
     };
+
+
 
     // 5. Render
     if (loading) {
@@ -212,36 +220,12 @@ function Profile() {
                                 <div className="col-md-6 mb-3">
                                     <label className="form-label">Ngày Sinh</label>
                                     <input
-                                        type="date" // Dùng type="date"
+                                        type="date"
                                         className="form-control"
                                         name="birthday"
                                         value={formData.birthday}
                                         onChange={handleChange}
                                     />
-                                </div>
-
-                                {/* Ảnh đại diện */}
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Ảnh đại diện</label>
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-secondary form-control"
-                                        onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                                        style={{ backgroundColor: '#f5f5f5', textAlign: 'left', color: '#6c757d' }}
-                                    >
-                                        {avatarFile ? "Chọn lại" : "Chọn hình ảnh"}
-                                    </button>
-                                    <input
-                                        type="file"
-                                        className="d-none" // Ẩn
-                                        ref={fileInputRef}
-                                        onChange={handleFileChange}
-                                        accept="image/*"
-                                    />
-                                    {/* Xem trước ảnh */}
-                                    {avatarPreview && (
-                                        <img src={avatarPreview} alt="Xem trước" className="avatar-preview mt-2" />
-                                    )}
                                 </div>
 
                                 {/* Địa chỉ */}

@@ -77,12 +77,19 @@ function ProductUser() {
         }
     }, [productDetail, allImages]);
 
+    const currentSizeInfo = useMemo(() => {
+        if (!productDetail?.sizes || !selectedSize) return null;
+        return productDetail.sizes.find(s => s.sizes === selectedSize);
+    }, [productDetail, selectedSize]);
+
     const handleAddToCart = async () => {
+        // 1. Kiểm tra chọn size
         if (!selectedSize) {
             alert('Vui lòng chọn size!');
             return;
         }
 
+        // 3. Nếu mọi điều kiện đều thỏa mãn thì mới thêm vào giỏ
         await addToCart(productDetail, selectedSize, quantity);
     };
 
@@ -149,6 +156,20 @@ function ProductUser() {
                                         {s.sizes}
                                     </button>
                                 ))}
+                            </div>
+                        </div>
+
+                        {/* Tồn kho */}
+                        <div className="product-options">
+                            <label className="option-label">Còn lại:</label>
+                            <div className="d-flex align-items-center" style={{ height: '40px' }}>
+                                {currentSizeInfo ? (
+                                    <span className="fw-bold fs-6">
+                                        {currentSizeInfo.inventory}
+                                    </span>
+                                ) : (
+                                    <span className="text-muted">--</span>
+                                )}
                             </div>
                         </div>
 

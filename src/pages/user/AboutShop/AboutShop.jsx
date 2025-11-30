@@ -30,7 +30,7 @@ const AboutShop = () => {
             <div className="col-md-6 text-center">
               <div className="about-hero-image-wrapper">
                 <img
-                  src="/images/about/hero-shoes.jpg"
+                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRg9yR6vo0oVCZ9ev3eTIlTMZmGS8NEmPAaaA&s"
                   alt="Giày sneaker"
                   className="img-fluid about-hero-image"
                 />

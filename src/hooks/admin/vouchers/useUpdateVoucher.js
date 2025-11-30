@@ -6,7 +6,6 @@ export const useUpdateVoucher = () => {
     const { updateData, loading, error, response } = useUpdate(VOUCHER_API_ENDPOINT);
 
     const updateVoucher = async (id, data) => {
-        // updateData(id, payload, method)
         return await updateData(id, data, "PUT");
     };
 

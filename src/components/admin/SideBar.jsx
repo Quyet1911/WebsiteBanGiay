@@ -68,7 +68,6 @@ const Sidebar = () => {
                     {navItem(`/admin${paths.ADMIN_PRODUCTS}`, <FiBox />, "Sản phẩm")}
                     {navItem(`/admin${paths.ADMIN_ANALYST}`, <FiPieChart />, "Thống kê")}
                     {navItem(`/admin${paths.ADMIN_VOUCHERS}`, <FiTag />, "Voucher")}
-                    {navItem(`/admin${paths.ADMIN_CUSTOMERS}`, <FiUsers />, "Người dùng")}
                 </ul>
             </nav>
 

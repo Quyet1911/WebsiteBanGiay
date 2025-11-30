@@ -1,22 +1,28 @@
-import React, { useState, useCallback } from "react";
-import { useTotalOrders } from "@hooks/admin/analyst/useTotalOrders";
+import React, { useState, useMemo } from "react";
+import { useTotalOrders } from "@hooks/admin/analyst/useStatisticOrders";
 import Stats from "@components/admin/Stats/Stats";
 import { FaBox, FaClockRotateLeft, FaChartLine, FaX, FaSearch } from "@icons/index";
 import "./Analyst.css";
 
 // --- Import các hook cho phần Orders ---
 import { useFilterOrders } from "@hooks/admin/analyst/useFilterOrders";
-import { useUpdate } from "@hooks/useUpdate";
+import { useStatusAction } from "@hooks/admin/analyst/useStatusActions";
 
-const ORDERS_API_ENDPOINT = import.meta.env.VITE_API_ORDERS || "/api/Statistics";
+import OrderRow from "@components/admin/OrderRow/OrderRow";
 
-// --- Danh sách trạng thái từ hình ảnh (image_431022.png) ---
+// --- Import Detail ---
+import useOrderDetail from "@hooks/admin/analyst/useOrderDetail";
+import OrderDetail from "@pages/admin/Analyst/OrderDetail/OrderDetail";
+
+
+// --- Danh sách trạng thái từ hình ảnh ---
 const STATUS_OPTIONS = {
     'all': 'Tất cả',
-    'pending': 'Chưa xác nhận',
-    'shipping': 'Đang giao hàng',
-    'completed': 'Hoàn thành',
-    'rejected': 'Đã hủy',
+    'Chờ xác nhận': 'Chờ xác nhận',
+    'Xác nhận': 'Đã xác nhận',
+    'Đang giao hàng': 'Đang giao hàng',
+    'Hoàn tất': 'Hoàn tất',
+    'Đã hủy': 'Đã hủy',
 };
 
 
@@ -48,71 +54,106 @@ const Analyst = () => {
     // --- State cho Stats ---
     const {
         totalOrders,
-        loading: totalOrdersLoading,
-        error: totalOrdersError
+        pendingOrders,
+        completedOrders,
+        cancelledOrders,
+        loading: statisticOrdersLoading,
+        error: statisticOrdersError
     } = useTotalOrders();
 
-    // --- State cho Orders ---
+    // --- Detail ---
+    const [showDetail, setShowDetail] = useState(false);
 
-    // Đổi tên 'searchQuery' thành 'searchTerm' để giống Product.jsx
+    const {
+        orderDetail,
+        loadingDetail,
+        getOrderDetail,
+        clearOrderDetail
+    } = useOrderDetail();
+
+    const handleViewDetail = async (orderId) => {
+        if (!orderId) return;
+        await getOrderDetail(orderId);
+        setShowDetail(true);
+    };
+
+    const handleCloseDetail = () => {
+        setShowDetail(false);
+        clearOrderDetail();
+    };
+
+    // --- State Filter & Search ---
     const [searchTerm, setSearchTerm] = useState("");
-
-    const [selectedStatus, setSelectedStatus] = useState("pending");
+    const [selectedStatusKey, setSelectedStatusKey] = useState("all");
     const [statusLabel, setStatusLabel] = useState("Tất cả");
-    const [actionLoading, setActionLoading] = useState({});
 
-    const [filterParams, setFilterParams] = useState({
-        statuses: ["pending"],
-    });
+    // --- Chuẩn bị Params để gọi API ---
+    const filterParams = useMemo(() => {
+        const params = {
+            page: 1,
+            pageSize: 100,
+            sort: 'date',
+            desc: true
+        };
+
+        // Nếu chọn status cụ thể (khác all) thì thêm vào params
+        if (selectedStatusKey !== 'all') {
+            params.statuses = [selectedStatusKey];
+        }
+        return params;
+    }, [selectedStatusKey]);
 
     // --- Hooks lấy dữ liệu Orders ---
 
     const {
-        orders: allOrders,
+        orders: fetchedOrders,
         loading: ordersLoading,
         error: ordersError,
-        refetch: refetchOrders
+        refetch: refetchOrders,
     } = useFilterOrders(filterParams);
 
-    // Hook để cập nhật
-    const { updateData: updateOrderStatus } = useUpdate(ORDERS_API_ENDPOINT);
-
-    // --- Handlers cho Orders ---
-
+    // --- Handler chọn tab trạng thái ---
     const handleStatusChange = (statusKey, label) => {
-        setSelectedStatus(statusKey);
+        setSelectedStatusKey(statusKey);
         setStatusLabel(label);
-        setFilterParams({ statuses: [statusKey] });
-        setSearchTerm(""); 
+        setSearchTerm("");
     };
 
-    // Hàm cập nhật trạng thái
-    const handleUpdateStatus = useCallback(async (id, status) => {
-        setActionLoading(prev => ({ ...prev, [id]: status }));
-        try {
-            await updateOrderStatus(id, { status: status }, "PATCH");
-            refetchOrders();
-        } catch (err) {
-            console.error(`Lỗi khi ${status} đơn hàng ${id}:`, err);
-            console.warn("Giả lập cập nhật thành công (do API không hỗ trợ)");
-            refetchOrders();
-        } finally {
-            setActionLoading(prev => ({ ...prev, [id]: false }));
-        }
-    }, [updateOrderStatus, refetchOrders]);
+    // --- Logic tìm kiếm ---
+    const displayedOrders = useMemo(() => {
+        let data = Array.isArray(fetchedOrders) ? fetchedOrders : [];
+        if (!searchTerm) return data;
 
-    const handleApprove = (id) => handleUpdateStatus(id, 'approved');
-    const handleReject = (id) => handleUpdateStatus(id, 'rejected');
-
-    // --- LOGIC LỌC ---
-    const filteredOrders = (Array.isArray(allOrders) ? allOrders : []).filter((o) => {
         const term = searchTerm.toLowerCase();
+        return data.filter((o) => {
+            const idMatch = o.maDonHang?.toLowerCase().includes(term);
+            const nameMatch = o.hoTenKhachHang?.toLowerCase().includes(term);
+            return idMatch || nameMatch;
+        });
+    }, [fetchedOrders, searchTerm]);
 
-        const idMatch = o.maDonHang?.toLowerCase().includes(term);
-        const nameMatch = o.hoTenKhachHang?.toLowerCase().includes(term);
+    // --- Helper render Badge màu sắc cho trạng thái ---
+    const renderStatusBadge = (status) => {
+        let colorClass = "bg-secondary";
 
-        return idMatch || nameMatch;
-    });
+        switch (status) {
+            case 'Chờ xác nhận': colorClass = "bg-warning"; break;
+            case 'Xác nhận': colorClass = "bg-success"; break;
+            case 'Hoàn tất': colorClass = "bg-info text-white"; break;
+            case 'Đang giao hàng': colorClass = "bg-primary"; break;
+            case 'Đã hủy': colorClass = "bg-danger"; break;
+            default: break;
+        }
+
+        // Dịch sang tiếng Việt để hiển thị
+        const displayLabel = STATUS_OPTIONS[status] || status;
+
+        return (
+            <span className={`badge ${colorClass} px-3 py-2 rounded-pill`}>
+                {displayLabel}
+            </span>
+        );
+    };
 
     // --- Hàm render <tbody> ---
     const renderTableBody = () => {
@@ -134,52 +175,49 @@ const Analyst = () => {
             );
         }
 
-        // Nếu không có kết quả sau khi lọc
-        if (filteredOrders.length === 0) {
-            return (
-                <tr>
-                    <td colSpan={6} className="loading-cell">Không có đơn hàng nào.</td>
-                </tr>
-            );
+        if (displayedOrders.length === 0) {
+            return <tr><td colSpan={6} className="text-center py-4">Không tìm thấy đơn hàng nào.</td></tr>;
         }
 
         // Render danh sách đã lọc
-        return filteredOrders.map((order, idx) => (
-            <tr key={order.maDonHang || idx}>
-                <td>{toDash(order.maDonHang)}</td>
-                <td>{toDash(order.hoTenKhachHang)}</td>
-                <td>{formatDate(order.ngayTaoDon)}</td>
-                <td>{formatCurrency(order.tongTien)}</td>
-                <td>{toDash(order.paymentMethod || "COD")}</td>
-                <td>
-                    <div className="status-actions">
-                        <button
-                            className="btn-approve"
-                            onClick={() => handleApprove(order.maDonHang)}
-                            disabled={actionLoading[order.maDonHang] || order.trangThaiDonHang === 'approved'}
-                        >
-                            {actionLoading[order.maDonHang] === 'approved' ? '...' : 'Duyệt'}
-                        </button>
-                        <button
-                            className="btn-reject"
-                            onClick={() => handleReject(order.maDonHang)}
-                            disabled={actionLoading[order.maDonHang] || order.trangThaiDonHang === 'rejected'}
-                        >
-                            {actionLoading[order.maDonHang] === 'rejected' ? '...' : 'Không duyệt'}
-                        </button>
-                    </div>
-                </td>
-            </tr>
+        return displayedOrders.map((order, idx) => (
+            <OrderRow
+                key={order.maDonHang || idx}
+                order={order}
+                toDash={toDash}
+                formatDate={formatDate}
+                formatCurrency={formatCurrency}
+                renderStatusBadge={renderStatusBadge}
+                confirmOrder={confirmOrder}
+                shipOrder={shipOrder}
+                refetchOrders={refetchOrders}
+                actionLoading={actionLoading}
+                onViewDetail={handleViewDetail}
+            />
         ));
+
+
+
     };
+
+    // ---- Chuyển trạng thái ----
+    const {
+        confirmOrder,
+        shipOrder,
+        loading: actionLoading,
+        error: actionError
+    } = useStatusAction();
+
+
+
 
     return (
         <div className="analyst-page">
             <h1 className="analyst-title">Thống kê</h1>
 
             {/* === Statistics Cards === */}
-            {totalOrdersError && (
-                <div className="alert alert-danger">{totalOrdersError.toString()}</div>
+            {statisticOrdersError && (
+                <div className="alert alert-danger">{statisticOrdersError.toString()}</div>
             )}
             <section className="stats-grid">
                 <Stats
@@ -187,28 +225,28 @@ const Analyst = () => {
                     icon={<FaBox />}
                     value={totalOrders}
                     color="yellow"
-                    loading={totalOrdersLoading}
+                    loading={statisticOrdersLoading}
                 />
                 <Stats
-                    title="Chưa xác nhận"
+                    title="Chờ xác nhận"
                     icon={<FaClockRotateLeft />}
-                    value={totalOrders}
+                    value={pendingOrders}
                     color="orange"
-                    loading={totalOrdersLoading}
+                    loading={statisticOrdersLoading}
                 />
                 <Stats
                     title="Đã hoàn tất"
                     icon={<FaChartLine />}
-                    value={totalOrders}
+                    value={completedOrders}
                     color="green"
-                    loading={totalOrdersLoading}
+                    loading={statisticOrdersLoading}
                 />
                 <Stats
                     title="Đã hủy"
                     icon={<FaX />}
-                    value={totalOrders}
+                    value={cancelledOrders}
                     color="purple"
-                    loading={totalOrdersLoading}
+                    loading={statisticOrdersLoading}
                 />
             </section>
 
@@ -222,26 +260,22 @@ const Analyst = () => {
                             <button
                                 className="btn btn-success dropdown-toggle"
                                 type="button"
-                                id="statusDropdown"
                                 data-bs-toggle="dropdown"
                                 aria-expanded="false"
                                 style={{ backgroundColor: '#22C55E', borderColor: '#22C55E' }}
                             >
                                 {statusLabel}
                             </button>
+
                             <ul className="dropdown-menu" aria-labelledby="statusDropdown">
                                 {Object.entries(STATUS_OPTIONS).map(([key, label]) => (
                                     <li key={key}>
-                                        <a
+                                        <button
                                             className="dropdown-item"
-                                            href="#"
-                                            onClick={(e) => {
-                                                e.preventDefault();
-                                                handleStatusChange(key, label);
-                                            }}
+                                            onClick={() => handleStatusChange(key, label)}
                                         >
                                             {label}
-                                        </a>
+                                        </button>
                                     </li>
                                 ))}
                             </ul>
@@ -261,10 +295,9 @@ const Analyst = () => {
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
-
                             </div>
-
                         </div>
+
                     </div>
                 </div>
 
@@ -272,12 +305,12 @@ const Analyst = () => {
                     <table className="orders-table">
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>Tên sản phẩm</th>
+                                <th>Mã đơn hàng</th>
+                                <th>Khách hàng</th>
                                 <th>Ngày tạo đơn</th>
-                                <th>Giá</th>
-                                <th>Thanh toán</th>
+                                <th>Tổng tiền</th>
                                 <th>Trạng Thái</th>
+                                <th>Hành động</th>
                             </tr>
                         </thead>
 
@@ -286,6 +319,14 @@ const Analyst = () => {
                         </tbody>
                     </table>
                 </div>
+
+                <OrderDetail
+                    show={showDetail}
+                    handleClose={handleCloseDetail}
+                    order={orderDetail}
+                    loading={loadingDetail}
+                />
+
             </section>
         </div>
     );
