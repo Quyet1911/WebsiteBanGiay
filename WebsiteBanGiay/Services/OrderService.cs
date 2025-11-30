@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WebsiteBanGiay.Entities;
 using WebsiteBanGiay.Models;
+using WebsiteBanGiay.Enums;
+using WebsiteBanGiay.Helpers;
 
 namespace WebsiteBanGiay.Services
 {
@@ -81,7 +83,7 @@ namespace WebsiteBanGiay.Services
                     IdKhachHang = req.IdKhachHang,
                     HoTenKhachHang = req.HoTenKhachHang,
                     NgayTaoDon = now,
-                    TrangThaiDonHang = "Pending",
+                    TrangThaiDonHang = OrderStatusCode.Pending.ToLabel(),
                     TongTien = (int)Math.Round(total)
                 };
                 await _context.AddAsync(order, ct);

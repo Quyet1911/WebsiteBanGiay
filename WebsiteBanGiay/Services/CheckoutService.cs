@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WebsiteBanGiay.Entities;
 using WebsiteBanGiay.Models;
+using WebsiteBanGiay.Enums;
+using WebsiteBanGiay.Helpers;
 
 namespace WebsiteBanGiay.Services
 {
@@ -81,7 +83,7 @@ namespace WebsiteBanGiay.Services
                     IdKhachHang = req.CustomerId,
                     HoTenKhachHang = hoTenKhach,
                     NgayTaoDon = DateTime.Now,
-                    TrangThaiDonHang = "Pending",
+                    TrangThaiDonHang = OrderStatusCode.Pending.ToLabel(),
                     TongTien = tongTien,
                     PurchaseLists = cartItems.Select(ci => new PurchaseList
                     {
