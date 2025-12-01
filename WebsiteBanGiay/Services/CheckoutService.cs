@@ -24,12 +24,12 @@ namespace WebsiteBanGiay.Services
 
         public async Task<CheckoutResultModel> CheckoutAsync(CheckoutRequestModel req, CancellationToken ct = default)
         {
-            if (req.ProductIds is null || req.ProductIds.Count == 0)
+            if (req.CartItemIds is null || req.CartItemIds.Count == 0)
                 return new CheckoutResultModel { Success = false, Message = "Danh sách sản phẩm trống." };
 
-            // Lấy các dòng giỏ tương ứng
+            // Lấy các dòng giỏ tương ứng theo Stt (ID của item trong giỏ)
             var cartItems = await _db.Carts
-                .Where(c => c.CustomerId == req.CustomerId && req.ProductIds.Contains(c.ProductId))
+                .Where(c => c.CustomerId == req.CustomerId && req.CartItemIds.Contains(c.Stt))
                 .ToListAsync(ct);
 
             if (cartItems.Count == 0)
