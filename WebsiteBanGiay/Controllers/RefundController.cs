@@ -32,42 +32,97 @@ namespace WebsiteBanGiay.Controllers
         {
             try
             {
+                // Validate request body
+                if (req == null)
+                {
+                    _logger.LogWarning("RequestRefund: Request body is null");
+                    return BadRequest(new RefundResponseModel
+                    {
+                        Success = false,
+                        Message = "Request body không hợp lệ"
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(req.MaDonHang))
+                {
+                    _logger.LogWarning("RequestRefund: MaDonHang is empty");
+                    return BadRequest(new RefundResponseModel
+                    {
+                        Success = false,
+                        Message = "Mã đơn hàng không được để trống"
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(req.RefundReason))
+                {
+                    _logger.LogWarning("RequestRefund: RefundReason is empty for order {OrderId}", req.MaDonHang);
+                    return BadRequest(new RefundResponseModel
+                    {
+                        Success = false,
+                        Message = "Lý do hoàn trả không được để trống"
+                    });
+                }
+
                 // Lấy user ID từ token
                 var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 if (string.IsNullOrWhiteSpace(userIdStr))
+                {
+                    _logger.LogWarning("RequestRefund: User ID claim not found");
                     return Unauthorized(new RefundResponseModel
                     {
                         Success = false,
                         Message = "Người dùng không tồn tại"
                     });
+                }
 
                 int userId = int.Parse(userIdStr);
+                _logger.LogInformation("RequestRefund: User {UserId} requesting refund for order {OrderId}", userId, req.MaDonHang);
 
                 // Tìm đơn hàng
                 var order = await _context.OrderLists
                     .FirstOrDefaultAsync(o => o.MaDonHang == req.MaDonHang && o.IdKhachHang == userId, ct);
 
                 if (order == null)
+                {
+                    _logger.LogWarning("RequestRefund: Order {OrderId} not found for user {UserId}", req.MaDonHang, userId);
                     return NotFound(new RefundResponseModel
                     {
                         Success = false,
                         Message = "Không tìm thấy đơn hàng"
                     });
+                }
+
+                _logger.LogInformation("RequestRefund: Found order {OrderId} with status '{Status}'", order.MaDonHang, order.TrangThaiDonHang);
 
                 // Kiểm tra trạng thái hiện tại phải là "Hoàn tất"
-                if (order.TrangThaiDonHang != OrderStatusCode.Completed.ToLabel())
+                var completedStatus = OrderStatusCode.Completed.ToLabel();
+                _logger.LogInformation("RequestRefund: Comparing status '{CurrentStatus}' with expected '{ExpectedStatus}'",
+                    order.TrangThaiDonHang, completedStatus);
+
+                if (order.TrangThaiDonHang != completedStatus)
+                {
+                    _logger.LogWarning("RequestRefund: Order {OrderId} has invalid status for refund: {Status}",
+                        req.MaDonHang, order.TrangThaiDonHang);
                     return BadRequest(new RefundResponseModel
                     {
                         Success = false,
                         Message = $"Chỉ có thể yêu cầu hoàn trả đơn hàng đã hoàn tất. Trạng thái hiện tại: {order.TrangThaiDonHang}"
                     });
+                }
 
                 // Cập nhật trạng thái và lý do
-                order.TrangThaiDonHang = OrderStatusCode.PendingRefund.ToLabel();
+                var pendingRefundStatus = OrderStatusCode.PendingRefund.ToLabel();
+                _logger.LogInformation("RequestRefund: Updating order {OrderId} status from '{OldStatus}' to '{NewStatus}'",
+                    order.MaDonHang, order.TrangThaiDonHang, pendingRefundStatus);
+
+                order.TrangThaiDonHang = pendingRefundStatus;
                 order.RefundReason = req.RefundReason;
 
                 _context.Entry(order).State = EntityState.Modified;
+
+                _logger.LogInformation("RequestRefund: Saving changes to database for order {OrderId}", order.MaDonHang);
                 await _context.SaveChangesAsync(ct);
+                _logger.LogInformation("RequestRefund: Successfully saved changes for order {OrderId}", order.MaDonHang);
 
                 return Ok(new RefundResponseModel
                 {
@@ -79,11 +134,14 @@ namespace WebsiteBanGiay.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error requesting refund for order {OrderId}", req.MaDonHang);
+                var orderId = req?.MaDonHang ?? "unknown";
+                _logger.LogError(ex, "Error requesting refund for order {OrderId}. Exception: {ExceptionMessage}",
+                    orderId, ex.Message);
+
                 return StatusCode(500, new RefundResponseModel
                 {
                     Success = false,
-                    Message = "Lỗi khi yêu cầu hoàn trả",
+                    Message = $"Lỗi khi yêu cầu hoàn trả: {ex.Message}",
                 });
             }
         }
@@ -255,7 +313,7 @@ namespace WebsiteBanGiay.Controllers
                 "Giao sai địa chỉ",
                 "Không còn nhu cầu",
                 "Kích cỡ không phù hợp (quá to hoặc nhỏ)",
-                "Nhầm mã màu mỹ phẩm"
+                "Nhầm mã màu sản phẩm"
             };
 
             return Ok(reasons);
