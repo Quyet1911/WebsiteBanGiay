@@ -109,6 +109,7 @@ namespace WebsiteBanGiay.Controllers
                 .Where(c => c.CustomerId == customerId)
                 .Select(c => new CartItemModel
                 {
+                    Stt = c.Stt,  // ID của item trong giỏ (dùng cho checkout)
                     ProductId = c.ProductId,
                     TenSanPham = c.TenSanPham,
                     AnhSanPham = c.AnhSanPham,
