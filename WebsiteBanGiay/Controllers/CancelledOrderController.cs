@@ -25,7 +25,7 @@ namespace WebsiteBanGiay.Controllers
 
         [HttpDelete("{maDonHang}")]
         [Authorize]
-        public async Task<IActionResult> DeleteMyOrderAndRollbackInventory(string maDonHang, CancellationToken ct = default)
+        public async Task<IActionResult> CancelMyOrderAndRollbackInventory(string maDonHang, CancellationToken ct = default)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrWhiteSpace(userIdStr))
@@ -40,16 +40,16 @@ namespace WebsiteBanGiay.Controllers
             if (order == null)
                 return NotFound(new { Success = false, Message = "Không tìm thấy đơn hàng." });
 
-            // 2) Chỉ cho phép xóa khi trạng thái còn hủy được (FE đã lọc, BE vẫn kiểm tra)
+            // 2) Chỉ cho phép hủy khi trạng thái còn hủy được (Chờ xác nhận, Xác nhận, Đang xử lý)
             var allowedStatuses = new[]
             {
-                OrderStatusCode.Pending.ToLabel(),
-                OrderStatusCode.Confirmed.ToLabel(),
-                OrderStatusCode.Processing.ToLabel()
+                OrderStatusCode.Pending.ToLabel(),      // Chờ xác nhận
+                OrderStatusCode.Confirmed.ToLabel(),    // Xác nhận
+                OrderStatusCode.Processing.ToLabel()    // Đang xử lý
             };
 
             if (!allowedStatuses.Contains(order.TrangThaiDonHang))
-                return Conflict(new { Success = false, Message = "Đơn hiện không thể hủy/xóa." });
+                return Conflict(new { Success = false, Message = "Đơn hàng ở trạng thái hiện tại không thể hủy." });
 
 
             // 3) Gom nhóm số lượng theo (MaSanPham, Size) để rollback tồn + đã bán theo size
@@ -115,21 +115,19 @@ namespace WebsiteBanGiay.Controllers
                 }
                 await _context.SaveChangesAsync(ct);
 
-                // 6) Xóa items rồi xóa order (nếu chưa cascade)
-                _context.PurchaseLists.RemoveRange(order.PurchaseLists);
-                await _context.SaveChangesAsync(ct);
-
-                _context.OrderLists.Remove(order);
+                // 6) Cập nhật trạng thái đơn hàng thành "Đã hủy" (KHÔNG xóa đơn)
+                order.TrangThaiDonHang = OrderStatusCode.Cancelled.ToLabel();
+                _context.Entry(order).State = EntityState.Modified;
                 await _context.SaveChangesAsync(ct);
 
                 await trx.CommitAsync(ct);
-                return Ok(new { Success = true, Message = "Đã hủy và xóa đơn, tồn kho/đã bán đã được cập nhật." });
+                return Ok(new { Success = true, Message = "Đã hủy đơn hàng thành công. Tồn kho và đã bán đã được cập nhật." });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Delete order failed: {Order}", maDonHang);
+                _logger.LogError(ex, "Cancel order failed: {Order}", maDonHang);
                 await trx.RollbackAsync(ct);
-                return StatusCode(500, new { Success = false, Message = "Có lỗi xảy ra khi xử lý hủy/xóa đơn." });
+                return StatusCode(500, new { Success = false, Message = "Có lỗi xảy ra khi hủy đơn hàng." });
             }
         }
     }
