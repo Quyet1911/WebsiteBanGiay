@@ -7,9 +7,8 @@ const forgotPasswordApi = {
         return axiosClient.post('/api/Auth/forgot-password', { email: email });
     },
 
-    // 2. Gửi yêu cầu đặt lại mật khẩu (kèm OTP và mật khẩu mới)
+    // 2. Gửi yêu cầu đặt lại mật khẩu
     resetPassword: (data) => {
-        // Backend mong đợi: { email, otp, newPassword, confirmPassword }
         return axiosClient.post('/api/Auth/reset-password', data);
     }
 };

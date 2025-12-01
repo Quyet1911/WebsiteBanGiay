@@ -151,7 +151,7 @@ function Profile() {
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/orders">
+                                <Link to="/buy-history">
                                     <FiShoppingBag /> Đơn mua hàng
                                 </Link>
                             </li>

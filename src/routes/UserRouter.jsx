@@ -15,6 +15,7 @@ import ProductUser from "@pages/user/ProductUser/ProductUser";
 import ProductFilter from "@pages/user/ProductFilter/ProductFilter";
 import AboutShop from "@pages/user/AboutShop/AboutShop";
 import ContactPage from "@pages/user/ContactPage/ContactPage";
+import BuyHistory from "@pages/user/BuyHistory/BuyHistory";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -32,18 +33,19 @@ function UserRouter() {
                 <Route path={paths.OTP_CODE} element={<OtpCode />} />
                 <Route path={paths.ABOUT} element={<AboutShop />} />
                 <Route path={paths.CONTACT} element={<ContactPage />} />
-                
-                {/* Các route cần bảo vệ (chỉ cho user đã đăng nhập truy cập) */}
-                <Route element={<ProtectedRoute />}>
-                <Route path={paths.CART} element={<Cart />} />
-                <Route path={paths.WISHLIST} element={<WishList />} />
-                <Route path={paths.CHECKOUT} element={<Checkout />} />
-                <Route path={paths.PROFILE} element={<Profile />} />
-                <Route path={paths.CHANGE_PASSWORD} element={<ChangePassword />} />
-                </Route>
 
                 <Route path={paths.PRODUCT_USER} element={<ProductUser />} />
                 <Route path={paths.PRODUCT_FILTER} element={<ProductFilter />} />
+
+                {/* Các route cần bảo vệ (chỉ cho user đã đăng nhập truy cập) */}
+                <Route element={<ProtectedRoute />}>
+                    <Route path={paths.CART} element={<Cart />} />
+                    <Route path={paths.WISHLIST} element={<WishList />} />
+                    <Route path={paths.CHECKOUT} element={<Checkout />} />
+                    <Route path={paths.PROFILE} element={<Profile />} />
+                    <Route path={paths.CHANGE_PASSWORD} element={<ChangePassword />} />
+                    <Route path={paths.BUY_HISTORY} element={<BuyHistory />} />
+                </Route>
             </Route>
         </Routes>
     );

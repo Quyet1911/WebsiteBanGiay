@@ -1,0 +1,146 @@
+/* ===== Backdrop mờ tối ===== */
+.order-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1100;
+    animation: fadeIn 0.2s ease-out;
+}
+
+/* ===== Khối modal chính ===== */
+.order-modal {
+    background: white;
+    width: 95%;
+    max-width: 780px;
+    max-height: 85vh;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: scaleIn 0.25s ease-out;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+/* ===== Header ===== */
+.order-modal-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid #eee;
+    background: #fafafa;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.order-modal-header h5 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* Close button */
+.order-modal-header .btn-close {
+    background: none;
+    border: none;
+    font-size: 26px;
+    cursor: pointer;
+    line-height: 1;
+    font-weight: 300;
+    color: #444;
+}
+
+.order-modal-header .btn-close:hover {
+    color: #000;
+}
+
+/* ===== Body ===== */
+.order-modal-body {
+    padding: 18px 22px;
+    overflow-y: auto;
+}
+
+/* ===== Footer ===== */
+.order-modal-footer {
+    padding: 16px 22px;
+    border-top: 1px solid #eee;
+    background: #fafafa;
+}
+
+/* ===== Card từng sản phẩm ===== */
+.order-detail-card {
+    display: flex;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #f0f0f0;
+    transition: 0.2s;
+}
+
+.order-detail-card:hover {
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+/* ===== Info text ===== */
+.order-detail-info {
+    padding: 18px;
+    font-size: 15px;
+}
+
+.order-detail-info p {
+    margin: 4px 0;
+    line-height: 1.5;
+}
+
+.order-detail-info strong {
+    font-weight: 600;
+}
+
+/* ===== Ảnh sản phẩm ===== */
+.order-detail-image-wrapper {
+    background: #fafafa;
+    width: 170px;
+    min-width: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.order-detail-image {
+    max-width: 150px;
+    max-height: 150px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+/* ===== Tổng tiền ===== */
+.order-total-text {
+    font-size: 17px;
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+/* ===== Animation ===== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}

@@ -14,6 +14,12 @@ import OrderRow from "@components/admin/OrderRow/OrderRow";
 import useOrderDetail from "@hooks/admin/analyst/useOrderDetail";
 import OrderDetail from "@pages/admin/Analyst/OrderDetail/OrderDetail";
 
+//---Refund---
+import RefundReasonModal from "@pages/admin/Analyst/RefundReasonModal/RefundReasonModal";
+import { useRefundApproval } from "@hooks/admin/analyst/useRefundApproval";
+import Swal from "sweetalert2";
+
+
 
 // --- Danh sách trạng thái từ hình ảnh ---
 const STATUS_OPTIONS = {
@@ -23,6 +29,7 @@ const STATUS_OPTIONS = {
     'Đang giao hàng': 'Đang giao hàng',
     'Hoàn tất': 'Hoàn tất',
     'Đã hủy': 'Đã hủy',
+    'Chờ xác nhận hoàn trả': 'Chờ xác nhận hoàn trả',
 };
 
 
@@ -80,6 +87,20 @@ const Analyst = () => {
     const handleCloseDetail = () => {
         setShowDetail(false);
         clearOrderDetail();
+    };
+
+    // --- Refund Reason Modal ---
+    const [showRefundReason, setShowRefundReason] = useState(false);
+    const [refundOrder, setRefundOrder] = useState(null);
+
+    const handleOpenRefundReason = (order) => {
+        setRefundOrder(order);
+        setShowRefundReason(true);
+    };
+
+    const handleCloseRefundReason = () => {
+        setRefundOrder(null);
+        setShowRefundReason(false);
     };
 
     // --- State Filter & Search ---
@@ -193,6 +214,9 @@ const Analyst = () => {
                 refetchOrders={refetchOrders}
                 actionLoading={actionLoading}
                 onViewDetail={handleViewDetail}
+                onShowRefundReason={handleOpenRefundReason}
+                onApproveRefund={handleApproveRefund}
+                onRejectRefund={handleRejectRefund}
             />
         ));
 
@@ -208,6 +232,73 @@ const Analyst = () => {
         error: actionError
     } = useStatusAction();
 
+
+    //Refund
+    const {
+        approveRefund,
+        rejectRefund,
+        loading: refundActionLoading,
+    } = useRefundApproval();
+
+    const combinedActionLoading = actionLoading || refundActionLoading;
+
+    const handleApproveRefund = async (order) => {
+        const id = order.maDonHang || order.orderId || order.idDonHang;
+        if (!id) return;
+
+        const ok = window.confirm(`Chấp nhận hoàn trả cho đơn ${id}?`);
+        if (!ok) return;
+
+        try {
+            const result = await approveRefund(id);
+            Swal.fire({
+                icon: "success",
+                title: "Đã chấp nhận hoàn trả",
+                text: result?.message || "",
+                toast: true,
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 1500,
+                timerProgressBar: true,
+            });
+            refetchOrders();
+        } catch (err) {
+            Swal.fire({
+                icon: "error",
+                title: "Lỗi",
+                text: err?.message || "Không thể chấp nhận hoàn trả.",
+            });
+        }
+    };
+
+    const handleRejectRefund = async (order) => {
+        const id = order.maDonHang || order.orderId || order.idDonHang;
+        if (!id) return;
+
+        const ok = window.confirm(`Từ chối hoàn trả cho đơn ${id}?`);
+        if (!ok) return;
+
+        try {
+            const result = await rejectRefund(id);
+            Swal.fire({
+                icon: "success",
+                title: "Đã từ chối hoàn trả",
+                text: result?.message || "",
+                toast: true,
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 1500,
+                timerProgressBar: true,
+            });
+            refetchOrders();
+        } catch (err) {
+            Swal.fire({
+                icon: "error",
+                title: "Lỗi",
+                text: err?.message || "Không thể từ chối hoàn trả.",
+            });
+        }
+    };
 
 
 
@@ -326,6 +417,13 @@ const Analyst = () => {
                     order={orderDetail}
                     loading={loadingDetail}
                 />
+
+                <RefundReasonModal
+                    open={showRefundReason}
+                    onClose={handleCloseRefundReason}
+                    order={refundOrder}
+                />
+
 
             </section>
         </div>

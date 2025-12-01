@@ -220,7 +220,7 @@ function Cart() {
         navigate(paths.CHECKOUT, {
             state: {
                 items: itemsToCheckout,
-                subtotal: subtotal
+                subtotal: subtotal,
             }
         });
     };

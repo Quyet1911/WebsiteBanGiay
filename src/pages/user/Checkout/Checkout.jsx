@@ -10,14 +10,24 @@ import { toast } from 'react-toastify';
 import { useCheckoutVouchers } from '@hooks/user/useCheckoutVouchers';
 import { useProfileUser } from "@hooks/user/profile/useProfileUser";
 
-// --- IMPORT MỚI ---
 import { useBuy } from '@hooks/user/useBuy';
 import cartApi from '@apis/user/cartApi';
-// -----------------
+import Swal from 'sweetalert2';
 
 const formatCurrency = (num) => {
     if (typeof num !== 'number') return '---';
     return num.toLocaleString('vi-VN');
+};
+
+const getImageUrl = (imgUrl) => {
+    if (!imgUrl) return '';
+    if (imgUrl.startsWith('http')) return imgUrl;
+    if (imgUrl instanceof File || imgUrl instanceof Blob) {
+        return URL.createObjectURL(imgUrl);
+    }
+    const cleanBase = BASE_URL.replace(/\/+$/, '');
+    const cleanPath = imgUrl.replace(/^\/+/, '');
+    return `${cleanBase}/${cleanPath}`;
 };
 
 const VIETQR_BANK_ID = '970418';
@@ -96,6 +106,7 @@ function Checkout() {
     }, [initialSubtotal, shippingFee, discount]);
 
     // --- HÀM XỬ LÝ ĐẶT HÀNG CHÍNH ---
+    // --- HÀM XỬ LÝ ĐẶT HÀNG CHÍNH ---
     const handlePlaceOrder = async (e) => {
         e.preventDefault();
 
@@ -106,19 +117,21 @@ function Checkout() {
             toast.warn("Bạn chưa cập nhật số điện thoại và địa chỉ");
             navigate(paths.PROFILE, {
                 state: {
-                    from: 'checkout',
-                    checkoutState: { items, subtotal: initialSubtotal }
-                }
+                    from: "checkout",
+                    checkoutState: { items, subtotal: initialSubtotal },
+                },
             });
             return;
         }
 
         // 2. Chuẩn bị payload theo CheckoutRequestModel
         const checkoutPayload = {
-            CustomerId: shippingInfo.id,
-            ProductIds: items.map(item => item.productId),
-            DiscountCode: selectedVoucher ? selectedVoucher.voucherId : null   // hoặc voucherCode, tuỳ backend/FE bạn
+            customerId: shippingInfo.id,
+            cartItemIds: items.map((item) => item.stt),
+            discountCode: selectedVoucher ? selectedVoucher.code : null,
         };
+
+        console.log("Checkout payload:", checkoutPayload);
 
         // 3. Gọi API Đặt hàng
         const res = await buyOrder(checkoutPayload);
@@ -128,17 +141,22 @@ function Checkout() {
             try {
                 const removePayload = {
                     customerId: shippingInfo.id,
-                    Items: items.map(item => ({
+                    Items: items.map((item) => ({
                         ProductId: item.productId,
-                        Size: item.size
-                    }))
+                        Size: item.size,
+                    })),
                 };
 
                 await cartApi.removeItems(removePayload);
                 console.log("Đã xóa sản phẩm khỏi giỏ hàng");
             } catch (error) {
-                console.error("Lỗi khi xóa giỏ hàng (đơn hàng vẫn được tạo):", error);
+                console.error(
+                    "Lỗi khi xóa giỏ hàng (đơn hàng vẫn được tạo):",
+                    error
+                );
             }
+
+            window.dispatchEvent(new Event("cart-updated"));
 
             // 5. Hiển thị thông báo và chuyển hướng
             setIsOrderSuccess(true);
@@ -151,8 +169,8 @@ function Checkout() {
                 navigate(paths.CART);
             }, 3000);
         }
-
     };
+
     // --------------------------------
 
     if (items.length === 0 && !isOrderSuccess) {
@@ -162,16 +180,6 @@ function Checkout() {
 
     const qrImageUrl = `https://img.vietqr.io/image/${VIETQR_BANK_ID}-${VIETQR_ACCOUNT_NO}-compact.png?amount=${total}&addInfo=${encodeURIComponent(VIETQR_DESC_PREFIX)}&accountName=${encodeURIComponent('Ten Chu Tai Khoan')}`;
 
-    const getImageUrl = (imgUrl) => {
-        if (!imgUrl) return '';
-        if (imgUrl.startsWith('http')) return imgUrl;
-        if (imgUrl instanceof File || imgUrl instanceof Blob) {
-            return URL.createObjectURL(imgUrl);
-        }
-        const cleanBase = BASE_URL.replace(/\/+$/, '');
-        const cleanPath = imgUrl.replace(/^\/+/, '');
-        return `${cleanBase}/${cleanPath}`;
-    };
 
     return (
         <div className="container checkout-container my-4 min-vh-100">

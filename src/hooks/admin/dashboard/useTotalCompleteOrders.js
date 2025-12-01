@@ -5,7 +5,7 @@ export const useTotalCompleteOrders = () => {
     const { data, loading, error, refetch } = useFetch(totalCompleteOrdersApi.getAll, []);
 
     return {
-        totalCompleteOrders: data?.totalCompletedOrders,
+        totalCompleteOrders: data?.totalOrders,
         loading,
         error,
         refetch,

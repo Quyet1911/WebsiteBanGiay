@@ -1,0 +1,96 @@
+/* ====== Sidebar trạng thái đơn hàng (BuyHistory) ====== */
+
+.order-status-nav {
+    list-style: none;
+    padding-left: 1.5rem;
+    margin-top: 0.5rem;
+}
+
+.order-status-nav li {
+    margin-bottom: 0.75rem;
+}
+
+.order-status-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0.95rem;
+    color: #6c757d;
+    font-weight: 500;
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
+}
+
+.order-status-nav li.active .order-status-btn {
+    color: #dc3545;
+    font-weight: 600;
+}
+
+/* ====== Danh sách đơn hàng (BuyHistory) ====== */
+
+.order-history-list {
+    margin-top: 1rem;
+}
+
+/* Header giống thanh trắng phía trên trong hình */
+.order-history-header {
+    display: flex;
+    align-items: center;
+    padding: 0.9rem 1.5rem;
+    margin-bottom: 1rem;
+    background-color: #ffffff;
+}
+
+.order-history-item {
+    display: flex;
+    align-items: center;
+    padding: 0.9rem 1.5rem;
+    margin-bottom: 0.9rem;
+    background-color: #ffffff;
+}
+
+/* Các cột: width giống giống nhau để canh hàng thẳng */
+.order-history-header .col-product,
+.order-history-item .col-product {
+    flex: 1;
+}
+
+.order-history-header .col-date,
+.order-history-item .col-date {
+    width: 140px;
+}
+
+.order-history-header .col-total,
+.order-history-item .col-total {
+    width: 140px;
+}
+
+.order-history-header .col-status,
+.order-history-item .col-status {
+    width: 140px;
+}
+
+.order-history-header .col-action,
+.order-history-item .col-action {
+    width: 120px;
+}
+
+/* Ảnh sản phẩm nhỏ ở cột Sản phẩm */
+.order-product-image {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-right: 16px;
+}
+
+/* Link "Xem chi tiết" màu đỏ như hình */
+.order-detail-link {
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.order-detail-link:hover {
+    text-decoration: underline;
+}

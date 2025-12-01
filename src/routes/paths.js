@@ -15,7 +15,9 @@ export const paths = {
     PRODUCT_FILTER: "/products/filter",
     CONTACT: "/contact",
     ABOUT: "/about",
+    BUY_HISTORY: "/buy-history",
 
+    orderDetail: (id) => `/order/${id}`,
     productUser: (id) => `/products/${id}`,
 
     // Admin Paths

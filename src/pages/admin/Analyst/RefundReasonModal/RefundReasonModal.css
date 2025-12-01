@@ -1,0 +1,51 @@
+.refund-reason-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+}
+
+.refund-reason-modal {
+    background: #fff;
+    border-radius: 8px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+.refund-reason-modal-header,
+.refund-reason-modal-footer {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.refund-reason-modal-footer {
+    border-top: 1px solid #dee2e6;
+    border-bottom: none;
+}
+
+.refund-reason-modal-body {
+    padding: 1rem;
+}
+
+.refund-reason-content {
+    padding: 0.75rem;
+    border-radius: 6px;
+    background-color: #f8f9fa;
+    white-space: pre-line;
+}
+
+.btn-close {
+    background: transparent;
+    border: none;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+}
