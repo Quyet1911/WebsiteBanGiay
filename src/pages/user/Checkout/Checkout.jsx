@@ -106,7 +106,6 @@ function Checkout() {
     }, [initialSubtotal, shippingFee, discount]);
 
     // --- HÀM XỬ LÝ ĐẶT HÀNG CHÍNH ---
-    // --- HÀM XỬ LÝ ĐẶT HÀNG CHÍNH ---
     const handlePlaceOrder = async (e) => {
         e.preventDefault();
 
@@ -166,7 +165,7 @@ function Checkout() {
             setTimeout(() => setToastVisible(false), 2500);
             setTimeout(() => {
                 setToastRendered(false);
-                navigate(paths.CART);
+                navigate(paths.BUY_HISTORY);
             }, 3000);
         }
     };

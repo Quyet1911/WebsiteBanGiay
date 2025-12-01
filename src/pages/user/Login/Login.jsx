@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import './Login.css';
 import { useAuth } from '@contexts/AuthContext';
 import { paths } from '@routes/paths';
 
 import { detectInputType } from '@utils/validators';
 
-const loginImageUrl = 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=1000&auto=format&fit=crop&q=60';
+import { FaRegEyeSlash, FaEye } from 'react-icons/fa6';
+
+const loginImageUrl = 'https://media1.popsugar-assets.com/files/thumbor/Rkym3gtfkYXuoVJ2Hupfrqtk2uo=/fit-in/1584x2376/filters:format_auto():upscale()/2019/07/24/904/n/1922729/7f95cc6c63b596ed_Fa19_NikeJoyRideProdSup_Running_Details_000807_89381.jpg';
 
 function Login() {
     const [identifier, setIdentifier] = useState('');
@@ -15,6 +17,11 @@ function Login() {
 
     const { login } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
+    const from = location.state?.from || '/home';
+
+    const [showPassword, setShowPassword] = useState(false);
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -40,11 +47,8 @@ function Login() {
         }
 
         try {
-            // Gọi hàm login từ context
             await login(cleanIdentifier, password);
-
-            // Đăng nhập thành công, điều hướng về trang chủ
-            navigate('/home');
+            navigate(from, { replace: true });
         } catch (err) {
             console.error('Đăng nhập thất bại:', err);
             setError('Thông tin đăng nhập không chính xác.');
@@ -55,7 +59,7 @@ function Login() {
         <div className="login-container vh-100 p-0">
             <div className="row h-100 g-0">
                 {/* === CỘT BÊN TRÁI (HÌNH ẢNH) === */}
-                <div className="col-lg-7 d-none d-lg-flex justify-content-center align-items-center login-image-col">
+                <div className="col-lg-7 d-none d-lg-flex justify-content-center align-items-center login-image-wrapper">
                     {/* * CSS trong file Login.css sẽ thêm nền chấm bi màu xám
                       * giống như trong hình ảnh bạn cung cấp.
                     */}
@@ -90,17 +94,25 @@ function Login() {
                             </div>
 
                             {/* Trường Mật khẩu */}
-                            <div className="form-group mb-4">
+                            <div className="form-group mb-4 position-relative">
                                 <input
-                                    type="password"
+                                    type={showPassword ? "text" : "password"}
                                     id="password"
-                                    className="form-control-custom" // Class tùy chỉnh
-                                    placeholder='Mật khẩu'
+                                    className="form-control-custom"
+                                    placeholder="Mật khẩu"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     maxLength={32}
                                 />
+
+                                <span
+                                    className="password-toggle-icon"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                >
+                                    {showPassword ? <FaRegEyeSlash /> : <FaEye />}
+                                </span>
                             </div>
+
 
                             <div className="d-flex align-items-center justify-content-between mt-4">
                                 {/* Nút Đăng nhập */}
@@ -120,7 +132,10 @@ function Login() {
                         {/* Link Đăng ký */}
                         <p className="d-flex justify-content-around signup-link mt-4">
                             Chưa có tài khoản?
-                            <Link to={paths.REGISTER} className="fw-bold text-dark ms-1">
+                            <Link
+                                to={paths.REGISTER}
+                                className="fw-bold text-dark ms-1"
+                                state={{ from }}>
                                 Đăng ký
                             </Link>
                         </p>

@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useProductUser } from '@hooks/user/useProductUser';
 import { useAddToCart } from '@hooks/user/useAddToCart';
 import { FaTruck, FaRepeat, TbCurrencyDong } from '@icons/index';
 import './ProductUser.css';
 import { BASE_URL } from "@constants/apiEndpoints";
+import { paths } from '@routes/paths';
+import {toast } from 'react-toastify';
 
 // Format tiền
 const formatCurrency = (num) => {
@@ -38,6 +40,7 @@ const getImageUrl = (imgUrl) => {
 function ProductUser() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const location = useLocation();
 
     const { productDetail, loading, error } = useProductUser(id);
     const { addToCart, loading: addingToCart } = useAddToCart();
@@ -83,13 +86,23 @@ function ProductUser() {
     }, [productDetail, selectedSize]);
 
     const handleAddToCart = async () => {
-        // 1. Kiểm tra chọn size
+        // 1. Bắt buộc chọn size
         if (!selectedSize) {
-            alert('Vui lòng chọn size!');
+            toast.error('Vui lòng chọn size!');
             return;
         }
 
-        // 3. Nếu mọi điều kiện đều thỏa mãn thì mới thêm vào giỏ
+        const token = localStorage.getItem('token');
+        if (!token) {
+            navigate(paths.LOGIN, {
+                state: {
+                    from: location.pathname + location.search,
+                },
+            });
+            return;
+        }
+
+        // 3. Đã đăng nhập thì thêm vào giỏ
         await addToCart(productDetail, selectedSize, quantity);
     };
 
@@ -219,6 +232,13 @@ function ProductUser() {
 
                     </div>
                 </div>
+
+                <button
+                    className='btn btn-outline-dark col-1'
+                    onClick={() => navigate(-1)}
+                >
+                    Quay lại
+                </button>
 
             </div>
 

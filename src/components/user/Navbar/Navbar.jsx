@@ -55,7 +55,7 @@ const Navbar = () => {
         };
     }, [refetch]);
 
-    const totalItems = cart?.reduce((total, item) => total + (item.quantity || item.soLuong || 0), 0);
+    const totalItems = cart?.reduce((total) => total + 1, 0);
 
     // Lấy trạng thái xác thực và hàm logout
     const { isAuthenticated, logout } = useAuth();

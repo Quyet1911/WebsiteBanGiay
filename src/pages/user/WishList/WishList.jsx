@@ -3,24 +3,16 @@ import { Link } from 'react-router-dom';
 import WishItem from '@components/user/WishItem/WishItem';
 import { useWishList } from '@hooks/user/useWishList';
 import './WishList.css';
-import { paths } from '@routes/paths'; // Import paths nếu cần dùng link quay về
+import { paths } from '@routes/paths';
 
 function WishList() {
-    // 1. SỬA LỖI: Lấy đúng tên biến 'wishListProducts' từ hook
-    // Hook của bạn không trả về 'error', nên ta bỏ nó đi để tránh warning
     const { wishListProducts, loading, handleToggleWishList } = useWishList();
 
-    // 2. Gán lại tên biến hoặc dùng trực tiếp. 
-    // Ở đây mình gán sang 'wishList' để không phải sửa logic bên dưới quá nhiều.
     const wishList = wishListProducts || [];
 
     const wishListCount = wishList.length;
 
-    const handleAddAllToCart = () => {
-        alert('Tính năng "Thêm toàn bộ vào giỏ hàng" đang được phát triển.');
-    };
 
-    // 3. Render nội dung
     const renderContent = () => {
         if (loading) {
             return (
@@ -66,14 +58,7 @@ function WishList() {
             {/* === HEADER === */}
             <div className="wishlist-header d-flex justify-content-between align-items-center mb-4">
                 <h2 className="wishlist-title m-0">Yêu Thích ({wishListCount})</h2>
-                {wishListCount > 0 && (
-                    <button
-                        className="btn btn-outline-dark wishlist-action-btn"
-                        onClick={handleAddAllToCart}
-                    >
-                        Thêm toàn bộ
-                    </button>
-                )}
+                
             </div>
 
             {/* === CONTENT === */}

@@ -65,7 +65,8 @@ const Analyst = () => {
         completedOrders,
         cancelledOrders,
         loading: statisticOrdersLoading,
-        error: statisticOrdersError
+        error: statisticOrdersError,
+        refetch: refetchStatisticOrders,
     } = useTotalOrders();
 
     // --- Detail ---
@@ -130,8 +131,13 @@ const Analyst = () => {
         orders: fetchedOrders,
         loading: ordersLoading,
         error: ordersError,
-        refetch: refetchOrders,
+        refetch: refetchOrdersRaw,
     } = useFilterOrders(filterParams);
+
+    const refetchAll = () => {
+        refetchOrdersRaw();    
+        refetchStatisticOrders();  
+    };
 
     // --- Handler chọn tab trạng thái ---
     const handleStatusChange = (statusKey, label) => {
@@ -211,7 +217,7 @@ const Analyst = () => {
                 renderStatusBadge={renderStatusBadge}
                 confirmOrder={confirmOrder}
                 shipOrder={shipOrder}
-                refetchOrders={refetchOrders}
+                refetchOrders={refetchAll}
                 actionLoading={actionLoading}
                 onViewDetail={handleViewDetail}
                 onShowRefundReason={handleOpenRefundReason}
@@ -261,7 +267,7 @@ const Analyst = () => {
                 timer: 1500,
                 timerProgressBar: true,
             });
-            refetchOrders();
+            refetchAll();
         } catch (err) {
             Swal.fire({
                 icon: "error",
@@ -290,7 +296,7 @@ const Analyst = () => {
                 timer: 1500,
                 timerProgressBar: true,
             });
-            refetchOrders();
+            refetchAll();
         } catch (err) {
             Swal.fire({
                 icon: "error",

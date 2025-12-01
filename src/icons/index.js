@@ -40,3 +40,5 @@ export { FaEye } from "react-icons/fa6";
 
 export { FaHeart, FaRegHeart } from "react-icons/fa";
 
+export { FaRegEyeSlash } from "react-icons/fa";
+

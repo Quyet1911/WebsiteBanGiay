@@ -16,7 +16,6 @@ const ORDER_TABS = [
   { key: "Shipping", label: "Đang giao hàng" },
   { key: "Completed", label: "Hoàn tất" },
   { key: "Cancelled", label: "Đã hủy" },
-  { key: "Refund", label: "Hoàn đơn" },
 ];
 
 const formatDate = (value) => {

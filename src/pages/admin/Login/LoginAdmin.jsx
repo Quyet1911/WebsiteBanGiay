@@ -4,8 +4,9 @@ import { useEffect } from 'react';
 import './LoginAdmin.css';
 import { useAuth } from '@contexts/AuthContext';
 import { paths } from '@routes/paths';
+import { FaRegEyeSlash, FaEye } from 'react-icons/fa6';
 
-const loginImageUrl = 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=1000&auto=format&fit=crop&q=60';
+const loginImageUrl = 'https://media1.popsugar-assets.com/files/thumbor/Rkym3gtfkYXuoVJ2Hupfrqtk2uo=/fit-in/1584x2376/filters:format_auto():upscale()/2019/07/24/904/n/1922729/7f95cc6c63b596ed_Fa19_NikeJoyRideProdSup_Running_Details_000807_89381.jpg';
 
 function LoginAdmin() {
     const [identifier, setIdentifier] = useState('');
@@ -14,6 +15,9 @@ function LoginAdmin() {
 
     const { loginAdmin, isAuthenticated, user } = useAuth();
     const navigate = useNavigate();
+
+    const [showPassword, setShowPassword] = useState(false);
+
 
     useEffect(() => {
         if (isAuthenticated && user?.loaiTaiKhoan === 'Admin') {
@@ -51,7 +55,7 @@ function LoginAdmin() {
         <div className="login-container vh-100 p-0">
             <div className="row h-100 g-0">
                 {/* === CỘT BÊN TRÁI (HÌNH ẢNH) === */}
-                <div className="col-lg-7 d-none d-lg-flex justify-content-center align-items-center login-image-col">
+                <div className="col-lg-7 d-none d-lg-flex justify-content-center align-items-center login-image-wrapper">
                     <img src={loginImageUrl} alt="Sneaker Admin" className="login-image" />
                 </div>
 
@@ -80,16 +84,23 @@ function LoginAdmin() {
                                 />
                             </div>
 
-                            <div className="form-group mb-4">
+                            <div className="form-group mb-4 position-relative">
                                 <input
-                                    type="password"
+                                    type={showPassword ? "text" : "password"}
                                     id="password"
                                     className="form-control-custom"
-                                    placeholder='Mật khẩu'
+                                    placeholder="Mật khẩu"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     maxLength={32}
                                 />
+
+                                <span
+                                    className="password-toggle-icon"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                >
+                                    {showPassword ? <FaRegEyeSlash /> : <FaEye />}
+                                </span>
                             </div>
 
                             <div className="d-flex align-items-center justify-content-between mt-4">
