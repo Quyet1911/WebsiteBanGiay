@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using WebsiteBanGiay.Entities;
 using WebsiteBanGiay.Enums;
+using WebsiteBanGiay.Helpers;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 
@@ -40,9 +41,14 @@ namespace WebsiteBanGiay.Controllers
                 return NotFound(new { Success = false, Message = "Không tìm thấy đơn hàng." });
 
             // 2) Chỉ cho phép xóa khi trạng thái còn hủy được (FE đã lọc, BE vẫn kiểm tra)
-            var allowed = new[] { OrderStatusCode.Pending, OrderStatusCode.Confirmed, OrderStatusCode.Processing };
+            var allowedStatuses = new[]
+            {
+                OrderStatusCode.Pending.ToLabel(),
+                OrderStatusCode.Confirmed.ToLabel(),
+                OrderStatusCode.Processing.ToLabel()
+            };
 
-            if (Array.IndexOf(allowed, order.TrangThaiDonHang) < 0)
+            if (!allowedStatuses.Contains(order.TrangThaiDonHang))
                 return Conflict(new { Success = false, Message = "Đơn hiện không thể hủy/xóa." });
 
 
