@@ -132,6 +132,20 @@ namespace WebsiteBanGiay.Controllers
                     NewStatus = order.TrangThaiDonHang
                 });
             }
+            catch (DbUpdateException dbEx)
+            {
+                var orderId = req?.MaDonHang ?? "unknown";
+                var innerMsg = dbEx.InnerException?.Message ?? "No inner exception";
+
+                _logger.LogError(dbEx, "DbUpdate Error for order {OrderId}. Message: {Message}. Inner: {InnerException}",
+                    orderId, dbEx.Message, innerMsg);
+
+                return StatusCode(500, new RefundResponseModel
+                {
+                    Success = false,
+                    Message = $"Lỗi database: {innerMsg}",
+                });
+            }
             catch (Exception ex)
             {
                 var orderId = req?.MaDonHang ?? "unknown";
