@@ -10,6 +10,8 @@ import { useCancelOrder } from '@hooks/user//buyHistory/useCancelOrder';
 import RefundRequestModal from "@pages/user/BuyHistory/Refund/RefundRequestModal";
 import { useCompleteOrder } from '@hooks/user/buyHistory/useCompleteOrder';
 
+import Swal from 'sweetalert2';
+
 const ORDER_TABS = [
   { key: "Pending", label: "Chờ xác nhận" },
   { key: "Confirmed", label: "Đã xác nhận" },
@@ -62,17 +64,40 @@ function BuyHistory() {
     const id = order.maDonHang || order.MaDonHang;
     if (!id) return;
 
-    const confirmMsg = `Bạn có chắc chắn muốn hủy đơn ${id}?`;
-    const ok = window.confirm(confirmMsg);
-    if (!ok) return;
+    // Hộp thoại xác nhận bằng SweetAlert
+    const result = await Swal.fire({
+      title: `Bạn có chắc chắn muốn hủy đơn ${id}?`,
+      text: "Đơn hàng sẽ bị hủy.",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Hủy đơn',
+      cancelButtonText: 'Không',
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      reverseButtons: true,
+    });
+
+    if (!result.isConfirmed) return;
 
     try {
       await cancelOrder(id);
-      alert("Hủy đơn hàng thành công.");
+
+      await Swal.fire({
+        title: 'Đã hủy đơn hàng',
+        text: `Đơn ${id} đã được hủy thành công.`,
+        icon: 'success',
+        confirmButtonText: 'OK',
+      });
     } catch (err) {
-      alert("Không thể hủy đơn hàng. Vui lòng thử lại.");
+      await Swal.fire({
+        title: 'Lỗi',
+        text: 'Không thể hủy đơn hàng. Vui lòng thử lại.',
+        icon: 'error',
+        confirmButtonText: 'Đóng',
+      });
     }
   };
+
 
   // Xác nhận đã nhận hàng
   const { completeOrder, loading: completeLoading } = useCompleteOrder(() => {

@@ -18,6 +18,7 @@ import { useUserCount } from '@hooks/admin/dashboard/useUserCount';
 import { useTotalQuantitySold } from '@hooks/admin/dashboard/useTotalQuantitySold.js';
 import { useTotalRevenue } from '@hooks/admin/dashboard/useTotalRevenue.js';
 import { useTotalCompleteOrders } from '@hooks/admin/dashboard/useTotalCompleteOrders.js';
+import { useTotalOrders } from '@hooks/admin/analyst/useStatisticOrders';
 
 
 
@@ -30,10 +31,14 @@ function DashBoard() {
   } = useUserCount();
 
   const {
-    totalQuantitySold,
-    loading: totalQuantitySoldLoading,
-    error: totalQuantitySoldError
-  } = useTotalQuantitySold();
+    totalOrders,
+    pendingOrders,
+    completedOrders,
+    cancelledOrders,
+    loading: statisticOrdersLoading,
+    error: statisticOrdersError,
+    refetch: refetchStatisticOrders,
+  } = useTotalOrders();
 
   const {
     totalRevenue,
@@ -62,7 +67,7 @@ function DashBoard() {
           <section className="stats-grid">
             <Stats
               title="Tổng người dùng"
-              icon={<FaUsers/>}
+              icon={<FaUsers />}
               value={totalUsers}
               color="purple"
               loading={userCountLoading}
@@ -70,7 +75,7 @@ function DashBoard() {
 
             <Stats
               title="Tổng đơn hàng"
-              icon={<FaBoxArchive/>}
+              icon={<FaBoxArchive />}
               value={totalCompleteOrders}
               color="yellow"
               loading={totalCompleteOrdersLoading}
@@ -78,18 +83,18 @@ function DashBoard() {
 
             <Stats
               title="Tổng doanh thu"
-              icon={<FaMoneyBillAlt/>}
+              icon={<FaMoneyBillAlt />}
               value={totalRevenue}
               color="green"
               loading={totalRevenueLoading}
             />
 
             <Stats
-              title="Tổng sản phẩm đã bán"
-              icon={<AiOutlineProduct/>}
-              value={totalQuantitySold}
+              title="Tổng đơn bị hủy"
+              icon={<AiOutlineProduct />}
+              value={cancelledOrders}
               color="orange"
-              loading={totalQuantitySoldLoading}
+              loading={statisticOrdersLoading}
             />
           </section>
 
